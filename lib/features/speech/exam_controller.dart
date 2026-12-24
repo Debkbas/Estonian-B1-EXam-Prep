@@ -23,6 +23,45 @@ abstract class ExamIo {
   Future<String> chat(String system, List<ChatMsg> messages);
 }
 
+/// The lines that are known before the exam starts, so that their sound can be
+/// prepared.
+class ExamScript {
+  final ExamPaper paper;
+  ExamScript(this.paper);
+
+  static const warmup =
+      'Tere! Olete tulnud eesti keele eksamile. Palun rääkige natuke endast.';
+  static const end = 'Eksam on lõppenud. Aitäh!';
+
+  String get topic =>
+      'Tänase vestluse teema on: ${paper.topic.title}. Ma esitan teile mõned küsimused.';
+  String get situation =>
+      'Aitäh! Nüüd annan teile ülesande. ${paper.topic.situation}';
+  String ideas(bool dialogue) => dialogue
+      ? 'Kaardil on mõned ideed. Palun alustage.'
+      : 'Kaardil on mõned ideed. Palun rääkige, mida teie arvate.';
+  String get ask =>
+      'Aitäh! Järgmine ülesanne. Kujutage ette, et ${paper.askCard.call}. Küsige kaardi järgi.';
+  String get answer =>
+      'Nüüd vahetame osad. Kujutage ette, et ${paper.answerCard.work}. Vastake kaardi järgi.';
+
+  /// In the order they are needed.
+  List<(ExamVoice, String)> lines({required bool dialogue}) => [
+        (ExamVoice.examiner, warmup),
+        (ExamVoice.examiner, topic),
+        for (final q in paper.questions) (ExamVoice.examiner, q),
+        (ExamVoice.examiner, situation),
+        (ExamVoice.examiner, ideas(dialogue)),
+        (ExamVoice.examiner, ask),
+        (ExamVoice.partner, paper.askCard.greeting),
+        if (!dialogue)
+          for (final i in paper.askCard.items) (ExamVoice.partner, i.answer),
+        (ExamVoice.examiner, answer),
+        for (final i in paper.answerCard.items) (ExamVoice.partner, i.question),
+        (ExamVoice.examiner, end),
+      ];
+}
+
 enum ExamStage { thinking, playing, yourTurn, finished }
 
 /// Unwinds the script when the learner ends the exam early.
@@ -34,6 +73,7 @@ class _Ended implements Exception {}
 /// while the app fetches sound, transcribes or waits for the model.
 class ExamController extends ChangeNotifier {
   final ExamPaper paper;
+  late final _script = ExamScript(paper);
   final ExamIo io;
   final bool canTranscribe;
   final bool canChat;
@@ -195,16 +235,14 @@ class ExamController extends ChangeNotifier {
   Future<void> _warmup() async {
     _enter(ExamPart.warmup);
     _startClock(null);
-    await _say(ExamVoice.examiner,
-        'Tere! Olete tulnud eesti keele eksamile. Palun rääkige natuke endast.');
+    await _say(ExamVoice.examiner, ExamScript.warmup);
     await _listen();
   }
 
   Future<void> _task1() async {
     _startClock(task1Limit);
     _enter(ExamPart.questions);
-    await _say(ExamVoice.examiner,
-        'Tänase vestluse teema on: ${paper.topic.title}. Ma esitan teile mõned küsimused.');
+    await _say(ExamVoice.examiner, _script.topic);
     for (final q in paper.questions) {
       // Half the time belongs to the discussion.
       if (elapsed >= task1Limit * 0.5) break;
@@ -213,13 +251,8 @@ class ExamController extends ChangeNotifier {
     }
 
     _enter(ExamPart.discussion);
-    await _say(ExamVoice.examiner,
-        'Aitäh! Nüüd annan teile ülesande. ${paper.topic.situation}');
-    await _say(
-        ExamVoice.examiner,
-        _dialogue
-            ? 'Kaardil on mõned ideed. Palun alustage.'
-            : 'Kaardil on mõned ideed. Palun rääkige, mida teie arvate.');
+    await _say(ExamVoice.examiner, _script.situation);
+    await _say(ExamVoice.examiner, _script.ideas(_dialogue));
     var turn = await _listen();
     while (_dialogue && !timeUp && !_lastWord) {
       final reply = await _reply(
@@ -239,8 +272,7 @@ class ExamController extends ChangeNotifier {
     _startClock(task2Limit);
     final ask = paper.askCard;
     _enter(ExamPart.ask);
-    await _say(ExamVoice.examiner,
-        'Aitäh! Järgmine ülesanne. Kujutage ette, et ${ask.call}. Küsige kaardi järgi.');
+    await _say(ExamVoice.examiner, _script.ask);
     await _say(ExamVoice.partner, ask.greeting);
     for (var i = 0; i < ask.items.length; i++) {
       // The second half is for swapping roles.
@@ -255,8 +287,7 @@ class ExamController extends ChangeNotifier {
 
     final answer = paper.answerCard;
     _enter(ExamPart.answer);
-    await _say(ExamVoice.examiner,
-        'Nüüd vahetame osad. Kujutage ette, et ${answer.work}. Vastake kaardi järgi.');
+    await _say(ExamVoice.examiner, _script.answer);
     for (var i = 0; i < answer.items.length; i++) {
       if (timeUp) break;
       activeItem = i;
@@ -266,7 +297,7 @@ class ExamController extends ChangeNotifier {
     activeItem = null;
     _pauseClock();
     _task2Seconds = elapsed.inSeconds;
-    await _say(ExamVoice.examiner, 'Eksam on lõppenud. Aitäh!');
+    await _say(ExamVoice.examiner, ExamScript.end);
   }
 
   // ---- steps -----------------------------------------------------------------
@@ -310,7 +341,8 @@ class ExamController extends ChangeNotifier {
     try {
       final path = await io
           .synthesize(text, who)
-          .timeout(const Duration(seconds: 20));
+          // Once the service has failed, do not wait as long for every line.
+          .timeout(Duration(seconds: soundFailed ? 5 : 20));
       soundFailed = false;
       return path;
     } catch (_) {

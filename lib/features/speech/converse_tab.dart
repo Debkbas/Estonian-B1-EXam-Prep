@@ -8,6 +8,7 @@ import '../../domain/corrections.dart';
 import '../../domain/l10n.dart';
 import '../../services/llm_service.dart';
 import '../../theme/tokens.dart';
+import '../shared/tap_text.dart';
 import 'correction_list.dart';
 import 'speech_config.dart';
 
@@ -182,7 +183,7 @@ class _ConverseTabState extends State<ConverseTab>
                   padding: const EdgeInsets.all(24),
                   child: Text(
                     l.t(
-                        'Say tere and start a conversation — speak with the mic or type below. The tutor answers in Estonian and corrects you in English.',
+                        'Say tere and start a conversation — speak with the mic or type below. The tutor answers in Estonian and corrects you in English. Tap a word in the answer for its meaning.',
                         'Ütle tere ja alusta vestlust!'),
                     style: TextStyle(color: t.textSecondary),
                     textAlign: TextAlign.center,
@@ -255,7 +256,10 @@ class _ConverseTabState extends State<ConverseTab>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(reply),
+            if (isUser)
+              Text(reply)
+            else
+              TapText(reply, repo: widget.repo, tokens: t, l: widget.l),
             if (corrections.isNotEmpty) ...[
               const Divider(),
               CorrectionList(

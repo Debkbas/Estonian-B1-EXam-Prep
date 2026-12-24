@@ -75,6 +75,15 @@ class _VocabScreenState extends State<VocabScreen> {
     await (_speaker ??= Speaker()).speak(text, voice: voice);
   }
 
+  Future<void> _prepare(List<String> texts) async {
+    if (widget.speak != null) return;
+    final voice = await widget.vocab.repo.getSetting('tts_voice') ?? 'mari';
+    if (!mounted) return;
+    await (_speaker ??= Speaker())
+        .prep
+        .prepare([for (final text in texts) (text: text, voice: voice)]);
+  }
+
   Future<void> _speakOrExplain(String text) async {
     try {
       await _speak(text);
@@ -98,6 +107,7 @@ class _VocabScreenState extends State<VocabScreen> {
         tokens: widget.tokens,
         l: widget.l,
         speak: _speak,
+        prepare: _prepare,
         englishFirst: _englishFirst,
       ),
     ));

@@ -58,12 +58,15 @@ class OpenAiCompatibleLlm implements LlmService {
   }
 }
 
+/// The current Claude for Estonian; Haiku is the cheaper choice.
+const defaultClaude = 'claude-sonnet-5-6';
+
 /// Anthropic Messages API (cloud mode).
 class AnthropicLlm implements LlmService {
   final String apiKey;
   final String model;
 
-  AnthropicLlm({required this.apiKey, this.model = 'claude-sonnet-5-5'});
+  AnthropicLlm({required this.apiKey, this.model = defaultClaude});
 
   @override
   String get backendLabel => 'cloud';
@@ -81,7 +84,8 @@ class AnthropicLlm implements LlmService {
           },
           body: jsonEncode({
             'model': model,
-            'max_tokens': 2048,
+            // Newer models think first, and that counts towards the limit.
+            'max_tokens': 16000,
             'system': system,
             'messages': [
               for (final m in messages)
@@ -94,6 +98,19 @@ class AnthropicLlm implements LlmService {
       throw Exception('Anthropic HTTP ${resp.statusCode}: ${resp.body}');
     }
     final json = jsonDecode(utf8.decode(resp.bodyBytes));
-    return json['content'][0]['text'] as String;
+    return claudeText(json as Map<String, dynamic>);
   }
+}
+
+/// The words of a reply. Newer models put a thinking block first, and a reply
+/// can stop early or be declined.
+String claudeText(Map<String, dynamic> json) {
+  final text = [
+    for (final block in json['content'] as List? ?? const [])
+      if (block is Map && block['type'] == 'text') block['text'] as String
+  ].join();
+  final stop = json['stop_reason'];
+  if (stop == 'refusal') throw Exception('Claude declined to answer this.');
+  if (text.trim().isEmpty) throw Exception('Claude sent no text ($stop).');
+  return text;
 }

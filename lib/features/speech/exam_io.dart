@@ -16,6 +16,11 @@ abstract class ExamHost implements ExamIo {
   Future<bool> sttReady();
   Future<bool> llmReady();
 
+  /// Fetches these lines' sound ahead of the exam.
+  Future<void> prepareVoices(List<(ExamVoice, String)> lines,
+      void Function(int ready, bool gaveUp) onProgress);
+  void stopPreparing();
+
   /// Null when the recording is not on this device (any more).
   Future<String?> recordingPath(String examId, String file);
   Future<void> deleteRecordings(String examId);
@@ -57,6 +62,16 @@ class LiveExamHost implements ExamHost {
   @override
   Future<String> synthesize(String text, ExamVoice who) =>
       speaker.tts.synthesize(text, voice: _voices[who]!);
+
+  @override
+  Future<void> prepareVoices(List<(ExamVoice, String)> lines,
+          void Function(int ready, bool gaveUp) onProgress) =>
+      speaker.prep.prepare([
+        for (final (who, text) in lines) (text: text, voice: _voices[who]!)
+      ], onProgress: onProgress);
+
+  @override
+  void stopPreparing() => speaker.prep.cancel();
 
   @override
   Future<void> play(String path) => speaker.playFile(path);

@@ -4,8 +4,14 @@ library;
 import 'dates.dart';
 import 'streak.dart';
 
-/// "Exam registered" joins once the 2027 dates are known (Pass E).
-enum Milestone { conversation, speakingExam, mockPassed, a2, missedDay }
+enum Milestone {
+  conversation,
+  speakingExam,
+  mockPassed,
+  a2,
+  missedDay,
+  registered
+}
 
 /// Replies from the tutor in one day that make a conversation.
 const conversationReplies = 5;

@@ -27,6 +27,25 @@ The deck is `assets/seed/vocab.tsv`, one tab-separated line per word. It was wri
 
 Mac keys while reviewing: space shows the answer, 1–4 grade it, Z undoes, S speaks.
 
+### Your exam
+
+Tap the exam date at the top of the home screen. Rada lists the official 2027 B1 dates with their registration deadlines and consultations; any other date works too. From a month before registration opens, a card on the home screen tells you what to do, and an Android phone also gets a few reminders. On the Mac the deadline is in the menu bar.
+
+In the last 60 days the card becomes a weekly plan, with advice on whether this date is right for you. The advice uses your listening and reading results only.
+
+### Full mock exam
+
+**Exam vault → Full mock exam**: writing, listening, reading and speaking with the official times, about 2 hours and 15 minutes. You can stop between parts and go on another day. There are two official papers, Harno's booklet and the set of sample tasks, and both come with their answer keys.
+
+If a recording cannot be loaded, download it from [Harno's page](https://harno.ee/eesti-keele-tasemeeksamid) in your browser and choose **Use my own file**.
+
+### Grammar check and translation
+
+These use the University of Tartu's free services, without a key. Your text is sent to `api.tartunlp.ai`.
+
+- **Speech studio → Write → Check grammar** corrects a text sentence by sentence.
+- Tap a word in the tutor's replies, exam reports, drills and example sentences to see its sentence in English and add the word to your deck. In written feedback, select text and choose **Translate**.
+
 ### Speaking exam
 
 **Speech studio → Exam** runs both official B1 speaking tasks against the clock, about 15 minutes. Speak or type. With Whisper and a model running, the other candidate reacts to you and you get comments and corrections at the end; without them your answers are recorded for you to hear again. There is no score: Harno does not publish how the points are split.
@@ -58,7 +77,11 @@ brew install whisper-cpp
 whisper-server -m <model.bin> --port 8090 --language et
 ```
 
-Start with the multilingual `large-v3-turbo` model; TalTech's Estonian fine-tune (`TalTechNLP/whisper-large-et`) is the upgrade once converted to GGML.
+For Estonian, use TalTech's own model (1.6 GB, ready to use):
+
+```bash
+curl -L -o ggml-model.bin https://huggingface.co/TalTechNLP/whisper-large-v3-turbo-et-verbatim-2604/resolve/main/ggml/ggml-model.bin
+```
 
 ## Developing locally
 

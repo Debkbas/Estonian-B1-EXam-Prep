@@ -62,6 +62,9 @@ Future<File> saveExport(String json, {DateTime? now}) async {
   return file.writeAsString(json);
 }
 
+/// A sound file the learner picked.
+typedef SoundFile = ({String name, Uint8List bytes});
+
 /// Where exports go and imports come from.
 class DataFiles {
   const DataFiles();
@@ -79,5 +82,19 @@ class DataFiles {
       ),
     ]);
     return file?.readAsString();
+  }
+
+  /// Null if the learner changed their mind.
+  Future<SoundFile?> pickSound() async {
+    final file = await openFile(acceptedTypeGroups: const [
+      XTypeGroup(
+        label: 'Audio',
+        extensions: ['mp3', 'm4a', 'wav', 'aac', 'ogg'],
+        mimeTypes: ['audio/*'],
+      ),
+    ]);
+    return file == null
+        ? null
+        : (name: file.name, bytes: await file.readAsBytes());
   }
 }

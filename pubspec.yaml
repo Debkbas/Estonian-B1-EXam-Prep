@@ -1,7 +1,7 @@
 name: rada
 description: Personal Estonian 0->B1 companion (tracker, exam prep, speech tutor).
 publish_to: "none"
-version: 0.6.0+6
+version: 0.7.0+7
 
 environment:
   sdk: ">=3.4.0 <4.0.0"

@@ -36,6 +36,16 @@ class FakeExamHost implements ExamHost {
   Future<String> synthesize(String text, ExamVoice who) async =>
       sound ? text : throw Exception('offline');
   @override
+  Future<void> prepareVoices(List<(ExamVoice, String)> lines,
+      void Function(int ready, bool gaveUp) onProgress) async {
+    prepared = lines;
+    sound ? onProgress(lines.toSet().length, false) : onProgress(0, true);
+  }
+
+  List<(ExamVoice, String)> prepared = [];
+  @override
+  void stopPreparing() {}
+  @override
   Future<void> play(String path) async {
     if (recording) throw StateError('played over the microphone');
     played.add(path);

@@ -8,7 +8,10 @@ import '../../data/repo.dart';
 import '../../domain/align.dart';
 import '../../domain/drill_sentences.dart';
 import '../../domain/l10n.dart';
+import '../../domain/words.dart';
+import '../../services/tts_service.dart';
 import '../../theme/tokens.dart';
+import '../shared/tap_text.dart';
 import 'speech_config.dart';
 
 /// Pronunciation drill (spec §6.3): listen → speak → word-level feedback.
@@ -41,8 +44,27 @@ class _PronounceTabState extends State<PronounceTab> {
   List<bool>? _matched;
   String? _error;
 
+  /// Its own queue: the exam tab may be preparing at the same time.
+  late final _prep = VoicePrep(widget.speaker.tts);
+
+  @override
+  void initState() {
+    super.initState();
+    _prepare();
+  }
+
+  /// This sentence and the next one, so that Listen answers at once.
+  void _prepare() => _prep.prepare([
+        for (final i in [0, 1])
+          (
+            text: drillSentences[(_index + i) % drillSentences.length].$1,
+            voice: widget.config.ttsVoice
+          )
+      ]);
+
   @override
   void dispose() {
+    _prep.cancel();
     _rec.dispose();
     super.dispose();
   }
@@ -117,7 +139,16 @@ class _PronounceTabState extends State<PronounceTab> {
       _matched = null;
       _error = null;
     });
+    _prepare();
   }
+
+  void _translate(String? word) => showTranslation(context,
+      sentence: _current.$1,
+      english: _current.$2,
+      word: word,
+      repo: widget.repo,
+      tokens: widget.tokens,
+      l: widget.l);
 
   @override
   Widget build(BuildContext context) {
@@ -141,14 +172,20 @@ class _PronounceTabState extends State<PronounceTab> {
                   spacing: 6,
                   children: [
                     for (var i = 0; i < targetWords.length; i++)
-                      Text(
-                        targetWords[i],
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w600,
-                          color: _matched == null || i >= normTarget.length
-                              ? t.textPrimary
-                              : (_matched![i] ? t.success : Colors.red),
+                      GestureDetector(
+                        onTap: () => _translate(wordAt(
+                            targetWords[i],
+                            targetWords[i].indexOf(
+                                RegExp(r'[\p{L}\d]', unicode: true)))),
+                        child: Text(
+                          targetWords[i],
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w600,
+                            color: _matched == null || i >= normTarget.length
+                                ? t.textPrimary
+                                : (_matched![i] ? t.success : Colors.red),
+                          ),
                         ),
                       ),
                   ],

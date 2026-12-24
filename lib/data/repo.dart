@@ -2,7 +2,11 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
+import '../domain/answer_keys.dart';
 import '../domain/dates.dart';
+import '../domain/exam_dates.dart';
+import '../domain/final_stretch.dart';
+import '../domain/full_mock.dart';
 import '../domain/milestones.dart';
 import '../domain/readiness.dart';
 import '../domain/speaking_exam.dart';
@@ -167,7 +171,7 @@ class Repo {
           ..where((k) =>
               k.examAssetId.equals(assetId) & k.deleted.equals(false)))
         .getSingleOrNull();
-    if (row == null) return null;
+    if (row == null) return sampleKeys[assetId]?.answers;
     return (jsonDecode(row.answersJson) as List).cast<String>();
   }
 
@@ -278,12 +282,18 @@ class Repo {
       }
     }
     final a2 = await _a2Done();
+    // From the plan as well, since settings stay on the device they were made.
+    final plan = await examPlan();
+    final registered =
+        DateTime.tryParse(await getSetting('milestone_registered') ?? '') ??
+            (plan != null && plan.registered ? plan.updatedAt : null);
     return {
       if (conversation != null) Milestone.conversation: conversation,
       if (exam != null) Milestone.speakingExam: exam,
       if (mock != null) Milestone.mockPassed: mock,
       if (a2 != null) Milestone.a2: a2,
       if (missed != null) Milestone.missedDay: missed,
+      if (registered != null) Milestone.registered: registered,
     };
   }
 
@@ -340,17 +350,98 @@ class Repo {
             ..orderBy([(m) => OrderingTerm.desc(m.startedAt)]))
           .get();
 
-  Future<void> setExamDate(DateTime examDate) async {
-    // B1 registration typically closes ~5 weeks before (see spec appendix).
-    final regDeadline = examDate.subtract(const Duration(days: 36));
+  Future<void> setExamDate(DateTime examDate,
+      {bool registered = false, String? location}) async {
+    final day = dayOf(examDate);
+    final session = sessionOn(day);
     await db.into(db.examPlans).insert(
           ExamPlansCompanion.insert(
             id: 'exam-plan-1',
-            examDate: examDate,
-            registrationDeadline: regDeadline,
+            examDate: day,
+            // Every official B1 deadline is about five weeks before the exam.
+            registrationDeadline: session?.deadline ?? addDays(day, -36),
+            consultationDate: Value(session?.consultationIn(location)),
+            registered: Value(registered),
+            location: Value(location),
             updatedAt: Value(DateTime.now()),
           ),
           mode: InsertMode.insertOrReplace,
         );
+    if (registered) {
+      if (await getSetting('milestone_registered') case null || '') {
+        await setSetting(
+            'milestone_registered', DateTime.now().toIso8601String());
+      }
+    }
   }
+
+  /// Takes back "I'm registered" after a slip of the finger.
+  Future<void> undoRegistered(ExamPlan plan) async {
+    await setExamDate(plan.examDate, location: plan.location);
+    await setSetting('milestone_registered', '');
+  }
+
+  /// This week's exam practice, for the final 60 days.
+  Future<Map<PlanTask, int>> practiceSince(DateTime from) async {
+    final mocks = [
+      for (final m in await mockHistory())
+        if (!m.startedAt.isBefore(from)) m
+    ];
+    final sessions = await (db.select(db.practiceSessions)
+          ..where((p) =>
+              p.startedAt.isBiggerOrEqualValue(from) & p.deleted.equals(false)))
+        .get();
+    int section(String s) => mocks
+        .where((m) => (jsonDecode(m.sectionsJson) as Map)['section'] == s)
+        .length;
+    return {
+      PlanTask.listening: section('kuulamine'),
+      PlanTask.reading: section('lugemine'),
+      PlanTask.writing: sessions.where((p) => p.mode == 'write').length,
+      PlanTask.speaking: sessions.where((p) => p.mode == speakingMode).length,
+      PlanTask.fullMock: [
+        for (final m in mocks)
+          FullMock.decode(m.id, m.startedAt, m.sectionsJson)
+      ].nonNulls.where((m) => m.finished && m.listeningOrReading).length,
+    };
+  }
+
+  // ---- full mock --------------------------------------------------------------
+
+  Future<void> saveFullMock(FullMock m) => db.into(db.mockExams).insert(
+        MockExamsCompanion.insert(
+          id: m.id,
+          startedAt: m.startedAt,
+          sectionsJson: m.encode(),
+          updatedAt: Value(DateTime.now()),
+        ),
+        mode: InsertMode.insertOrReplace,
+      );
+
+  /// The writing of a full mock also counts as writing practice.
+  Future<void> saveMockWriting(FullMock m) async {
+    final seconds = m.writingSeconds ?? 0;
+    await db.into(db.practiceSessions).insert(
+          PracticeSessionsCompanion.insert(
+            id: 'ps-${m.id}',
+            mode: 'write',
+            startedAt: DateTime.now().subtract(Duration(seconds: seconds)),
+            durationS: Value(seconds),
+            payloadJson: Value(jsonEncode({
+              'prompt': [for (final w in m.writing) w.task].join('\n'),
+              'text': [for (final w in m.writing) w.text].join('\n\n'),
+            })),
+            updatedAt: Value(DateTime.now()),
+          ),
+          mode: InsertMode.insertOrReplace,
+        );
+    await logActivity(seconds < 60 ? 1 : (seconds / 60).round(), 'writing',
+        detail: {'full_mock': m.id});
+  }
+
+  /// Newest first.
+  Future<List<FullMock>> fullMocks() async => [
+        for (final m in await mockHistory())
+          FullMock.decode(m.id, m.startedAt, m.sectionsJson)
+      ].nonNulls.toList();
 }

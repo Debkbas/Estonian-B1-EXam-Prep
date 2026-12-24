@@ -6,19 +6,30 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/db.dart';
 import '../../data/repo.dart';
+import '../../domain/answer_keys.dart';
+import '../../domain/exam_dates.dart';
+import '../../domain/full_mock.dart';
 import '../../domain/l10n.dart';
 import '../../services/asset_service.dart';
+import '../../services/export_service.dart';
 import '../../theme/tokens.dart';
 import 'audio_player_widget.dart';
+import 'full_mock_screen.dart';
 import 'mock_run_screen.dart';
+import 'mock_task.dart';
 
 /// Exam vault (spec §7): official materials, answer keys, mocks, history.
 class VaultScreen extends StatefulWidget {
   final Repo repo;
   final RadaTokens tokens;
   final L10n l;
+  final DataFiles files;
   const VaultScreen(
-      {super.key, required this.repo, required this.tokens, required this.l});
+      {super.key,
+      required this.repo,
+      required this.tokens,
+      required this.l,
+      this.files = const DataFiles()});
 
   @override
   State<VaultScreen> createState() => _VaultScreenState();
@@ -61,18 +72,6 @@ class _VaultScreenState extends State<VaultScreen> {
     });
   }
 
-  String _group(String title) => title.split('·').first.trim();
-
-  ExamAsset? _audioFor(ExamAsset task) {
-    final g = _group(task.title);
-    for (final a in _items) {
-      if (a.kind == 'mp3' && _group(a.title) == g && a.id != task.id) {
-        return a;
-      }
-    }
-    return null;
-  }
-
   Future<void> _open(ExamAsset a) async {
     setState(() => _busy.add(a.id));
     try {
@@ -101,6 +100,29 @@ class _VaultScreenState extends State<VaultScreen> {
     } finally {
       if (mounted) setState(() => _busy.remove(a.id));
     }
+    _load();
+  }
+
+  Future<void> _ownFile(ExamAsset a) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final sound = await widget.files.pickSound();
+      if (sound == null) return;
+      await _assets.useOwnFile(a, sound);
+      await _load();
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('$e')));
+    }
+  }
+
+  Future<void> _fullMock([FullMock? show]) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => FullMockScreen(
+            repo: widget.repo,
+            tokens: widget.tokens,
+            l: widget.l,
+            files: widget.files,
+            show: show)));
     _load();
   }
 
@@ -162,11 +184,17 @@ class _VaultScreenState extends State<VaultScreen> {
       builder: (_) => MockRunScreen(
         repo: widget.repo,
         assets: _assets,
+        files: widget.files,
         tokens: widget.tokens,
         l: widget.l,
-        taskAsset: a,
-        audioAsset: _audioFor(a),
-        answerKey: key,
+        title: MockTask.groupOf(a),
+        section: a.section,
+        tasks: [
+          MockTask(
+              sheet: a,
+              audio: MockTask.audioFor(a, _items),
+              key: SampleKey(sampleKeys[a.id]?.first ?? 1, key))
+        ],
       ),
     ));
     _load();
@@ -198,6 +226,16 @@ class _VaultScreenState extends State<VaultScreen> {
     return ListView(
       padding: const EdgeInsets.all(12),
       children: [
+        Card(
+          child: ListTile(
+            leading: Icon(Icons.fact_check_outlined, color: t.accent),
+            title: Text(l.t('Full mock exam', 'Terve proovieksam')),
+            subtitle: Text(l.t('All four parts, about 2 h 15 min',
+                'Kõik neli osa, umbes 2 h 15 min')),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: _fullMock,
+          ),
+        ),
         for (final (slug, en, et) in _sections) ...[
           Padding(
             padding: const EdgeInsets.only(top: 12, bottom: 4),
@@ -215,7 +253,10 @@ class _VaultScreenState extends State<VaultScreen> {
                 ),
                 title: Text(a.title),
                 subtitle: a.localPath != null
-                    ? Text(l.t('downloaded', 'alla laaditud'),
+                    ? Text(
+                        a.localPath!.contains('-own-')
+                            ? l.t('your own file', 'sinu fail')
+                            : l.t('downloaded', 'alla laaditud'),
                         style: TextStyle(color: t.success, fontSize: 12))
                     : null,
                 trailing: Row(
@@ -226,6 +267,14 @@ class _VaultScreenState extends State<VaultScreen> {
                           width: 18,
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2)),
+                    if (a.kind == 'mp3')
+                      IconButton(
+                        tooltip:
+                            l.t('Use my own file', 'Kasuta oma faili'),
+                        icon: Icon(Icons.audio_file_outlined,
+                            size: 18, color: t.textSecondary),
+                        onPressed: () => _ownFile(a),
+                      ),
                     if (a.kind == 'pdf' &&
                         (a.section == 'kuulamine' || a.section == 'lugemine'))
                       IconButton(
@@ -255,6 +304,20 @@ class _VaultScreenState extends State<VaultScreen> {
     );
   }
 
+  Widget _fullRow(L10n l, FullMock m) => Card(
+        margin: const EdgeInsets.symmetric(vertical: 3),
+        child: ListTile(
+          dense: true,
+          leading:
+              Icon(Icons.fact_check_outlined, color: widget.tokens.accent),
+          title: Text(l.t('Full mock exam', 'Terve proovieksam')),
+          subtitle: Text(
+              '${dayText(m.startedAt)} · ${m.finished ? l.t('finished', 'lõpetatud') : l.t('not finished', 'pooleli')}'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => _fullMock(m),
+        ),
+      );
+
   Widget _historyTab(L10n l) {
     final t = widget.tokens;
     if (_history.isEmpty) {
@@ -266,6 +329,9 @@ class _VaultScreenState extends State<VaultScreen> {
       children: [
         for (final m in _history)
           Builder(builder: (_) {
+            final full =
+                FullMock.decode(m.id, m.startedAt, m.sectionsJson);
+            if (full != null) return _fullRow(l, full);
             final pct = m.totalPct ?? 0;
             final data = jsonDecode(m.sectionsJson) as Map<String, dynamic>;
             final color =

@@ -7,6 +7,8 @@ import '../../domain/l10n.dart';
 import '../../domain/speaking_exam.dart';
 import '../../services/llm_service.dart';
 import '../../theme/tokens.dart';
+import '../../services/tartu_nlp.dart';
+import '../shared/tap_text.dart';
 import 'correction_list.dart';
 import 'exam_io.dart';
 import 'exam_tab.dart' show clockText, examTitle;
@@ -183,7 +185,9 @@ class _ExamReportScreenState extends State<ExamReportScreen> {
                   const SizedBox(height: 8),
                   const LinearProgressIndicator(),
                 ] else if (comments != null) ...[
-                  SelectableText(comments),
+                  SelectableText(comments,
+                      contextMenuBuilder: translateMenu(
+                          widget.repo, t, l, const TartuNlp())),
                   const SizedBox(height: 8),
                   Text(
                       _r.backend == 'cloud'
@@ -296,16 +300,18 @@ class _ExamReportScreenState extends State<ExamReportScreen> {
           : null,
       child: Row(children: [
         Expanded(
-          child: Text(
+          child: text != null && text.isNotEmpty
+              ? TapText(text,
+                  style: TextStyle(
+                      color: mine ? t.textPrimary : t.textSecondary),
+                  repo: widget.repo,
+                  tokens: t,
+                  l: l)
+              : Text(
             text == null
                 ? l.t('Recorded, not written down', 'Salvestatud, tekstita')
-                : text.isEmpty
-                    ? l.t('No answer', 'Vastust ei ole')
-                    : text,
-            style: TextStyle(
-                color: mine && (text ?? '').isNotEmpty
-                    ? t.textPrimary
-                    : t.textSecondary),
+                : l.t('No answer', 'Vastust ei ole'),
+            style: TextStyle(color: t.textSecondary),
           ),
         ),
         if (mine && turn.seconds > 0)

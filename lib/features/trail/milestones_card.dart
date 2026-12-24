@@ -41,9 +41,15 @@ import '../../theme/tokens.dart';
           how: l.t('One missed day a week does not break it',
               'Üks vahele jäänud päev nädalas ei katkesta'),
         ),
+      Milestone.registered => (
+          icon: Icons.how_to_reg,
+          title: l.t('Exam registered', 'Eksamile registreeritud'),
+          how: l.t('Tap the exam date at the top once you have signed up',
+              'Puuduta eksami kuupäeva, kui oled registreerunud'),
+        ),
     };
 
-/// Home screen card: the five milestones at a glance, and last week.
+/// Home screen card: the milestones at a glance, and last week.
 class MilestonesCard extends StatelessWidget {
   final Map<Milestone, DateTime> earned;
   final Postcard? postcard;
@@ -76,8 +82,8 @@ class MilestonesCard extends StatelessWidget {
               ),
               for (final m in Milestone.values)
                 Padding(
-                  padding: const EdgeInsets.only(left: 6),
-                  child: _dot(m, 28),
+                  padding: const EdgeInsets.only(left: 5),
+                  child: _dot(m, 26),
                 ),
             ]),
           ),

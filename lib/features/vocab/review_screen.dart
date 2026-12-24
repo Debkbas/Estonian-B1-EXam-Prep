@@ -6,6 +6,7 @@ import '../../data/vocab_repo.dart';
 import '../../domain/l10n.dart';
 import '../../domain/srs.dart';
 import '../../theme/tokens.dart';
+import '../shared/tap_text.dart';
 
 /// One review sitting (spec §4.3). Phone: big thumb-reach buttons.
 /// Mac: space shows the answer, 1–4 grade it, Z undoes, S speaks.
@@ -17,6 +18,9 @@ class ReviewScreen extends StatefulWidget {
   /// Reads Estonian aloud; throws when offline and not cached yet.
   final Future<void> Function(String text) speak;
 
+  /// Fetches the sound of the next cards.
+  final void Function(List<String> texts)? prepare;
+
   /// Show English first and ask for the Estonian.
   final bool englishFirst;
 
@@ -26,6 +30,7 @@ class ReviewScreen extends StatefulWidget {
     required this.tokens,
     required this.l,
     required this.speak,
+    this.prepare,
     this.englishFirst = false,
   });
 
@@ -52,8 +57,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
     widget.vocab.session().then((cards) {
       if (mounted) setState(() => _queue = List.of(cards));
       _shownAt = DateTime.now();
+      _prepare();
     });
   }
+
+  void _prepare() =>
+      widget.prepare?.call([for (final c in (_queue ?? []).take(4)) c.et]);
 
   int get _done => _history.length;
 
@@ -99,6 +108,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
         _speakError = null;
         _shownAt = DateTime.now();
       });
+      _prepare();
     } finally {
       _busy = false;
     }
@@ -261,27 +271,32 @@ class _ReviewScreenState extends State<ReviewScreen> {
       if (c.source == 'correction-local') ...[
         const SizedBox(height: 8),
         Text(
-            l.t('From the local model — not verified',
-                'Kohalikult mudelilt — kontrollimata'),
+            l.t('Corrected automatically — not verified',
+                'Automaatne parandus — kontrollimata'),
             textAlign: TextAlign.center,
             style: TextStyle(color: t.warning, fontSize: 13)),
       ],
       if (c.exampleEt != null) ...[
         const SizedBox(height: 20),
-        InkWell(
-          borderRadius: BorderRadius.circular(t.radius),
-          onTap: () => _speak(c.exampleEt!),
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: Column(children: [
-              Text(c.exampleEt!,
+        Padding(
+          padding: const EdgeInsets.all(8),
+          child: Column(children: [
+              TapText(c.exampleEt!,
+                  english: c.exampleEn,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 17, color: t.textPrimary)),
+                  style: TextStyle(fontSize: 17, color: t.textPrimary),
+                  repo: widget.vocab.repo,
+                  tokens: t,
+                  l: l),
               if (c.exampleEn != null)
                 Text(c.exampleEn!,
                     textAlign: TextAlign.center, style: secondary),
+              IconButton(
+                tooltip: l.t('Listen to the example', 'Kuula näidet'),
+                icon: Icon(Icons.volume_up, size: 20, color: t.accent),
+                onPressed: () => _speak(c.exampleEt!),
+              ),
             ]),
-          ),
         ),
       ],
     ];

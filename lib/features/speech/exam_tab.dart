@@ -7,6 +7,7 @@ import '../../data/repo.dart';
 import '../../domain/l10n.dart';
 import '../../domain/speaking_exam.dart';
 import '../../theme/tokens.dart';
+import 'exam_controller.dart';
 import 'exam_io.dart';
 import 'exam_report_screen.dart';
 import 'exam_screen.dart';
@@ -51,6 +52,11 @@ class _ExamTabState extends State<ExamTab> {
   bool _starting = false;
   List<ExamRecord> _past = const [];
 
+  /// The next exam, drawn early so that its voices can be prepared.
+  ExamPaper? _paper;
+  int _voicesReady = 0, _voicesTotal = 0;
+  bool _voicesDown = false;
+
   @override
   void initState() {
     super.initState();
@@ -58,19 +64,67 @@ class _ExamTabState extends State<ExamTab> {
     _load();
   }
 
+  @override
+  void dispose() {
+    widget.host.stopPreparing();
+    super.dispose();
+  }
+
   Future<void> _check() async {
     setState(() => _stt = _llm = null);
     widget.host.sttReady().then((ok) {
-      if (mounted) setState(() => _stt = ok);
+      if (!mounted) return;
+      setState(() => _stt = ok);
+      _prepare();
     });
     widget.host.llmReady().then((ok) {
-      if (mounted) setState(() => _llm = ok);
+      if (!mounted) return;
+      setState(() => _llm = ok);
+      _prepare();
     });
   }
 
   Future<void> _load() async {
     final past = await widget.repo.speakingExams();
-    if (mounted) setState(() => _past = past);
+    if (!mounted) return;
+    setState(() => _past = past);
+    // The same draw until it has been used: opening this page often must not
+    // fetch new voices each time.
+    var seed = int.tryParse(await widget.repo.getSetting(_seedKey) ?? '');
+    if (seed == null) {
+      seed = Random().nextInt(1 << 30);
+      await widget.repo.setSetting(_seedKey, '$seed');
+    }
+    final bank = SpeakingBank.parse(
+        await rootBundle.loadString('assets/seed/speaking.json'));
+    if (!mounted) return;
+    setState(() => _paper = ExamPaper.draw(bank, Random(seed),
+        avoid: {...?past.firstOrNull?.taskIds}));
+    _prepare();
+  }
+
+  static const _seedKey = 'exam_next_seed';
+
+  bool get _dialogue =>
+      (_typed || (_stt ?? false)) && (_llm ?? false);
+
+  void _prepare() {
+    final paper = _paper;
+    if (paper == null || _stt == null || _llm == null) return;
+    final lines = ExamScript(paper).lines(dialogue: _dialogue);
+    setState(() {
+      _voicesReady = 0;
+      _voicesTotal = lines.toSet().length;
+      _voicesDown = false;
+    });
+    widget.host.prepareVoices(lines, (ready, gaveUp) {
+      if (mounted) {
+        setState(() {
+          _voicesReady = ready;
+          _voicesDown = gaveUp;
+        });
+      }
+    });
   }
 
   Future<void> _start() async {
@@ -88,10 +142,8 @@ class _ExamTabState extends State<ExamTab> {
       });
       return;
     }
-    final bank = SpeakingBank.parse(
-        await rootBundle.loadString('assets/seed/speaking.json'));
-    final paper = ExamPaper.draw(bank, Random(),
-        avoid: {...?_past.firstOrNull?.taskIds});
+    final paper = _paper!;
+    await widget.repo.setSetting(_seedKey, '');
     if (!mounted) return;
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => ExamScreen(
@@ -126,9 +178,8 @@ class _ExamTabState extends State<ExamTab> {
   Widget build(BuildContext context) {
     final t = widget.tokens;
     final l = widget.l;
-    final ready = _stt != null && _llm != null;
-    final canHear = _typed || (_stt ?? false);
-    final dialogue = canHear && (_llm ?? false);
+    final ready = _stt != null && _llm != null && _paper != null;
+    final dialogue = _dialogue;
 
     return Align(
       alignment: Alignment.topCenter,
@@ -165,14 +216,20 @@ class _ExamTabState extends State<ExamTab> {
                         showCheckmark: false,
                         label: Text(l.short('Speak', 'Räägin')),
                         selected: !_typed,
-                        onSelected: (_) => setState(() => _typed = false),
+                        onSelected: (_) {
+                          setState(() => _typed = false);
+                          _prepare();
+                        },
                       ),
                       ChoiceChip(
                         avatar: const Icon(Icons.keyboard, size: 18),
                         showCheckmark: false,
                         label: Text(l.short('Type', 'Kirjutan')),
                         selected: _typed,
-                        onSelected: (_) => setState(() => _typed = true),
+                        onSelected: (_) {
+                          setState(() => _typed = true);
+                          _prepare();
+                        },
                       ),
                     ]),
                     const SizedBox(height: 8),
@@ -195,6 +252,20 @@ class _ExamTabState extends State<ExamTab> {
                         ready ? dialogue : null,
                         l.t('Feedback at the end', 'Tagasiside lõpus'),
                         l.t('No feedback at the end', 'Tagasisidet ei tule')),
+                    _status(
+                        t,
+                        _voicesDown
+                            ? false
+                            : ready && _voicesReady >= _voicesTotal
+                                ? true
+                                : null,
+                        _voicesReady < _voicesTotal
+                            ? l.t(
+                                'Voices ready: $_voicesReady of $_voicesTotal. You can start already',
+                                'Hääled: $_voicesReady/$_voicesTotal')
+                            : l.t('Voices ready', 'Hääled valmis'),
+                        l.t('The voice service is not answering: some lines will only be text',
+                            'Hääleteenus ei vasta: osa repliike on ainult tekstina')),
                     const SizedBox(height: 12),
                     Row(children: [
                       FilledButton.icon(

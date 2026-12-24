@@ -7,56 +7,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/db.dart';
 import '../../data/repo.dart';
-import '../../data/vocab_repo.dart';
-import '../../domain/corrections.dart';
 import '../../domain/l10n.dart';
 import '../../domain/mock_time.dart';
 import '../../domain/study_clock.dart';
-import '../../services/llm_service.dart';
+import '../../domain/writing_tasks.dart';
+import '../../services/tartu_nlp.dart';
 import '../../theme/tokens.dart';
-import 'correction_list.dart';
+import '../shared/tap_text.dart';
+import 'letter_check.dart';
 import 'speech_config.dart';
 
-const _writeSystem = '''
-You grade Estonian B1 exam writing (isiklik kiri / short message).
-Grade against the official B1 criteria: task completion, vocabulary range,
-grammar accuracy, coherence. The expected length is 80-120 words.
-Answer in English with this structure:
-SCORE: n/25
-STRENGTHS: 1-2 bullets
-CORRECTIONS: one per line, exactly like this: original → corrected (short reason)
-IMPROVED VERSION: the student's letter rewritten at a strong B1 level (in Estonian)
-''';
-
-/// B1 writing task prompts modeled on the official format (isiklik kiri).
-const _prompts = <(String et, String en)>[
-  (
-    'Kirjuta kiri sõbrale ja kutsu ta nädalavahetusel külla. Kirjuta, mida te koos teete.',
-    'Write a letter to a friend inviting them to visit at the weekend. Say what you will do together.'
-  ),
-  (
-    'Kirjuta kiri sõbrale oma uuest töökohast. Kirjelda oma tööd ja kolleege.',
-    'Write a letter to a friend about your new job. Describe the work and your colleagues.'
-  ),
-  (
-    'Kirjuta kiri sõbrale ja räägi oma viimasest reisist. Mis sulle meeldis ja mis mitte?',
-    'Write a letter about your last trip. What did you like and what not?'
-  ),
-  (
-    'Sa ei saa homme keeltekursusele tulla. Kirjuta õpetajale ja selgita, miks.',
-    "You can't attend tomorrow's language course. Write to the teacher and explain why."
-  ),
-  (
-    'Kirjuta sõbrale oma uuest korterist. Kirjelda tube ja ümbruskonda.',
-    'Write to a friend about your new flat. Describe the rooms and the neighbourhood.'
-  ),
-];
 
 class WriteTab extends StatefulWidget {
   final Repo repo;
   final RadaTokens tokens;
   final L10n l;
   final SpeechConfig config;
+  final TartuNlp nlp;
 
   const WriteTab({
     super.key,
@@ -64,6 +31,7 @@ class WriteTab extends StatefulWidget {
     required this.tokens,
     required this.l,
     required this.config,
+    this.nlp = const TartuNlp(),
   });
 
   @override
@@ -76,11 +44,14 @@ class _WriteTabState extends State<WriteTab>
   @override
   bool get wantKeepAlive => true;
 
-  int _index = Random().nextInt(_prompts.length);
+  int _index = Random().nextInt(letterTasks.length);
   final _text = TextEditingController();
-  bool _busy = false;
-  String? _feedback;
-  String? _error;
+
+  // This letter so far: its entry, writing time and minutes already logged.
+  String? _sessionId;
+  DateTime? _startedAt;
+  int _seconds = 0;
+  int _logged = 0;
 
   /// Time spent writing; waiting for feedback does not count.
   final _clock = StudyClock();
@@ -124,56 +95,55 @@ class _WriteTabState extends State<WriteTab>
   int get _wordCount =>
       _text.text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
 
-  Future<void> _submit() async {
-    if (_wordCount < 20) return;
-    final seconds = _clock.seconds;
-    final started = DateTime.now().subtract(Duration(seconds: seconds));
+  void _stopClocks() {
+    _seconds += _clock.seconds;
+    _clock.reset();
     _exam?.stop();
     _ticker?.cancel();
-    setState(() {
-      _busy = true;
-      _error = null;
-      _feedback = null;
-    });
-    try {
-      final reply = await widget.config.llm.chat(
-        system: _writeSystem,
-        messages: [
-          ChatMsg('user',
-              'Task: ${_prompts[_index].$1}\n\nStudent letter:\n${_text.text}'),
-        ],
-      );
-      final mins = max(1, (seconds / 60).round());
-      _clock.reset();
-      await widget.repo.db.into(widget.repo.db.practiceSessions).insert(
-            PracticeSessionsCompanion.insert(
-              id: 'ps-${DateTime.now().microsecondsSinceEpoch}',
-              mode: 'write',
-              startedAt: started,
-              durationS: Value(seconds),
-              llmBackend: Value(widget.config.llm.backendLabel),
-              payloadJson: Value(jsonEncode({
-                'prompt': _prompts[_index].$1,
-                'text': _text.text,
-                'feedback': reply,
-              })),
-            ),
-          );
+  }
+
+  /// One entry per letter: checking it again updates that entry.
+  Future<void> _save(String backend, String feedback) async {
+    if (_wordCount < 20) return; // a sentence tried out is not a letter
+    final now = DateTime.now();
+    final id = _sessionId ??= 'ps-${now.microsecondsSinceEpoch}';
+    final started = _startedAt ??= now.subtract(Duration(seconds: _seconds));
+    await widget.repo.db.into(widget.repo.db.practiceSessions).insert(
+          PracticeSessionsCompanion.insert(
+            id: id,
+            mode: 'write',
+            startedAt: started,
+            durationS: Value(_seconds),
+            llmBackend: Value(backend),
+            payloadJson: Value(jsonEncode({
+              'prompt': letterTasks[_index].$1,
+              'text': _text.text,
+              'feedback': feedback,
+            })),
+            updatedAt: Value(now),
+          ),
+          mode: InsertMode.insertOrReplace,
+        );
+    final minutes = (_seconds / 60).round() - _logged;
+    if (_logged == 0 || minutes > 0) {
+      final add = max(1, minutes);
+      _logged += add;
       await widget.repo
-          .logActivity(mins, 'writing', detail: {'words': _wordCount});
-      if (!mounted) return;
-      setState(() {
-        _feedback = reply;
-        _busy = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = '$e';
-        _busy = false;
-      });
+          .logActivity(add, 'writing', detail: {'words': _wordCount});
     }
   }
+
+  void _newLetter() {
+    _sessionId = null;
+    _startedAt = null;
+    _seconds = 0;
+    _logged = 0;
+  }
+
+  void _nextTask() => setState(() {
+        _index = (_index + 1) % letterTasks.length;
+        _newLetter();
+      });
 
   Widget _examClock(RadaTokens t, L10n l) {
     final exam = _exam;
@@ -199,25 +169,19 @@ class _WriteTabState extends State<WriteTab>
     super.build(context);
     final t = widget.tokens;
     final l = widget.l;
-    final (et, en) = _prompts[_index];
-    final corrections = _feedback == null
-        ? const <Correction>[]
-        : parseCorrections(correctionsSection(_feedback!));
-
+    final (et, en) = letterTasks[_index];
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         Card(
           child: ListTile(
-            title: Text(et),
+            title: TapText(et,
+                english: en, repo: widget.repo, tokens: t, l: l),
             subtitle: Text(en, style: TextStyle(color: t.textSecondary)),
             trailing: IconButton(
               tooltip: l.t('Another task', 'Teine ülesanne'),
               icon: const Icon(Icons.refresh),
-              onPressed: () => setState(() {
-                _index = (_index + 1) % _prompts.length;
-                _feedback = null;
-              }),
+              onPressed: _nextTask,
             ),
           ),
         ),
@@ -227,6 +191,7 @@ class _WriteTabState extends State<WriteTab>
           maxLines: 10,
           onChanged: (_) {
             _clock.touch();
+            if (_text.text.isEmpty) _newLetter();
             setState(() {});
           },
           decoration: InputDecoration(
@@ -248,46 +213,21 @@ class _WriteTabState extends State<WriteTab>
                           ? t.success
                           : t.textSecondary)),
               _examClock(t, l),
-              FilledButton.icon(
-                icon: const Icon(Icons.school),
-                label: Text(l.t('Get feedback', 'Saa tagasisidet')),
-                onPressed: _busy || _wordCount < 20 ? null : _submit,
-              ),
             ],
           ),
         ),
-        if (_busy) const LinearProgressIndicator(),
-        if (_error != null)
-          Text(_error!, style: const TextStyle(color: Colors.red)),
-        if (_feedback != null) ...[
-          if (corrections.isNotEmpty)
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l.t('Corrections', 'Parandused'),
-                        style: Theme.of(context).textTheme.titleSmall),
-                    CorrectionList(
-                      key: ValueKey(_feedback),
-                      corrections: corrections,
-                      vocab: VocabRepo(widget.repo),
-                      tokens: t,
-                      l: l,
-                      verified: widget.config.llm.backendLabel == 'cloud',
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: SelectableText(_feedback!),
-            ),
-          ),
-        ],
+        LetterCheck(
+          key: ValueKey(_index),
+          repo: widget.repo,
+          tokens: t,
+          l: l,
+          config: widget.config,
+          task: et,
+          text: _text.text,
+          nlp: widget.nlp,
+          onStart: _stopClocks,
+          onDone: _save,
+        ),
       ],
     );
   }

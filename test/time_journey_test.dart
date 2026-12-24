@@ -7,12 +7,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rada/app.dart';
 import 'package:rada/data/db.dart';
 import 'package:rada/data/repo.dart';
+import 'package:rada/domain/answer_keys.dart';
 import 'package:rada/domain/l10n.dart';
 import 'package:rada/domain/study_clock.dart';
 import 'package:rada/features/course/course_webview_screen.dart';
 import 'package:rada/features/speech/speech_config.dart';
 import 'package:rada/features/speech/write_tab.dart';
 import 'package:rada/features/vault/mock_run_screen.dart';
+import 'package:rada/features/vault/mock_task.dart';
 import 'package:rada/services/asset_service.dart';
 import 'package:rada/services/export_service.dart';
 import 'package:rada/theme/themes.dart';
@@ -34,6 +36,8 @@ class FakeAssets extends AssetService {
 class FakeFiles implements DataFiles {
   String? next;
   final List<String> saved = [];
+  @override
+  Future<SoundFile?> pickSound() async => null;
   @override
   Future<String?> pick() async => next;
   @override
@@ -123,9 +127,14 @@ void main() {
       assets: assets,
       tokens: vaikus,
       l: const L10n('both'),
-      taskAsset: asset('asset-k1'),
-      audioAsset: asset('asset-k1a'),
-      answerKey: const ['a', 'b', 'c', 'a', 'b', 'c', 'a'],
+      title: 'Kuulamine 1',
+      section: 'kuulamine',
+      tasks: [
+        MockTask(
+            sheet: asset('asset-k1'),
+            audio: asset('asset-k1a'),
+            key: const SampleKey(1, ['a', 'b', 'c', 'a', 'b', 'c', 'a']))
+      ],
       player: (_, onLoaded) {
         loaded = onLoaded;
         return const Text('player');

@@ -9,6 +9,8 @@ import '../../data/db.dart';
 import '../../data/repo.dart';
 import '../../data/vocab_repo.dart';
 import '../../domain/dates.dart';
+import '../../domain/exam_dates.dart';
+import '../../domain/final_stretch.dart';
 import '../../domain/l10n.dart';
 import '../../domain/milestones.dart';
 import '../../domain/readiness.dart';
@@ -23,9 +25,12 @@ import '../../theme/tokens.dart';
 import '../course/course_webview_screen.dart';
 import '../speech/hub_server.dart';
 import '../speech/speech_home_screen.dart';
+import '../vault/full_mock_screen.dart';
 import '../vault/vault_screen.dart';
 import '../vocab/vocab_screen.dart';
 import 'day_settings.dart';
+import 'exam_card.dart';
+import 'exam_sheet.dart';
 import 'import_dialog.dart';
 import 'milestones_card.dart';
 
@@ -66,6 +71,7 @@ class _TrailScreenState extends State<TrailScreen>
   int _goal = 25;
   int _streak = 0;
   ExamPlan? _plan;
+  Map<PlanTask, int> _practice = const {};
   String _syncMsg = '';
   L10n _l = const L10n('both');
   DeckStats? _deck;
@@ -120,6 +126,21 @@ class _TrailScreenState extends State<TrailScreen>
     _autoSync();
   }
 
+  Future<void> _openVault() => _open(VaultScreen(
+      repo: _repo, tokens: widget.tokens, l: _l, files: widget.files));
+
+  Future<void> _openFullMock() => _open(FullMockScreen(
+      repo: _repo, tokens: widget.tokens, l: _l, files: widget.files));
+
+  void _openTask(PlanTask task) => switch (task) {
+        PlanTask.fullMock => _openFullMock(),
+        PlanTask.listening || PlanTask.reading => _openVault(),
+        PlanTask.writing => _open(SpeechHomeScreen(
+            repo: _repo, tokens: widget.tokens, l: _l, tab: 2)),
+        PlanTask.speaking => _open(SpeechHomeScreen(
+            repo: _repo, tokens: widget.tokens, l: _l, tab: 3)),
+      };
+
   void _openVocab() =>
       _open(VocabScreen(vocab: _vocab, tokens: widget.tokens, l: _l));
 
@@ -147,6 +168,7 @@ class _TrailScreenState extends State<TrailScreen>
     );
     final milestones = await _repo.milestones(goal);
     final postcard = await _repo.weekPostcard(goal);
+    final practice = await _practiced(plan);
     if (!mounted) return;
     setState(() {
       _trail = trail;
@@ -159,8 +181,21 @@ class _TrailScreenState extends State<TrailScreen>
       _ready = ready;
       _milestones = milestones;
       _postcard = postcard;
+      _practice = practice;
     });
     await _tellOutside();
+  }
+
+  Future<Map<PlanTask, int>> _practiced(ExamPlan? plan) async {
+    final now = DateTime.now();
+    final phase = plan == null
+        ? null
+        : stretchPhase(daysBetween(now, plan.examDate));
+    if (phase == null) return const {};
+    final week = await _repo.practiceSince(mondayOf(now));
+    final since =
+        await _repo.practiceSince(phaseStart(phase, plan!.examDate));
+    return {...week, PlanTask.fullMock: since[PlanTask.fullMock]!};
   }
 
   Future<void> _outside = Future.value();
@@ -191,6 +226,7 @@ class _TrailScreenState extends State<TrailScreen>
         _deck!.waiting == 0
             ? (et ? 'Tänased sõnad tehtud' : 'Words done for today')
             : wordsWaiting(_l, _deck!.waiting),
+        if (_registerLine(et) case final line?) line,
       ],
       open: et ? 'Ava Rada' : 'Open Rada',
       quit: et ? 'Välju' : 'Quit Rada',
@@ -202,9 +238,21 @@ class _TrailScreenState extends State<TrailScreen>
     final reminders = widget.reminders;
     if (reminders == null) return;
     final at = parseClock(await _repo.getSetting('reminder'));
-    if (at == null) return reminders.plan(const []);
     final now = DateTime.now();
+    final plan = _plan;
+    // Choosing an exam asked for permission; the daily reminder is separate.
+    final exam = plan != null &&
+            (at != null || await _repo.getSetting('exam_reminders') == '1')
+        ? examReminders(_l,
+            now: now,
+            exam: plan.examDate,
+            deadline: deadlineFor(plan.examDate),
+            registered: plan.registered,
+            consultation: plan.consultationDate)
+        : const <Reminder>[];
+    if (at == null) return reminders.plan(exam);
     await reminders.plan([
+      ...exam,
       for (final time
           in reminderTimes(now, at, goalMet: _todayMinutes >= _goal))
         (
@@ -215,6 +263,24 @@ class _TrailScreenState extends State<TrailScreen>
               words: (await _vocab.stats(now: time)).waiting),
         ),
     ]);
+  }
+
+  /// The Mac has no notifications here, so the deadline sits in its menu bar.
+  String? _registerLine(bool et) {
+    final plan = _plan;
+    if (plan == null) return null;
+    final deadline = deadlineFor(plan.examDate);
+    if (deadline == null) return null;
+    return switch (registrationStage(
+        now: DateTime.now(),
+        exam: plan.examDate,
+        deadline: deadline,
+        registered: plan.registered)) {
+      RegistrationStage.open || RegistrationStage.lastDays => et
+          ? 'Registreeru eksamile kuni ${shortDay(deadline)}'
+          : 'Register for the exam until ${shortDay(deadline)}',
+      _ => null,
+    };
   }
 
   int get _todayMinutes {
@@ -292,7 +358,7 @@ class _TrailScreenState extends State<TrailScreen>
             tooltip: _l.t('Exam vault', 'Eksami varamu'),
             icon: const Icon(Icons.library_books_outlined),
             onPressed: () =>
-                _open(VaultScreen(repo: _repo, tokens: widget.tokens, l: _l)),
+                _openVault(),
           ),
           IconButton(
             tooltip: _l.t('Sync', 'Sünki'),
@@ -315,6 +381,26 @@ class _TrailScreenState extends State<TrailScreen>
                 children: [
                   _statusRow(t, trail),
                   const SizedBox(height: 12),
+                  if (_plan case final plan?
+                      when ExamCard.needed(plan, DateTime.now())) ...[
+                    ExamCard(
+                      plan: plan,
+                      now: DateTime.now(),
+                      done: _practice,
+                      readiness: _ready,
+                      tokens: t,
+                      l: _l,
+                      onRegistered: () => _saveExam((
+                        date: plan.examDate,
+                        city: plan.location,
+                        registered: true
+                      )),
+                      onChange: _pickExamDate,
+                      onFullMock: _openFullMock,
+                      onTask: _openTask,
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   _questCard(t, trail),
                   const SizedBox(height: 12),
                   _readinessCard(t),
@@ -352,18 +438,18 @@ class _TrailScreenState extends State<TrailScreen>
   Widget _statusRow(RadaTokens t, TrailData trail) {
     final exam = _plan?.examDate;
     final daysLeft = exam == null ? null : daysBetween(DateTime.now(), exam);
-    return Row(
+    // Wraps on a phone: a cut-off countdown would hide its number.
+    return Wrap(
+      spacing: 8,
+      runSpacing: 6,
       children: [
         _chip(t, Icons.local_fire_department,
             _l.short(_streak == 1 ? '1 day' : '$_streak days',
                 _streak == 1 ? '1 päev' : '$_streak päeva'),
             _streak > 0 ? t.warning : t.textSecondary),
-        const SizedBox(width: 8),
         _chip(t, Icons.flag_outlined,
             '${trail.doneCount}/${trail.totalChapters}', t.accent),
-        const SizedBox(width: 8),
-        Expanded(
-          child: InkWell(
+        InkWell(
             onTap: _pickExamDate,
             borderRadius: BorderRadius.circular(t.radius),
             child: _chip(
@@ -371,12 +457,17 @@ class _TrailScreenState extends State<TrailScreen>
                 Icons.event,
                 daysLeft == null
                     ? _l.t('set exam date', 'vali eksami kuupäev')
-                    : _l.t('exam in $daysLeft days',
-                        'eksamini $daysLeft päeva'),
-                daysLeft != null && daysLeft < 60
+                    : daysLeft < 0
+                        ? _l.t('exam was ${shortDay(exam!)}',
+                            'eksam oli ${shortDay(exam)}')
+                        : daysLeft == 0
+                            ? _l.t('exam today', 'eksam täna')
+                            : _l.t(
+                                'exam in $daysLeft ${daysLeft == 1 ? 'day' : 'days'}',
+                                'eksamini $daysLeft ${daysLeft == 1 ? 'päev' : 'päeva'}'),
+                daysLeft != null && daysLeft >= 0 && daysLeft < 60
                     ? t.warning
                     : t.textSecondary),
-          ),
         ),
       ],
     );
@@ -829,22 +920,38 @@ class _TrailScreenState extends State<TrailScreen>
   }
 
   Future<void> _pickExamDate() async {
-    final now = DateTime.now();
-    // B5: no stale hard-coded default. Harno publishes next year's dates in
-    // January; until chosen, suggest ~6 months out.
-    final suggested = _plan?.examDate ?? now.add(const Duration(days: 180));
-    final picked = await showDatePicker(
+    final choice = await showModalBottomSheet<ExamChoice>(
       context: context,
-      initialDate: suggested.isBefore(now) ? now : suggested,
-      firstDate: now,
-      lastDate: now.add(const Duration(days: 900)),
-      helpText: _l.t('Official dates: harno.ee/eesti-keele-tasemeeksamid',
-          'Ametlikud kuupäevad: harno.ee/eesti-keele-tasemeeksamid'),
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => ExamSheet(plan: _plan, tokens: widget.tokens, l: _l),
     );
-    if (picked != null) {
-      await _repo.setExamDate(picked);
-      _refresh();
+    if (choice != null) await _saveExam(choice);
+  }
+
+  Future<void> _saveExam(ExamChoice c) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final before = _plan;
+    if (before != null &&
+        before.registered &&
+        !c.registered &&
+        dayOf(before.examDate) == dayOf(c.date)) {
+      await _repo.undoRegistered(before);
     }
+    await _repo.setExamDate(c.date,
+        registered: c.registered, location: c.city);
+    final reminders = widget.reminders;
+    if (reminders != null) {
+      final ok = await reminders.allowed();
+      await _repo.setSetting('exam_reminders', ok ? '1' : '0');
+      if (!ok) {
+        messenger.showSnackBar(SnackBar(
+            content: Text(_l.t(
+                'Notifications are blocked, so Rada can only remind you here',
+                'Teavitused on keelatud: meeldetuletus on ainult siin'))));
+      }
+    }
+    await _refresh();
   }
 
   Future<void> _export() async {

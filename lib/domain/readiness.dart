@@ -22,6 +22,9 @@ class Readiness {
   /// Lowest section in that average.
   final double? weakestPct;
 
+  /// Its name: 'kuulamine' or 'lugemine'.
+  final String? weakestSection;
+
   /// Which of 'kuulamine' / 'lugemine' have a result.
   final Set<String> sectionsTested;
 
@@ -32,6 +35,7 @@ class Readiness {
     required this.wordsTotal,
     this.mockPct,
     this.weakestPct,
+    this.weakestSection,
     this.sectionsTested = const {},
   });
 
@@ -53,7 +57,11 @@ Readiness readiness({
     if (list.length < 2) list.add(m.pct);
   }
   double mean(Iterable<double> v) => v.reduce((a, b) => a + b) / v.length;
-  final sections = [for (final l in bySection.values) mean(l)];
+  final means = {for (final e in bySection.entries) e.key: mean(e.value)};
+  final sections = means.values;
+  final weakest = means.isEmpty
+      ? null
+      : means.entries.reduce((a, b) => a.value <= b.value ? a : b);
 
   return Readiness(
     chapters: chaptersTotal == 0 ? 0 : chaptersDone / chaptersTotal,
@@ -61,8 +69,8 @@ Readiness readiness({
     wordsMastered: wordsMastered,
     wordsTotal: wordsTotal,
     mockPct: sections.isEmpty ? null : mean(sections),
-    weakestPct:
-        sections.isEmpty ? null : sections.reduce((a, b) => a < b ? a : b),
+    weakestPct: weakest?.value,
+    weakestSection: weakest?.key,
     sectionsTested: bySection.keys.toSet(),
   );
 }

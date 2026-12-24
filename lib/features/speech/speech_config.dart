@@ -48,9 +48,8 @@ class SpeechConfig {
         lmstudioModel:
             await repo.getSetting('lmstudio_model') ?? 'local-model',
         anthropicKey: await repo.getSetting('anthropic_key') ?? '',
-        // B3: 4-5 models are retired; current family is 5.5
         anthropicModel:
-            await repo.getSetting('anthropic_model') ?? 'claude-sonnet-5-5',
+            currentClaude(await repo.getSetting('anthropic_model')),
         ttsVoice: await repo.getSetting('tts_voice') ?? 'mari',
         hub: link == null ? null : clientFor(repo, link),
       );
@@ -120,6 +119,13 @@ class SpeechConfig {
   }
 }
 
+/// Saving the settings also saved the default of that time, which must not
+/// hold the app back. A model the learner typed in stays.
+String currentClaude(String? saved) =>
+    saved == null || saved.isEmpty || saved == 'claude-sonnet-5-5'
+        ? defaultClaude
+        : saved;
+
 /// The Mac's own Whisper and LM Studio, as offered to paired phones. The
 /// Mac's Claude key is not used for them.
 class LocalBrain implements HubBrain {
@@ -146,6 +152,7 @@ class LocalBrain implements HubBrain {
 class Speaker {
   final TtsService tts = NeurokoneTts();
   final AudioPlayer _player = AudioPlayer();
+  late final VoicePrep prep = VoicePrep(tts);
 
   Future<void> speak(String text, {String voice = 'mari'}) async {
     await playFile(await tts.synthesize(text, voice: voice));
@@ -162,5 +169,8 @@ class Speaker {
 
   Future<void> stop() => _player.stop();
 
-  void dispose() => _player.dispose();
+  void dispose() {
+    prep.cancel();
+    _player.dispose();
+  }
 }

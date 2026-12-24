@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/repo.dart';
 import '../../domain/l10n.dart';
+import '../../services/llm_service.dart';
 import '../../theme/tokens.dart';
 import 'converse_tab.dart';
 import 'exam_io.dart';
@@ -17,8 +18,15 @@ class SpeechHomeScreen extends StatefulWidget {
   final Repo repo;
   final RadaTokens tokens;
   final L10n l;
+
+  /// Which tab to open: 0 pronounce, 1 converse, 2 write, 3 exam.
+  final int tab;
   const SpeechHomeScreen(
-      {super.key, required this.repo, required this.tokens, required this.l});
+      {super.key,
+      required this.repo,
+      required this.tokens,
+      required this.l,
+      this.tab = 0});
 
   @override
   State<SpeechHomeScreen> createState() => _SpeechHomeScreenState();
@@ -99,7 +107,7 @@ class _SpeechHomeScreenState extends State<SpeechHomeScreen> {
                       decoration: const InputDecoration(
                           labelText: 'Model',
                           helperText:
-                              'claude-sonnet-5-5 (quality) · claude-haiku-5-5 (cheap)',
+                              '$defaultClaude (quality) · claude-haiku-5-5 (cheap)',
                           border: OutlineInputBorder(),
                           isDense: true),
                     ),
@@ -140,7 +148,7 @@ class _SpeechHomeScreenState extends State<SpeechHomeScreen> {
                             'Whisperi serveri URL'),
                         helperMaxLines: 3,
                         helperText: macHub != null
-                            ? 'whisper-server -m whisper-large-et.ggml '
+                            ? 'whisper-server -m ggml-model.bin '
                                 '--port 8090 --language et'
                             : l.t('Leave as it is to use your paired Mac',
                                 'Ära muuda, kui kasutad Maci'),
@@ -175,7 +183,7 @@ class _SpeechHomeScreenState extends State<SpeechHomeScreen> {
                   ..lmstudioModel = lmModelCtl.text.trim()
                   ..anthropicKey = keyCtl.text.trim()
                   ..anthropicModel = modelCtl.text.trim().isEmpty
-                      ? 'claude-sonnet-5-5'
+                      ? defaultClaude
                       : modelCtl.text.trim()
                   ..ttsVoice = voice;
                 await c.save(widget.repo);
@@ -201,6 +209,7 @@ class _SpeechHomeScreenState extends State<SpeechHomeScreen> {
     }
     return DefaultTabController(
       length: 4,
+      initialIndex: widget.tab,
       child: Scaffold(
         appBar: AppBar(
           title: Text(l.t('Speech studio', 'Kõnestuudio')),
