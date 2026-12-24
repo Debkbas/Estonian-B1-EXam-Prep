@@ -27,6 +27,10 @@ The deck is `assets/seed/vocab.tsv`, one tab-separated line per word. It was wri
 
 Mac keys while reviewing: space shows the answer, 1–4 grade it, Z undoes, S speaks.
 
+### Speaking exam
+
+**Speech studio → Exam** runs both official B1 speaking tasks against the clock, about 15 minutes. Speak or type. With Whisper and a model running, the other candidate reacts to you and you get comments and corrections at the end; without them your answers are recorded for you to hear again. There is no score: Harno does not publish how the points are split.
+
 ### Your data
 
 **Settings → Export my data** saves everything you created as JSON (Downloads on the Mac, the app's folder on Android, or copy it). Keys and the sync address are left out.

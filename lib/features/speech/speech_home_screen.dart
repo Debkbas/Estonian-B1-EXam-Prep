@@ -4,6 +4,8 @@ import '../../data/repo.dart';
 import '../../domain/l10n.dart';
 import '../../theme/tokens.dart';
 import 'converse_tab.dart';
+import 'exam_io.dart';
+import 'exam_tab.dart';
 import 'pronounce_tab.dart';
 import 'speech_config.dart';
 import 'write_tab.dart';
@@ -174,7 +176,7 @@ class _SpeechHomeScreenState extends State<SpeechHomeScreen> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(
           title: Text(l.t('Speech studio', 'Kõnestuudio')),
@@ -185,10 +187,13 @@ class _SpeechHomeScreenState extends State<SpeechHomeScreen> {
               onPressed: _openConfig,
             ),
           ],
-          bottom: TabBar(tabs: [
+          bottom: TabBar(
+              isScrollable: MediaQuery.sizeOf(context).width < 600,
+              tabs: [
             Tab(text: l.t('Pronounce', 'Hääldus')),
             Tab(text: l.t('Converse', 'Vestlus')),
             Tab(text: l.t('Write', 'Kirjutamine')),
+            Tab(text: l.t('Exam', 'Eksam')),
           ]),
         ),
         body: TabBarView(children: [
@@ -206,6 +211,11 @@ class _SpeechHomeScreenState extends State<SpeechHomeScreen> {
               speaker: _speaker),
           WriteTab(
               repo: widget.repo, tokens: widget.tokens, l: l, config: config),
+          ExamTab(
+              repo: widget.repo,
+              tokens: widget.tokens,
+              l: l,
+              host: LiveExamHost(config, _speaker)),
         ]),
       ),
     );

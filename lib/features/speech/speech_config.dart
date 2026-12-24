@@ -62,10 +62,19 @@ class Speaker {
   final AudioPlayer _player = AudioPlayer();
 
   Future<void> speak(String text, {String voice = 'mari'}) async {
-    final path = await tts.synthesize(text, voice: voice);
+    await playFile(await tts.synthesize(text, voice: voice));
+  }
+
+  /// Completes when the sound has finished.
+  Future<void> playFile(String path) async {
+    // A finished player still counts as playing, and play() would then
+    // return at once instead of at the end of the new sound.
+    await _player.pause();
     await _player.setFilePath(path);
     await _player.play();
   }
+
+  Future<void> stop() => _player.stop();
 
   void dispose() => _player.dispose();
 }

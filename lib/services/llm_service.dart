@@ -81,7 +81,7 @@ class AnthropicLlm implements LlmService {
           },
           body: jsonEncode({
             'model': model,
-            'max_tokens': 1024,
+            'max_tokens': 2048,
             'system': system,
             'messages': [
               for (final m in messages)

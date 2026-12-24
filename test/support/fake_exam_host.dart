@@ -1,0 +1,80 @@
+import 'package:rada/domain/speaking_exam.dart';
+import 'package:rada/features/speech/exam_io.dart';
+import 'package:rada/services/llm_service.dart';
+
+/// Exam surroundings without microphone, sound or network.
+class FakeExamHost implements ExamHost {
+  bool mic = true, stt = true, llm = true, sound = true;
+  bool transcribeFails = false, chatFails = false, recordFails = false;
+  String partnerReply = 'Hea mõte!';
+  String feedbackReply = 'TASK 1: Good.\nSCORE: 18/25\n'
+      'CORRECTIONS:\nMa lähen kool → Ma lähen kooli (case)';
+
+  /// Called with each text while it "plays", e.g. to move a test clock.
+  void Function(String text)? onPlay;
+
+  /// Runs while the model "thinks".
+  void Function()? onChat;
+
+  final List<String> played = [];
+  final List<String> recorded = [];
+  final List<(String system, List<ChatMsg> messages)> chats = [];
+  final Set<String> deleted = {};
+  int pruned = 0;
+  String? _recording;
+  bool get recording => _recording != null;
+
+  @override
+  String get backendLabel => 'cloud';
+  @override
+  Future<bool> micAllowed() async => mic;
+  @override
+  Future<bool> sttReady() async => stt;
+  @override
+  Future<bool> llmReady() async => llm;
+  @override
+  Future<String> synthesize(String text, ExamVoice who) async =>
+      sound ? text : throw Exception('offline');
+  @override
+  Future<void> play(String path) async {
+    if (recording) throw StateError('played over the microphone');
+    played.add(path);
+    onPlay?.call(path);
+  }
+
+  @override
+  Future<void> stopPlaying() async {}
+  @override
+  Future<void> startRecording(String name) async {
+    if (recordFails) throw Exception('no microphone');
+    _recording = name;
+    recorded.add(name);
+  }
+
+  @override
+  Future<String?> stopRecording() async {
+    final r = _recording;
+    _recording = null;
+    return r == null ? null : '/recordings/$r';
+  }
+
+  @override
+  Future<String> transcribe(String path) async => transcribeFails
+      ? throw Exception('whisper down')
+      : 'vastus ${path.split('/').last}';
+  @override
+  Future<String> chat(String system, List<ChatMsg> messages) async {
+    chats.add((system, messages));
+    onChat?.call();
+    if (chatFails) throw Exception('model down');
+    return system == feedbackSystem ? feedbackReply : partnerReply;
+  }
+
+  @override
+  Future<String?> recordingPath(String examId, String file) async =>
+      deleted.contains(examId) ? null : '/recordings/$examId/$file';
+  @override
+  Future<void> deleteRecordings(String examId) async => deleted.add(examId);
+  @override
+  Future<void> pruneRecordings() async => pruned++;
+}

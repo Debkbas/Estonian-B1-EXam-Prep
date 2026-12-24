@@ -1,7 +1,7 @@
 name: rada
 description: Personal Estonian 0->B1 companion (tracker, exam prep, speech tutor).
 publish_to: "none"
-version: 0.2.0+2
+version: 0.3.0+3
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -41,3 +41,4 @@ flutter:
   assets:
     - assets/seed/syllabus.json
     - assets/seed/vocab.tsv
+    - assets/seed/speaking.json

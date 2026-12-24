@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,36 +11,8 @@ import 'package:rada/features/vocab/review_screen.dart';
 import 'package:rada/features/vocab/vocab_screen.dart';
 import 'package:rada/theme/themes.dart';
 
+import 'support/fonts.dart';
 import 'support/helpers.dart';
-
-/// Lets real database work finish, then draws the result.
-Future<void> settle(WidgetTester tester) async {
-  for (var i = 0; i < 6; i++) {
-    await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)));
-    await tester.pump(const Duration(milliseconds: 200));
-  }
-}
-
-/// Real fonts, so text is as wide in tests as on a device.
-Future<void> loadFonts() async {
-  final root = Platform.environment['FLUTTER_ROOT'];
-  final dir = '$root/bin/cache/artifacts/material_fonts';
-  const text = ['Roboto-Regular', 'Roboto-Medium', 'Roboto-Bold'];
-  for (final (family, files) in [
-    ('Roboto', text),
-    ('.AppleSystemUIFont', text), // what the app theme asks for
-    ('MaterialIcons', ['MaterialIcons-Regular']),
-  ]) {
-    final loader = FontLoader(family);
-    for (final f in files) {
-      final file = [File('$dir/$f.ttf'), File('$dir/$f.otf')]
-          .firstWhere((f) => f.existsSync());
-      loader.addFont(file.readAsBytes().then(ByteData.sublistView));
-    }
-    await loader.load();
-  }
-}
 
 void main() {
   late RadaDb db;

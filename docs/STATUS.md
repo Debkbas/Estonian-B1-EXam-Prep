@@ -1,4 +1,4 @@
-# Rada — status, 24 Dec 2026 (v0.2.0)
+# Rada — status, 24 Dec 2026 (v0.3.0)
 
 Passes refer to `REVIEW-2026-11.md` §6.
 
@@ -9,18 +9,26 @@ Passes refer to `REVIEW-2026-11.md` §6.
 - **Pass D — sync and export**: words, review history and writing practice now sync; auto-sync on launch, on return to the app and after each activity; more than 1000 rows per table; JSON export.
 - **M1 leftovers**: real chapter titles and a direct link per chapter, from the public course maps.
 
+- **M3 — speaking exam**: fourth tab in the speech studio. Both official tasks, timed (7 and 5 min), with an examiner and a second candidate, then a report with recordings, transcript, comments and corrections → cards.
+
 ### Found and fixed along the way
 
 - **Keeletee did not open at all.** `keeletee.edu.ee` now returns an empty page; the course lives at `keeleklikk.ee/en/B1/coursemap`. Existing installs are corrected on next launch.
 - **Heat-map lost days around clock changes.** It stepped in 24 h blocks, so in winter every day before 25 October looked empty. The streak could also skip a day in March.
 - The exam countdown was one day short.
 - Switching tabs in the speech studio erased the conversation or an unfinished letter.
+- The Android build broke when Flutter 3.50 raised its minimum tool versions; Gradle, the Android plugin and Kotlin now match Flutter's own template.
+- A second sound in a row was reported as finished at once, so nothing could wait for it to end.
 - Seed corrections never reached existing installs (B12) — fixed for the syllabus; the exam-file list is still seeded once.
 
 ## Decisions worth knowing
 
 - **Readiness is three bars, not one score.** The spec asked for a single composite against the 60 % line. Chapters and words are not exam points, so only mock results are measured against 60 % / 45 %.
 - **Corrections are added by hand**, one tap each: a wrong correction repeated for weeks does harm, and local models are unreliable. Those cards say "not verified".
+- **The speaking exam gives no score.** Harno publishes 20 raw points scaled to 25, but not how they are split, so a number would be a guess. It does not count towards readiness either.
+- **Speaking exam times** are the upper ends of Harno's 6–7 and 4–5 minutes, which two candidates share. The clock stops while the app loads, transcribes or waits for the model. At zero there are 10 seconds to finish a sentence. Halfway through each task the exam moves to its second part.
+- **It works without Whisper or a model**, with less: answers are only recorded, the planning is done alone, and the phone call follows the card. Recordings stay on the device (last 3 exams); transcripts sync.
+- Topics and cards in `assets/seed/speaking.json` are our own, in the official format.
 
 ## Left to do
 
@@ -28,7 +36,6 @@ Passes refer to `REVIEW-2026-11.md` §6.
 |---|---|
 | Real 2027 exam dates and registration deadlines (Pass E) | Harno publishes them from 1 Jan 2027. Until then the stored deadline is a guess and is not shown. |
 | Exam phase at T−60, go/no-go advice, full four-section mock (M6) | Needs the dates above |
-| Exam speaking simulation: the two official task formats, timed (M3) | Not started |
 | Android speech via the Mac or cloud (M5) | Not started |
 | Reminders, menu-bar streak, badges, weekly postcard (M5) | Not started |
 | Anthropic key in the system keychain (P2) | Not started; it is in the app database, and left out of exports |
@@ -39,5 +46,5 @@ Passes refer to `REVIEW-2026-11.md` §6.
 
 ## Needs a person
 
-- A native speaker's look at `assets/seed/vocab.tsv`.
-- On real devices: the course page keeps its login, microphone + Whisper, Claude replies, sync against a real Supabase project.
+- A native speaker's look at `assets/seed/vocab.tsv` and `assets/seed/speaking.json`.
+- On real devices: the course page keeps its login, microphone + Whisper, Claude replies, a full spoken exam, sync against a real Supabase project.

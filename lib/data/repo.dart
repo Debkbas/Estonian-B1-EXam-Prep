@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
+import '../domain/speaking_exam.dart';
 import 'db.dart';
 
 /// Trail view model: courses in order, chapters in order, done-status map.
@@ -186,6 +187,38 @@ class Repo {
         ));
     await logActivity((durationS / 60).round(), 'exam_prep',
         detail: {'mock': assetId, 'pct': pct});
+  }
+
+  // ---- speaking exam (spec §6.4) ---------------------------------------------
+
+  static const speakingMode = 'speaking_exam';
+
+  /// Saving again replaces the attempt, e.g. once feedback has arrived.
+  Future<void> saveSpeakingExam(ExamRecord r) =>
+      db.into(db.practiceSessions).insert(
+            PracticeSessionsCompanion.insert(
+              id: r.id,
+              mode: speakingMode,
+              startedAt: r.startedAt,
+              durationS: Value(r.task1Seconds + r.task2Seconds),
+              llmBackend: Value(r.backend),
+              payloadJson: Value(r.toPayload()),
+              updatedAt: Value(DateTime.now()),
+            ),
+            mode: InsertMode.insertOrReplace,
+          );
+
+  /// Newest first.
+  Future<List<ExamRecord>> speakingExams() async {
+    final rows = await (db.select(db.practiceSessions)
+          ..where((p) => p.mode.equals(speakingMode) & p.deleted.equals(false))
+          ..orderBy([(p) => OrderingTerm.desc(p.startedAt)]))
+        .get();
+    return [
+      for (final p in rows)
+        ExamRecord.fromPayload(
+            p.id, p.startedAt, p.llmBackend, p.payloadJson ?? '{}'),
+    ];
   }
 
   Future<List<MockExam>> mockHistory() async =>
