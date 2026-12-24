@@ -1,199 +1,258 @@
 {
-  "note": "Chapter titles are placeholders — copy real titles from the course tables of contents on first login (M1 task).",
-  "courses": [
+ "version": 2,
+ "note": "Titles and links from the public course maps on keeleklikk.ee (checked 2026-12-24). Keeleklikk publishes its chapter titles in English; Keeletee in Estonian (English there is our translation). keeletee.edu.ee is dead - the course now lives on keeleklikk.ee.",
+ "courses": [
+  {
+   "id": "course-keeleklikk",
+   "slug": "keeleklikk",
+   "title": "Keeleklikk",
+   "level_range": "0-A2",
+   "base_url": "https://www.keeleklikk.ee/en/A/coursemap",
+   "chapters_total": 16,
+   "chapters": [
     {
-      "id": "course-keeleklikk",
-      "slug": "keeleklikk",
-      "title": "Keeleklikk",
-      "level_range": "0-A2",
-      "base_url": "https://www.keeleklikk.ee",
-      "chapters_total": 16,
-      "chapters": [
-        {
-          "id": "kk-01",
-          "index": 1,
-          "title_et": "Peatükk 1",
-          "est_minutes": 180
-        },
-        {
-          "id": "kk-02",
-          "index": 2,
-          "title_et": "Peatükk 2",
-          "est_minutes": 180
-        },
-        {
-          "id": "kk-03",
-          "index": 3,
-          "title_et": "Peatükk 3",
-          "est_minutes": 180
-        },
-        {
-          "id": "kk-04",
-          "index": 4,
-          "title_et": "Peatükk 4",
-          "est_minutes": 180
-        },
-        {
-          "id": "kk-05",
-          "index": 5,
-          "title_et": "Peatükk 5",
-          "est_minutes": 180
-        },
-        {
-          "id": "kk-06",
-          "index": 6,
-          "title_et": "Peatükk 6",
-          "est_minutes": 180
-        },
-        {
-          "id": "kk-07",
-          "index": 7,
-          "title_et": "Peatükk 7",
-          "est_minutes": 180
-        },
-        {
-          "id": "kk-08",
-          "index": 8,
-          "title_et": "Peatükk 8",
-          "est_minutes": 180
-        },
-        {
-          "id": "kk-09",
-          "index": 9,
-          "title_et": "Peatükk 9",
-          "est_minutes": 180
-        },
-        {
-          "id": "kk-10",
-          "index": 10,
-          "title_et": "Peatükk 10",
-          "est_minutes": 180
-        },
-        {
-          "id": "kk-11",
-          "index": 11,
-          "title_et": "Peatükk 11",
-          "est_minutes": 180
-        },
-        {
-          "id": "kk-12",
-          "index": 12,
-          "title_et": "Peatükk 12",
-          "est_minutes": 180
-        },
-        {
-          "id": "kk-13",
-          "index": 13,
-          "title_et": "Peatükk 13",
-          "est_minutes": 180
-        },
-        {
-          "id": "kk-14",
-          "index": 14,
-          "title_et": "Peatükk 14",
-          "est_minutes": 180
-        },
-        {
-          "id": "kk-15",
-          "index": 15,
-          "title_et": "Peatükk 15",
-          "est_minutes": 180
-        },
-        {
-          "id": "kk-16",
-          "index": 16,
-          "title_et": "Peatükk 16",
-          "est_minutes": 180
-        }
-      ]
+     "id": "kk-01",
+     "index": 1,
+     "title_et": "Peatükk 1",
+     "title_en": "Hello!",
+     "url_fragment": "/list/1",
+     "est_minutes": 180
     },
     {
-      "id": "course-keeletee",
-      "slug": "keeletee",
-      "title": "Keeletee",
-      "level_range": "A2-B1",
-      "base_url": "https://www.keeletee.edu.ee",
-      "chapters_total": 13,
-      "chapters": [
-        {
-          "id": "kt-01",
-          "index": 1,
-          "title_et": "Peatükk 1",
-          "est_minutes": 240
-        },
-        {
-          "id": "kt-02",
-          "index": 2,
-          "title_et": "Peatükk 2",
-          "est_minutes": 240
-        },
-        {
-          "id": "kt-03",
-          "index": 3,
-          "title_et": "Peatükk 3",
-          "est_minutes": 240
-        },
-        {
-          "id": "kt-04",
-          "index": 4,
-          "title_et": "Peatükk 4",
-          "est_minutes": 240
-        },
-        {
-          "id": "kt-05",
-          "index": 5,
-          "title_et": "Peatükk 5",
-          "est_minutes": 240
-        },
-        {
-          "id": "kt-06",
-          "index": 6,
-          "title_et": "Peatükk 6",
-          "est_minutes": 240
-        },
-        {
-          "id": "kt-07",
-          "index": 7,
-          "title_et": "Peatükk 7",
-          "est_minutes": 240
-        },
-        {
-          "id": "kt-08",
-          "index": 8,
-          "title_et": "Peatükk 8",
-          "est_minutes": 240
-        },
-        {
-          "id": "kt-09",
-          "index": 9,
-          "title_et": "Peatükk 9",
-          "est_minutes": 240
-        },
-        {
-          "id": "kt-10",
-          "index": 10,
-          "title_et": "Peatükk 10",
-          "est_minutes": 240
-        },
-        {
-          "id": "kt-11",
-          "index": 11,
-          "title_et": "Peatükk 11",
-          "est_minutes": 240
-        },
-        {
-          "id": "kt-12",
-          "index": 12,
-          "title_et": "Peatükk 12",
-          "est_minutes": 240
-        },
-        {
-          "id": "kt-13",
-          "index": 13,
-          "title_et": "Peatükk 13",
-          "est_minutes": 240
-        }
-      ]
+     "id": "kk-02",
+     "index": 2,
+     "title_et": "Peatükk 2",
+     "title_en": "Let's get acquainted!",
+     "url_fragment": "/list/2",
+     "est_minutes": 180
+    },
+    {
+     "id": "kk-03",
+     "index": 3,
+     "title_et": "Peatükk 3",
+     "title_en": "Let's get together!",
+     "url_fragment": "/list/3",
+     "est_minutes": 180
+    },
+    {
+     "id": "kk-04",
+     "index": 4,
+     "title_et": "Peatükk 4",
+     "title_en": "One coffee, please!",
+     "url_fragment": "/list/4",
+     "est_minutes": 180
+    },
+    {
+     "id": "kk-05",
+     "index": 5,
+     "title_et": "Peatükk 5",
+     "title_en": "My family",
+     "url_fragment": "/list/5",
+     "est_minutes": 180
+    },
+    {
+     "id": "kk-06",
+     "index": 6,
+     "title_et": "Peatükk 6",
+     "title_en": "My ordinary day",
+     "url_fragment": "/list/6",
+     "est_minutes": 180
+    },
+    {
+     "id": "kk-07",
+     "index": 7,
+     "title_et": "Peatükk 7",
+     "title_en": "Do you like ...?",
+     "url_fragment": "/list/7",
+     "est_minutes": 180
+    },
+    {
+     "id": "kk-08",
+     "index": 8,
+     "title_et": "Peatükk 8",
+     "title_en": "Let's go shopping!",
+     "url_fragment": "/list/8",
+     "est_minutes": 180
+    },
+    {
+     "id": "kk-09",
+     "index": 9,
+     "title_et": "Peatükk 9",
+     "title_en": "What a sunny day!",
+     "url_fragment": "/list/9",
+     "est_minutes": 180
+    },
+    {
+     "id": "kk-10",
+     "index": 10,
+     "title_et": "Peatükk 10",
+     "title_en": "My home",
+     "url_fragment": "/list/10",
+     "est_minutes": 180
+    },
+    {
+     "id": "kk-11",
+     "index": 11,
+     "title_et": "Peatükk 11",
+     "title_en": "Get well soon!",
+     "url_fragment": "/list/11",
+     "est_minutes": 180
+    },
+    {
+     "id": "kk-12",
+     "index": 12,
+     "title_et": "Peatükk 12",
+     "title_en": "What does she look like?",
+     "url_fragment": "/list/12",
+     "est_minutes": 180
+    },
+    {
+     "id": "kk-13",
+     "index": 13,
+     "title_et": "Peatükk 13",
+     "title_en": "My career",
+     "url_fragment": "/list/13",
+     "est_minutes": 180
+    },
+    {
+     "id": "kk-14",
+     "index": 14,
+     "title_et": "Peatükk 14",
+     "title_en": "Cooking food",
+     "url_fragment": "/list/14",
+     "est_minutes": 180
+    },
+    {
+     "id": "kk-15",
+     "index": 15,
+     "title_et": "Peatükk 15",
+     "title_en": "Invitations",
+     "url_fragment": "/list/15",
+     "est_minutes": 180
+    },
+    {
+     "id": "kk-16",
+     "index": 16,
+     "title_et": "Peatükk 16",
+     "title_en": "Congratulations!",
+     "url_fragment": "/list/16",
+     "est_minutes": 180
     }
-  ]
+   ]
+  },
+  {
+   "id": "course-keeletee",
+   "slug": "keeletee",
+   "title": "Keeletee",
+   "level_range": "A2-B1",
+   "base_url": "https://www.keeleklikk.ee/en/B1/coursemap",
+   "chapters_total": 13,
+   "chapters": [
+    {
+     "id": "kt-01",
+     "index": 1,
+     "title_et": "Minu päev",
+     "title_en": "My day",
+     "url_fragment": "/list/1",
+     "est_minutes": 180
+    },
+    {
+     "id": "kt-02",
+     "index": 2,
+     "title_et": "Inimesed ja emotsioonid",
+     "title_en": "People and emotions",
+     "url_fragment": "/list/2",
+     "est_minutes": 180
+    },
+    {
+     "id": "kt-03",
+     "index": 3,
+     "title_et": "Restoranis I",
+     "title_en": "At the restaurant I",
+     "url_fragment": "/list/3",
+     "est_minutes": 180
+    },
+    {
+     "id": "kt-04",
+     "index": 4,
+     "title_et": "Restoranis II",
+     "title_en": "At the restaurant II",
+     "url_fragment": "/list/4",
+     "est_minutes": 180
+    },
+    {
+     "id": "kt-05",
+     "index": 5,
+     "title_et": "Perekond",
+     "title_en": "Family",
+     "url_fragment": "/list/5",
+     "est_minutes": 180
+    },
+    {
+     "id": "kt-06",
+     "index": 6,
+     "title_et": "Kodu",
+     "title_en": "Home",
+     "url_fragment": "/list/6",
+     "est_minutes": 180
+    },
+    {
+     "id": "kt-07",
+     "index": 7,
+     "title_et": "Ostud",
+     "title_en": "Shopping",
+     "url_fragment": "/list/7",
+     "est_minutes": 180
+    },
+    {
+     "id": "kt-08",
+     "index": 8,
+     "title_et": "Haridus",
+     "title_en": "Education",
+     "url_fragment": "/list/8",
+     "est_minutes": 180
+    },
+    {
+     "id": "kt-09",
+     "index": 9,
+     "title_et": "Reisid",
+     "title_en": "Travel",
+     "url_fragment": "/list/9",
+     "est_minutes": 180
+    },
+    {
+     "id": "kt-10",
+     "index": 10,
+     "title_et": "Tervis",
+     "title_en": "Health",
+     "url_fragment": "/list/10",
+     "est_minutes": 180
+    },
+    {
+     "id": "kt-11",
+     "index": 11,
+     "title_et": "Töö",
+     "title_en": "Work",
+     "url_fragment": "/list/11",
+     "est_minutes": 180
+    },
+    {
+     "id": "kt-12",
+     "index": 12,
+     "title_et": "Aastaring",
+     "title_en": "The year round",
+     "url_fragment": "/list/12",
+     "est_minutes": 180
+    },
+    {
+     "id": "kt-13",
+     "index": 13,
+     "title_et": "Üritused ja kohad Eestis",
+     "title_en": "Events and places in Estonia",
+     "url_fragment": "/list/13",
+     "est_minutes": 180
+    }
+   ]
+  }
+ ]
 }

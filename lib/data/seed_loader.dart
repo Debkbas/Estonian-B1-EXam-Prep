@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'db.dart';
+import 'repo.dart';
 
 /// Official Harno B1 materials — URLs verified July 2026 (spec §7, Appendix A).
 /// Downloaded on-device by AssetService; nothing is redistributed.
@@ -72,15 +73,15 @@ Future<void> seedExamAssetsIfEmpty(RadaDb db) async {
   });
 }
 
-/// Idempotent: seeds courses + chapters from assets/seed/syllabus.json
-/// if the courses table is empty (spec §4.1 — syllabus is seed data,
-/// never scraped).
-Future<void> seedSyllabusIfEmpty(RadaDb db) async {
-  final existing = await db.select(db.courses).get();
-  if (existing.isNotEmpty) return;
-
+/// Seeds courses + chapters from assets/seed/syllabus.json, and re-applies
+/// them whenever the file's `version` goes up (B12) so corrected titles and
+/// links reach existing installs. Ids never change, so progress is untouched.
+Future<void> seedSyllabus(RadaDb db) async {
   final raw = await rootBundle.loadString('assets/seed/syllabus.json');
   final json = jsonDecode(raw) as Map<String, dynamic>;
+  final version = '${json['version']}';
+  final repo = Repo(db);
+  if (await repo.getSetting('seed_syllabus') == version) return;
 
   await db.batch((b) {
     for (final c in (json['courses'] as List).cast<Map<String, dynamic>>()) {
@@ -94,6 +95,7 @@ Future<void> seedSyllabusIfEmpty(RadaDb db) async {
           chaptersTotal: c['chapters_total'] as int,
           baseUrl: c['base_url'] as String,
         ),
+        mode: InsertMode.insertOrReplace,
       );
       for (final ch in (c['chapters'] as List).cast<Map<String, dynamic>>()) {
         b.insert(
@@ -103,10 +105,74 @@ Future<void> seedSyllabusIfEmpty(RadaDb db) async {
             courseId: c['id'] as String,
             index: ch['index'] as int,
             titleEt: ch['title_et'] as String,
+            titleEn: Value(ch['title_en'] as String?),
+            urlFragment: Value(ch['url_fragment'] as String?),
             estMinutes: Value(ch['est_minutes'] as int? ?? 180),
           ),
+          mode: InsertMode.insertOrReplace,
         );
       }
     }
   });
+  await repo.setSetting('seed_syllabus', version);
+}
+
+/// Starter-deck rows carry this timestamp so that any card the learner has
+/// touched — on either device — is always newer than a freshly seeded one.
+final seedTimestamp = DateTime.fromMillisecondsSinceEpoch(0);
+
+/// Adds starter-deck cards that are not there yet. Existing cards are never
+/// overwritten: they hold the learner's schedule, edits and deletions.
+Future<void> seedVocab(RadaDb db) async {
+  final raw = await rootBundle.loadString('assets/seed/vocab.tsv');
+  final cards = parseVocabSeed(raw);
+  await db.batch((b) {
+    b.insertAll(
+      db.vocabItems,
+      [
+        for (final c in cards)
+          VocabItemsCompanion.insert(
+            id: c.id,
+            et: c.et,
+            en: c.en,
+            exampleEt: Value(c.exampleEt),
+            exampleEn: Value(c.exampleEn),
+            source: const Value('starter'),
+            chapterId: Value(c.chapterId),
+            createdAt: Value(seedTimestamp),
+            updatedAt: Value(seedTimestamp),
+          ),
+      ],
+      mode: InsertMode.insertOrIgnore,
+    );
+  });
+}
+
+typedef VocabSeed = ({
+  String id,
+  String chapterId,
+  String et,
+  String en,
+  String exampleEt,
+  String exampleEn,
+});
+
+/// Tab-separated: chapter, Estonian, English, example (et), example (en).
+List<VocabSeed> parseVocabSeed(String raw) => [
+      for (final line in const LineSplitter().convert(raw))
+        if (line.trim().isNotEmpty && !line.startsWith('#'))
+          _parseVocabLine(line),
+    ];
+
+VocabSeed _parseVocabLine(String line) {
+  final f = line.split('\t');
+  if (f.length != 5) throw FormatException('vocab.tsv: bad line', line);
+  return (
+    id: 'v-${f[0]}-${f[1].replaceAll(' ', '_')}',
+    chapterId: f[0],
+    et: f[1],
+    en: f[2],
+    exampleEt: f[3],
+    exampleEn: f[4],
+  );
 }

@@ -1,0 +1,43 @@
+# Rada — status, 24 Dec 2026 (v0.2.0)
+
+Passes refer to `REVIEW-2026-11.md` §6.
+
+## Done
+
+- **Pass A, B** (Nov): broken-build fixes, committed native projects, stable Android signing.
+- **Pass C — learning engine**: FSRS word deck (373 starter words by chapter), review screen, tutor corrections → cards, third quest item, readiness card.
+- **Pass D — sync and export**: words, review history and writing practice now sync; auto-sync on launch, on return to the app and after each activity; more than 1000 rows per table; JSON export.
+- **M1 leftovers**: real chapter titles and a direct link per chapter, from the public course maps.
+
+### Found and fixed along the way
+
+- **Keeletee did not open at all.** `keeletee.edu.ee` now returns an empty page; the course lives at `keeleklikk.ee/en/B1/coursemap`. Existing installs are corrected on next launch.
+- **Heat-map lost days around clock changes.** It stepped in 24 h blocks, so in winter every day before 25 October looked empty. The streak could also skip a day in March.
+- The exam countdown was one day short.
+- Switching tabs in the speech studio erased the conversation or an unfinished letter.
+- Seed corrections never reached existing installs (B12) — fixed for the syllabus; the exam-file list is still seeded once.
+
+## Decisions worth knowing
+
+- **Readiness is three bars, not one score.** The spec asked for a single composite against the 60 % line. Chapters and words are not exam points, so only mock results are measured against 60 % / 45 %.
+- **Corrections are added by hand**, one tap each: a wrong correction repeated for weeks does harm, and local models are unreliable. Those cards say "not verified".
+
+## Left to do
+
+| What | Why it waits |
+|---|---|
+| Real 2027 exam dates and registration deadlines (Pass E) | Harno publishes them from 1 Jan 2027. Until then the stored deadline is a guess and is not shown. |
+| Exam phase at T−60, go/no-go advice, full four-section mock (M6) | Needs the dates above |
+| Exam speaking simulation: the two official task formats, timed (M3) | Not started |
+| Android speech via the Mac or cloud (M5) | Not started |
+| Reminders, menu-bar streak, badges, weekly postcard (M5) | Not started |
+| Anthropic key in the system keychain (P2) | Not started; it is in the app database, and left out of exports |
+| Idle cut-off for course time, mock time limits per section (P2) | Not started |
+| Import of an export file | Not started; sync covers moving between devices |
+| Move to the `material_ui` package | Flutter 3.50 deprecates the built-in one; the notice is silenced for now because it fails CI |
+| Offline course copy (M4) | Parked: lowest value per hour |
+
+## Needs a person
+
+- A native speaker's look at `assets/seed/vocab.tsv`.
+- On real devices: the course page keeps its login, microphone + Whisper, Claude replies, sync against a real Supabase project.

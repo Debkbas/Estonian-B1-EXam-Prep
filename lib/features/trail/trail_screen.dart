@@ -1,18 +1,25 @@
+import 'dart:convert';
 import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../data/db.dart';
 import '../../data/repo.dart';
+import '../../data/vocab_repo.dart';
+import '../../domain/dates.dart';
 import '../../domain/l10n.dart';
+import '../../domain/readiness.dart';
 import '../../domain/streak.dart';
+import '../../services/export_service.dart';
 import '../../services/sync_service.dart';
 import '../../theme/themes.dart';
 import '../../theme/tokens.dart';
 import '../course/course_webview_screen.dart';
 import '../speech/speech_home_screen.dart';
 import '../vault/vault_screen.dart';
+import '../vocab/vocab_screen.dart';
 
 /// The Trail — signature home screen (spec §8.2).
 class TrailScreen extends StatefulWidget {
@@ -35,8 +42,10 @@ class TrailScreen extends StatefulWidget {
   State<TrailScreen> createState() => _TrailScreenState();
 }
 
-class _TrailScreenState extends State<TrailScreen> {
+class _TrailScreenState extends State<TrailScreen>
+    with WidgetsBindingObserver {
   late final Repo _repo = Repo(widget.db);
+  late final VocabRepo _vocab = VocabRepo(_repo);
 
   TrailData? _trail;
   Map<DateTime, int> _minutes = {};
@@ -45,15 +54,53 @@ class _TrailScreenState extends State<TrailScreen> {
   ExamPlan? _plan;
   String _syncMsg = '';
   L10n _l = const L10n('both');
+  DeckStats? _deck;
+  Readiness? _ready;
+  bool _syncing = false;
+  DateTime? _lastSync;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _refresh().then((_) {
       // B8: auto-sync on launch when configured (quiet; errors shown inline)
       if (widget.syncConfigured) _syncNow();
     });
   }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Coming back to the app: the day may have changed, and the other device
+  /// may have new work.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    _refresh();
+    _autoSync();
+  }
+
+  void _autoSync() {
+    final last = _lastSync;
+    final recent = last != null &&
+        DateTime.now().difference(last) < const Duration(minutes: 1);
+    if (widget.syncConfigured && !recent) _syncNow();
+  }
+
+  /// Opens a screen, then picks up whatever was done there.
+  Future<void> _open(Widget screen) async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => screen));
+    await _refresh();
+    _autoSync();
+  }
+
+  void _openVocab() =>
+      _open(VocabScreen(vocab: _vocab, tokens: widget.tokens, l: _l));
 
   Future<void> _refresh() async {
     final trail = await _repo.loadTrail();
@@ -61,6 +108,22 @@ class _TrailScreenState extends State<TrailScreen> {
     final goal = await _repo.goalMinutes();
     final plan = await _repo.examPlan();
     final lang = await _repo.getSetting('ui_lang') ?? 'both';
+    final deck = await _vocab.stats();
+    final mocks = await _repo.mockHistory();
+    final ready = readiness(
+      chaptersDone: trail.doneCount,
+      chaptersTotal: trail.totalChapters,
+      wordsMastered: deck.mastered,
+      wordsTotal: deck.total,
+      mocks: [
+        for (final m in mocks)
+          if (m.totalPct != null)
+            (
+              section: (jsonDecode(m.sectionsJson) as Map)['section'] as String,
+              pct: m.totalPct!
+            ),
+      ],
+    );
     if (!mounted) return;
     setState(() {
       _trail = trail;
@@ -69,6 +132,8 @@ class _TrailScreenState extends State<TrailScreen> {
       _streak = currentStreak(minutes, goal);
       _plan = plan;
       _l = L10n(lang);
+      _deck = deck;
+      _ready = ready;
     });
   }
 
@@ -94,19 +159,31 @@ class _TrailScreenState extends State<TrailScreen> {
 
   Future<void> _syncNow() async {
     if (!widget.syncConfigured) {
-      setState(() => _syncMsg = _l.t('Supabase not configured (.env)',
-          'Supabase pole seadistatud (.env)'));
+      setState(() => _syncMsg = _l.t('Sync is not set up yet — see Settings',
+          'Sünk pole seadistatud — vaata seadeid'));
       return;
     }
+    if (_syncing) return;
+    _syncing = true;
+    _lastSync = DateTime.now();
     setState(() => _syncMsg = _l.t('syncing…', 'sünkimine…'));
     try {
-      final sync = SyncService(Supabase.instance.client, widget.db,
+      final sync = SyncService(SupabaseStore(Supabase.instance.client), widget.db,
           deviceId: Platform.operatingSystem);
       final result = await sync.syncNow();
-      setState(() => _syncMsg = result);
-      _refresh();
+      if (!mounted) return;
+      setState(() => _syncMsg = result.failed.isEmpty
+          ? '${_l.t('Synced', 'Sünkitud')} · ↑${result.pushed} ↓${result.pulled}'
+          : _l.t(
+              'Could not sync ${result.failed.keys.join(', ')}. Run the latest supabase/schema.sql in your project, then sync again.',
+              'Sünkimata: ${result.failed.keys.join(', ')}. Käivita uus supabase/schema.sql ja proovi uuesti.'));
+      await _refresh();
     } catch (e) {
-      setState(() => _syncMsg = 'viga: $e');
+      if (mounted) {
+        setState(() => _syncMsg = '${_l.t('Sync failed', 'Sünk ebaõnnestus')}: $e');
+      }
+    } finally {
+      _syncing = false;
     }
   }
 
@@ -120,26 +197,21 @@ class _TrailScreenState extends State<TrailScreen> {
         title: const Text('Rada'),
         actions: [
           IconButton(
+            tooltip: _l.t('Words', 'Sõnad'),
+            icon: const Icon(Icons.style_outlined),
+            onPressed: _openVocab,
+          ),
+          IconButton(
             tooltip: _l.t('Speech studio', 'Kõnestuudio'),
             icon: const Icon(Icons.mic_none),
-            onPressed: () async {
-              await Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => SpeechHomeScreen(
-                    repo: _repo, tokens: widget.tokens, l: _l),
-              ));
-              _refresh();
-            },
+            onPressed: () => _open(
+                SpeechHomeScreen(repo: _repo, tokens: widget.tokens, l: _l)),
           ),
           IconButton(
             tooltip: _l.t('Exam vault', 'Eksami varamu'),
             icon: const Icon(Icons.library_books_outlined),
-            onPressed: () async {
-              await Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => VaultScreen(
-                    repo: _repo, tokens: widget.tokens, l: _l),
-              ));
-              _refresh();
-            },
+            onPressed: () =>
+                _open(VaultScreen(repo: _repo, tokens: widget.tokens, l: _l)),
           ),
           IconButton(
             tooltip: _l.t('Sync', 'Sünki'),
@@ -163,6 +235,8 @@ class _TrailScreenState extends State<TrailScreen> {
                   _statusRow(t, trail),
                   const SizedBox(height: 12),
                   _questCard(t, trail),
+                  const SizedBox(height: 12),
+                  _readinessCard(t),
                   const SizedBox(height: 12),
                   _heatmapCard(t),
                   if (_syncMsg.isNotEmpty)
@@ -189,11 +263,13 @@ class _TrailScreenState extends State<TrailScreen> {
   // ---- header row: streak · progress · exam countdown -----------------------
 
   Widget _statusRow(RadaTokens t, TrailData trail) {
-    final daysLeft = _plan?.examDate.difference(DateTime.now()).inDays;
+    final exam = _plan?.examDate;
+    final daysLeft = exam == null ? null : daysBetween(DateTime.now(), exam);
     return Row(
       children: [
         _chip(t, Icons.local_fire_department,
-            _l.short('$_streak days', '$_streak päeva'),
+            _l.short(_streak == 1 ? '1 day' : '$_streak days',
+                _streak == 1 ? '1 päev' : '$_streak päeva'),
             _streak > 0 ? t.warning : t.textSecondary),
         const SizedBox(width: 8),
         _chip(t, Icons.flag_outlined,
@@ -298,9 +374,10 @@ class _TrailScreenState extends State<TrailScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                       child: Text(
-                          '${_l.t('Next', 'Järgmine')}: ${course.title} — ${next.titleEt}')),
+                          '${_l.t('Next', 'Järgmine')}: ${course.title} ${next.index} — ${_chapterTitle(next)}')),
                   FilledButton(
-                    onPressed: () => _openCourse(course),
+                    onPressed: () =>
+                        _openCourse(course, fragment: next.urlFragment),
                     child: Text(_l.short('Continue', 'Jätka')),
                   ),
                 ],
@@ -313,6 +390,146 @@ class _TrailScreenState extends State<TrailScreen> {
                     child: Text(_l.t('All chapters done — exam phase!',
                         'Kõik peatükid tehtud — eksamifaas!'))),
               ]),
+            if (_deck != null) ...[
+              const SizedBox(height: 12),
+              _wordsQuest(t, _deck!),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Third quest item (spec §8.1): today's words.
+  Widget _wordsQuest(RadaTokens t, DeckStats deck) {
+    final done = deck.waiting == 0;
+    return Row(
+      children: [
+        Icon(done ? Icons.check_circle : Icons.style_outlined,
+            color: done ? t.success : t.accent),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(done
+              ? _l.t('Words done for today', 'Tänased sõnad tehtud')
+              : _l.t('${deck.waiting} words to review',
+                  '${deck.waiting} sõna korrata')),
+        ),
+        if (!done)
+          FilledButton(
+            onPressed: _openVocab,
+            child: Text(_l.short('Review', 'Korda')),
+          ),
+      ],
+    );
+  }
+
+  // ---- readiness (spec §8.3) -------------------------------------------------
+
+  Widget _readinessCard(RadaTokens t) {
+    final r = _ready;
+    if (r == null) return const SizedBox();
+    final mock = r.mockPct;
+
+    final (String verdict, Color color) = mock == null
+        ? (
+            _l.t('No mock exam yet — take one to see where you stand',
+                'Proovieksamit pole veel — tee üks, et näha oma taset'),
+            t.textSecondary
+          )
+        : r.weakestPct! < lockoutPct
+            ? (
+                _l.t('One section is below 45%', 'Üks osa on alla 45%'),
+                t.warning
+              )
+            : mock < passPct
+                ? (_l.t('Below the 60% pass line', 'Alla 60% lävendi'), t.warning)
+                : (_l.t('Above the 60% pass line', 'Üle 60% lävendi'), t.success);
+
+    Widget bar(String label, String value, double fraction, Color color,
+            {bool marks = false}) =>
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Row(children: [
+            SizedBox(
+                width: 84,
+                child: Text(label,
+                    style: TextStyle(fontSize: 13, color: t.textSecondary))),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (_, box) => SizedBox(
+                  height: 14,
+                  child: Stack(children: [
+                    Positioned.fill(
+                      top: 3,
+                      bottom: 3,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                            value: fraction.clamp(0.0, 1.0),
+                            color: color,
+                            backgroundColor: t.surface),
+                      ),
+                    ),
+                    if (marks)
+                      for (final p in [lockoutPct, passPct])
+                        Positioned(
+                          left: box.maxWidth * p / 100 - 1,
+                          top: 0,
+                          bottom: 0,
+                          child: Container(
+                              width: 2,
+                              color: p == passPct
+                                  ? t.textPrimary
+                                  : t.textSecondary),
+                        ),
+                  ]),
+                ),
+              ),
+            ),
+            SizedBox(
+                width: 64,
+                child: Text(value,
+                    textAlign: TextAlign.end,
+                    style: TextStyle(fontSize: 13, color: t.textPrimary))),
+          ]),
+        );
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(_l.t('Exam readiness', 'Eksamivalmidus'),
+                style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(verdict, style: TextStyle(color: color)),
+            bar(
+                _l.mode == 'et' ? 'Proovid' : 'Mocks',
+                mock == null ? '—' : '${mock.round()}%',
+                (mock ?? 0) / 100,
+                color,
+                marks: true),
+            bar(
+                _l.mode == 'et' ? 'Peatükid' : 'Chapters',
+                '${_trail!.doneCount}/${_trail!.totalChapters}',
+                r.chapters,
+                t.accent),
+            bar(_l.mode == 'et' ? 'Sõnad' : 'Words',
+                '${r.wordsMastered}/${r.wordsTotal}', r.words, t.accent),
+            if (mock != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                    r.bothSectionsTested
+                        ? _l.t(
+                            'Listening and reading only; writing and speaking are not scored here.',
+                            'Ainult kuulamine ja lugemine; kirjutamist ja rääkimist siin ei hinnata.')
+                        : _l.t(
+                            'Based on one section only (${r.sectionsTested.first}).',
+                            'Põhineb ainult ühel osal (${r.sectionsTested.first}).'),
+                    style: TextStyle(fontSize: 12, color: t.textSecondary)),
+              ),
           ],
         ),
       ),
@@ -323,11 +540,10 @@ class _TrailScreenState extends State<TrailScreen> {
 
   Widget _heatmapCard(RadaTokens t) {
     const weeks = 15;
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+    final today = dayOf(DateTime.now());
     // grid: columns = weeks, rows = mon..sun
-    final firstMonday = today
-        .subtract(Duration(days: (weeks - 1) * 7 + (today.weekday - 1)));
+    final firstMonday =
+        addDays(today, -((weeks - 1) * 7 + (today.weekday - 1)));
 
     Color cell(int m) {
       if (m <= 0) return t.surface;
@@ -353,8 +569,7 @@ class _TrailScreenState extends State<TrailScreen> {
                     children: [
                       for (var d = 0; d < 7; d++)
                         Builder(builder: (_) {
-                          final day =
-                              firstMonday.add(Duration(days: w * 7 + d));
+                          final day = addDays(firstMonday, w * 7 + d);
                           final m = day.isAfter(today)
                               ? -1
                               : (_minutes[day] ?? 0);
@@ -403,6 +618,15 @@ class _TrailScreenState extends State<TrailScreen> {
     );
   }
 
+  /// Keeleklikk only publishes English titles ("Peatükk 4" is just a number),
+  /// so those show English in every language mode.
+  String _chapterTitle(Chapter ch) {
+    final en = ch.titleEn;
+    if (en == null) return ch.titleEt;
+    if (ch.titleEt.startsWith('Peatükk ')) return en;
+    return _l.t(en, ch.titleEt);
+  }
+
   Widget _waypoint(RadaTokens t, TrailData trail, Course course, Chapter ch) {
     final done = trail.doneChapterIds.contains(ch.id);
     final isCurrent = trail.currentChapter?.id == ch.id;
@@ -439,7 +663,7 @@ class _TrailScreenState extends State<TrailScreen> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                ch.titleEt,
+                '${ch.index} · ${_chapterTitle(ch)}',
                 style: TextStyle(
                   color: done
                       ? t.textSecondary
@@ -486,7 +710,8 @@ class _TrailScreenState extends State<TrailScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              title: Text('${course.title} — ${ch.titleEt}'),
+              title: Text(
+                  '${course.title} ${ch.index} — ${_chapterTitle(ch)}'),
               subtitle: Text(done
                   ? _l.t('Done', 'Tehtud')
                   : _l.t('Not done', 'Tegemata')),
@@ -532,6 +757,26 @@ class _TrailScreenState extends State<TrailScreen> {
     if (picked != null) {
       await _repo.setExamDate(picked);
       _refresh();
+    }
+  }
+
+  Future<void> _export() async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final json = await exportJson(widget.db);
+      final file = await saveExport(json);
+      messenger.showSnackBar(SnackBar(
+        duration: const Duration(seconds: 12),
+        content: Text('${_l.t('Saved', 'Salvestatud')}: ${file.path}'),
+        action: SnackBarAction(
+          label: _l.short('Copy data', 'Kopeeri'),
+          onPressed: () => Clipboard.setData(ClipboardData(text: json)),
+        ),
+      ));
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(
+          content: Text(
+              '${_l.t('Export failed', 'Eksport ebaõnnestus')}: $e')));
     }
   }
 
@@ -640,7 +885,9 @@ class _TrailScreenState extends State<TrailScreen> {
                   fontSize: 12),
             ),
             const SizedBox(height: 12),
-            Row(
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
               children: [
                 FilledButton(
                   onPressed: () async {
@@ -660,13 +907,19 @@ class _TrailScreenState extends State<TrailScreen> {
                   },
                   child: Text(_l.short('Save', 'Salvesta')),
                 ),
-                const SizedBox(width: 12),
                 OutlinedButton(
                   onPressed: () {
                     Navigator.pop(ctx);
                     _pickExamDate();
                   },
                   child: Text(_l.t('Exam date', 'Eksami kuupäev')),
+                ),
+                OutlinedButton(
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    _export();
+                  },
+                  child: Text(_l.t('Export my data', 'Ekspordi andmed')),
                 ),
               ],
             ),

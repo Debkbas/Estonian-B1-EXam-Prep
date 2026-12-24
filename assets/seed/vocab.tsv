@@ -1,0 +1,376 @@
+# Starter deck: chapter<TAB>Estonian<TAB>English<TAB>example (et)<TAB>example (en)
+# Written for this app around each chapter's theme - not copied from the courses.
+# Card ids come from chapter + Estonian word, so lines can be added or reordered safely.
+kk-01	tere	hello	Tere! Kuidas läheb?	Hello! How are you?
+kk-01	head aega	goodbye	Head aega ja ilusat päeva!	Goodbye and have a nice day!
+kk-01	aitäh	thank you	Aitäh, kõik on hästi.	Thank you, everything is fine.
+kk-01	palun	please; you're welcome	Üks tee, palun.	One tea, please.
+kk-01	vabandust	sorry, excuse me	Vabandust, ma ei saa aru.	Sorry, I don't understand.
+kk-01	jah	yes	Jah, ma olen kodus.	Yes, I am at home.
+kk-01	ei	no	Ei, aitäh.	No, thank you.
+kk-01	hästi	well	Mul läheb hästi.	I'm doing well.
+kk-01	halvasti	badly	Ma magasin halvasti.	I slept badly.
+kk-01	hommik	morning	Tere hommikust!	Good morning!
+kk-01	õhtu	evening	Tere õhtust!	Good evening!
+kk-01	nägemist	see you, goodbye	Nägemist, homme näeme!	Goodbye, see you tomorrow!
+kk-02	nimi	name	Minu nimi on Anna.	My name is Anna.
+kk-02	olema	to be	Ma olen Eestis.	I am in Estonia.
+kk-02	mina	I	Mina olen õpetaja.	I am a teacher.
+kk-02	sina	you (informal)	Kes sina oled?	Who are you?
+kk-02	kust	where from	Kust sa pärit oled?	Where are you from?
+kk-02	riik	country, state	Eesti on väike riik.	Estonia is a small country.
+kk-02	keel	language; tongue	Eesti keel on ilus.	The Estonian language is beautiful.
+kk-02	rääkima	to speak	Ma räägin natuke eesti keelt.	I speak a little Estonian.
+kk-02	elama	to live	Ma elan Tartus.	I live in Tartu.
+kk-02	linn	town, city	Tallinn on suur linn.	Tallinn is a big city.
+kk-02	sõber	friend	Ta on minu hea sõber.	He is my good friend.
+kk-02	tutvuma	to get acquainted	Saame tuttavaks!	Let's get acquainted!
+kk-02	õppima	to learn, to study	Ma õpin eesti keelt.	I am learning Estonian.
+kk-03	täna	today	Täna on esmaspäev.	Today is Monday.
+kk-03	homme	tomorrow	Homme ma ei tööta.	Tomorrow I'm not working.
+kk-03	eile	yesterday	Eile oli pühapäev.	Yesterday was Sunday.
+kk-03	kell	clock; o'clock	Mis kell on?	What time is it?
+kk-03	aeg	time	Mul ei ole aega.	I don't have time.
+kk-03	kohtuma	to meet	Kohtume kell kuus.	Let's meet at six.
+kk-03	helistama	to phone	Ma helistan sulle homme.	I'll call you tomorrow.
+kk-03	nädal	week	Nädalas on seitse päeva.	There are seven days in a week.
+kk-03	nädalavahetus	weekend	Mida sa nädalavahetusel teed?	What are you doing at the weekend?
+kk-03	kino	cinema	Lähme täna kinno!	Let's go to the cinema today!
+kk-03	tulema	to come	Kas sa tuled ka?	Are you coming too?
+kk-03	minema	to go	Ma pean nüüd minema.	I have to go now.
+kk-03	kus	where	Kus me kohtume?	Where shall we meet?
+kk-04	kohv	coffee	Üks kohv piimaga, palun.	One coffee with milk, please.
+kk-04	tee	tea; road	Kas sa jood teed?	Do you drink tea?
+kk-04	vesi	water	Palun üks klaas vett.	A glass of water, please.
+kk-04	piim	milk	Piim on külmkapis.	The milk is in the fridge.
+kk-04	suhkur	sugar	Ma joon kohvi ilma suhkruta.	I drink coffee without sugar.
+kk-04	kook	cake	See kook on väga maitsev.	This cake is very tasty.
+kk-04	jooma	to drink	Mida te joote?	What will you drink?
+kk-04	sööma	to eat	Ma söön hommikul putru.	I eat porridge in the morning.
+kk-04	soovima	to wish, to want	Mida te soovite?	What would you like?
+kk-04	maksma	to pay; to cost	Kui palju see maksab?	How much does it cost?
+kk-04	arve	bill, invoice	Palun arve.	The bill, please.
+kk-04	kohvik	café	See kohvik on uus.	This café is new.
+kk-04	võileib	sandwich	Ma võtan ühe võileiva.	I'll take one sandwich.
+kk-05	pere	family	Mul on suur pere.	I have a big family.
+kk-05	ema	mother	Minu ema on arst.	My mother is a doctor.
+kk-05	isa	father	Isa töötab kodus.	Father works at home.
+kk-05	vend	brother	Mul on üks vend.	I have one brother.
+kk-05	õde	sister	Minu õde elab Pärnus.	My sister lives in Pärnu.
+kk-05	laps	child	Neil on kaks last.	They have two children.
+kk-05	poeg	son	Meie poeg käib koolis.	Our son goes to school.
+kk-05	tütar	daughter	Nende tütar on viis aastat vana.	Their daughter is five years old.
+kk-05	mees	man; husband	Minu mees on eestlane.	My husband is Estonian.
+kk-05	naine	woman; wife	See naine on minu õpetaja.	This woman is my teacher.
+kk-05	vanaema	grandmother	Vanaema elab maal.	Grandmother lives in the countryside.
+kk-05	vanaisa	grandfather	Vanaisa loeb ajalehte.	Grandfather is reading a newspaper.
+kk-05	abielus	married	Kas te olete abielus?	Are you married?
+kk-05	vana	old	Kui vana sa oled?	How old are you?
+kk-06	ärkama	to wake up	Ma ärkan kell seitse.	I wake up at seven.
+kk-06	magama	to sleep	Laps magab veel.	The child is still sleeping.
+kk-06	pesema	to wash	Ma pesen hambaid.	I brush my teeth.
+kk-06	riietuma	to get dressed	Ma riietun kiiresti.	I get dressed quickly.
+kk-06	hommikusöök	breakfast	Hommikusöök on valmis.	Breakfast is ready.
+kk-06	lõuna	lunch; south	Lähme lõunale!	Let's go to lunch!
+kk-06	töötama	to work	Ta töötab pangas.	She works at a bank.
+kk-06	algama	to begin	Film algab kell kaheksa.	The film begins at eight.
+kk-06	lõppema	to end	Tund lõpeb varsti.	The lesson ends soon.
+kk-06	tavaliselt	usually	Tavaliselt lähen ma bussiga.	I usually go by bus.
+kk-06	iga päev	every day	Ma õpin iga päev.	I study every day.
+kk-06	vahel	sometimes; between	Vahel ma jooksen hommikul.	Sometimes I run in the morning.
+kk-06	koju	(to) home	Ma lähen nüüd koju.	I'm going home now.
+kk-07	meeldima	to please, to be liked	Mulle meeldib muusika.	I like music.
+kk-07	armastama	to love	Ma armastan suve.	I love summer.
+kk-07	lugema	to read	Mulle meeldib lugeda.	I like to read.
+kk-07	raamat	book	See raamat on huvitav.	This book is interesting.
+kk-07	muusika	music	Ma kuulan muusikat.	I listen to music.
+kk-07	kuulama	to listen	Kuula hoolega!	Listen carefully!
+kk-07	vaatama	to watch, to look	Me vaatame televiisorit.	We are watching television.
+kk-07	mängima	to play	Lapsed mängivad õues.	The children are playing outside.
+kk-07	tantsima	to dance	Kas sulle meeldib tantsida?	Do you like to dance?
+kk-07	ujuma	to swim	Suvel me ujume meres.	In summer we swim in the sea.
+kk-07	huvitav	interesting	Film oli väga huvitav.	The film was very interesting.
+kk-07	igav	boring	Mul on igav.	I am bored.
+kk-07	lemmik	favourite	Mis on sinu lemmiktoit?	What is your favourite food?
+kk-08	pood	shop	Pood on avatud.	The shop is open.
+kk-08	ostma	to buy	Ma ostan leiba.	I am buying bread.
+kk-08	müüma	to sell	Ta müüb oma autot.	He is selling his car.
+kk-08	hind	price	Hind on liiga kõrge.	The price is too high.
+kk-08	odav	cheap	See särk on odav.	This shirt is cheap.
+kk-08	kallis	expensive; dear	See auto on väga kallis.	This car is very expensive.
+kk-08	raha	money	Mul ei ole raha.	I don't have money.
+kk-08	leib	(rye) bread	Eesti leib on must.	Estonian bread is dark.
+kk-08	juust	cheese	Palun kakssada grammi juustu.	Two hundred grams of cheese, please.
+kk-08	liha	meat	Ma ei söö liha.	I don't eat meat.
+kk-08	kala	fish	Turul on värske kala.	There is fresh fish at the market.
+kk-08	õun	apple	Need õunad on magusad.	These apples are sweet.
+kk-08	turg	market	Turg on kesklinnas.	The market is in the city centre.
+kk-08	kott	bag	Kas te soovite kotti?	Would you like a bag?
+kk-09	ilm	weather	Täna on ilus ilm.	The weather is nice today.
+kk-09	päike	sun	Päike paistab.	The sun is shining.
+kk-09	vihm	rain	Homme sajab vihma.	It will rain tomorrow.
+kk-09	lumi	snow	Lumi on valge.	Snow is white.
+kk-09	tuul	wind	Tuul on täna tugev.	The wind is strong today.
+kk-09	külm	cold	Mul on külm.	I am cold.
+kk-09	soe	warm	Toas on soe.	It is warm in the room.
+kk-09	kuum	hot	Suvel on vahel väga kuum.	In summer it is sometimes very hot.
+kk-09	pilv	cloud	Taevas ei ole ühtegi pilve.	There isn't a single cloud in the sky.
+kk-09	kevad	spring	Kevad algab märtsis.	Spring begins in March.
+kk-09	suvi	summer	Suvi on lühike.	Summer is short.
+kk-09	sügis	autumn	Sügisel sajab tihti.	In autumn it often rains.
+kk-09	talv	winter	Talvel on päevad lühikesed.	In winter the days are short.
+kk-10	kodu	home	Minu kodu on Tallinnas.	My home is in Tallinn.
+kk-10	maja	house	See maja on vana.	This house is old.
+kk-10	korter	flat, apartment	Meie korter on teisel korrusel.	Our flat is on the second floor.
+kk-10	tuba	room	Korteris on kolm tuba.	There are three rooms in the flat.
+kk-10	köök	kitchen	Ema on köögis.	Mother is in the kitchen.
+kk-10	vannituba	bathroom	Vannituba on väike.	The bathroom is small.
+kk-10	magamistuba	bedroom	Magamistuba on vaikne.	The bedroom is quiet.
+kk-10	laud	table	Raamat on laual.	The book is on the table.
+kk-10	tool	chair	Palun võta tool.	Please take a chair.
+kk-10	voodi	bed	Kass magab voodis.	The cat is sleeping in the bed.
+kk-10	aken	window	Palun tee aken lahti.	Please open the window.
+kk-10	uks	door	Uks on kinni.	The door is closed.
+kk-10	korrus	floor, storey	Ma elan viiendal korrusel.	I live on the fifth floor.
+kk-10	naaber	neighbour	Minu naaber on sõbralik.	My neighbour is friendly.
+kk-11	haige	ill, sick	Ma olen haige.	I am ill.
+kk-11	terve	healthy; whole	Ma olen jälle terve.	I am healthy again.
+kk-11	arst	doctor	Ma pean arsti juurde minema.	I have to go to the doctor.
+kk-11	valutama	to ache, to hurt	Mul valutab pea.	My head hurts.
+kk-11	pea	head	Mu pea on raske.	My head is heavy.
+kk-11	kõht	stomach	Lapsel valutab kõht.	The child has a stomach ache.
+kk-11	kurk	throat; cucumber	Mu kurk on valus.	My throat is sore.
+kk-11	palavik	fever	Kas teil on palavik?	Do you have a fever?
+kk-11	nohu	runny nose, cold	Mul on nohu ja köha.	I have a runny nose and a cough.
+kk-11	köha	cough	Köha ei lähe üle.	The cough won't go away.
+kk-11	rohi	medicine; grass	Võta rohtu kaks korda päevas.	Take the medicine twice a day.
+kk-11	apteek	pharmacy	Kus on lähim apteek?	Where is the nearest pharmacy?
+kk-11	puhkama	to rest	Sa pead puhkama.	You must rest.
+kk-12	pikk	tall; long	Ta on pikk mees.	He is a tall man.
+kk-12	lühike	short	Tal on lühikesed juuksed.	She has short hair.
+kk-12	juuksed	hair	Tema juuksed on pruunid.	Her hair is brown.
+kk-12	silm	eye	Tal on sinised silmad.	He has blue eyes.
+kk-12	nägu	face	Pese nägu puhtaks!	Wash your face!
+kk-12	ilus	beautiful	See kleit on ilus.	This dress is beautiful.
+kk-12	noor	young	Ta on veel noor.	She is still young.
+kk-12	kleit	dress	Ta kannab punast kleiti.	She is wearing a red dress.
+kk-12	särk	shirt	See särk on liiga suur.	This shirt is too big.
+kk-12	püksid	trousers	Need püksid on mustad.	These trousers are black.
+kk-12	kingad	shoes	Ma ostsin uued kingad.	I bought new shoes.
+kk-12	kandma	to wear; to carry	Ta kannab prille.	He wears glasses.
+kk-12	prillid	glasses	Kus mu prillid on?	Where are my glasses?
+kk-12	välja nägema	to look, to appear	Sa näed hea välja.	You look good.
+kk-13	töö	work, job	Mul on palju tööd.	I have a lot of work.
+kk-13	amet	occupation, profession	Mis on sinu amet?	What is your occupation?
+kk-13	õpetaja	teacher	Õpetaja selgitab reeglit.	The teacher explains the rule.
+kk-13	müüja	shop assistant	Müüja aitab klienti.	The shop assistant helps the customer.
+kk-13	juht	manager; driver	Meie juht on puhkusel.	Our manager is on holiday.
+kk-13	kontor	office	Kontor asub kesklinnas.	The office is in the city centre.
+kk-13	palk	salary	Palk tuleb iga kuu lõpus.	The salary comes at the end of every month.
+kk-13	kolleeg	colleague	Minu kolleegid on toredad.	My colleagues are nice.
+kk-13	ülikool	university	Ta õpib ülikoolis.	She studies at university.
+kk-13	kogemus	experience	Mul on kolm aastat kogemust.	I have three years of experience.
+kk-13	oskama	to know how to, can	Kas sa oskad autot juhtida?	Can you drive a car?
+kk-13	otsima	to look for	Ma otsin uut tööd.	I am looking for a new job.
+kk-13	ettevõte	company	Ettevõttes töötab sada inimest.	A hundred people work at the company.
+kk-14	keetma	to boil, to cook	Ma keedan suppi.	I am making soup.
+kk-14	praadima	to fry	Isa praeb kala.	Father is frying fish.
+kk-14	küpsetama	to bake	Vanaema küpsetab kooki.	Grandmother is baking a cake.
+kk-14	lõikama	to cut	Lõika sibul väikesteks tükkideks.	Cut the onion into small pieces.
+kk-14	segama	to stir, to mix; to disturb	Sega muna ja piim.	Mix the egg and the milk.
+kk-14	kartul	potato	Kartulid on keedetud.	The potatoes are boiled.
+kk-14	sibul	onion	Supis on palju sibulat.	There is a lot of onion in the soup.
+kk-14	muna	egg	Koogi jaoks on vaja kolme muna.	Three eggs are needed for the cake.
+kk-14	jahu	flour	Lisa kaks klaasi jahu.	Add two glasses of flour.
+kk-14	või	butter; or	Määri leivale võid.	Spread butter on the bread.
+kk-14	sool	salt	Supp vajab soola.	The soup needs salt.
+kk-14	maitsev	tasty	Toit oli väga maitsev.	The food was very tasty.
+kk-14	pann	frying pan	Pann on kuum.	The pan is hot.
+kk-14	lisama	to add	Lisa natuke soola.	Add a little salt.
+kk-15	kutsuma	to invite; to call	Ma kutsun sind külla.	I'm inviting you over.
+kk-15	kutse	invitation	Aitäh kutse eest!	Thank you for the invitation!
+kk-15	külaline	guest	Külalised tulevad kell viis.	The guests are coming at five.
+kk-15	pidu	party	Pidu oli tore.	The party was nice.
+kk-15	kahjuks	unfortunately	Kahjuks ma ei saa tulla.	Unfortunately I can't come.
+kk-15	kindlasti	certainly	Ma tulen kindlasti.	I will certainly come.
+kk-15	võib-olla	maybe	Võib-olla ma tulen hiljem.	Maybe I'll come later.
+kk-15	kokku leppima	to agree, to arrange	Lepime siis nii kokku!	Let's agree on that then!
+kk-15	sobima	to suit	Kas reede sobib sulle?	Does Friday suit you?
+kk-15	ootama	to wait; to expect	Ma ootan sind kohvikus.	I'll wait for you in the café.
+kk-15	kaasa võtma	to take along	Võta sõber kaasa!	Bring a friend along!
+kk-15	vaba	free, vacant	Kas sa oled laupäeval vaba?	Are you free on Saturday?
+kk-16	sünnipäev	birthday	Palju õnne sünnipäevaks!	Happy birthday!
+kk-16	õnnitlema	to congratulate	Õnnitleme sind!	We congratulate you!
+kk-16	kingitus	gift	Ma ostsin emale kingituse.	I bought a gift for my mother.
+kk-16	kinkima	to give as a gift	Mida sa talle kingid?	What will you give her as a gift?
+kk-16	lill	flower	Ta sai palju lilli.	She got many flowers.
+kk-16	tähistama	to celebrate	Me tähistame jõule kodus.	We celebrate Christmas at home.
+kk-16	jõulud	Christmas	Häid jõule!	Merry Christmas!
+kk-16	uusaasta	New Year	Head uut aastat!	Happy New Year!
+kk-16	pulm	wedding	Nende pulm on augustis.	Their wedding is in August.
+kk-16	õnn	happiness; luck	Soovin sulle palju õnne!	I wish you much happiness!
+kk-16	laulma	to sing	Kõik laulavad koos.	Everyone is singing together.
+kk-16	rõõm	joy	Suure rõõmuga!	With great pleasure!
+kk-16	pidupäev	holiday, festive day	Täna on pidupäev.	Today is a holiday.
+kt-01	harjuma	to get used to	Ma olen varajase ärkamisega harjunud.	I am used to waking up early.
+kt-01	jõudma	to arrive; to manage in time	Ma ei jõudnud bussi peale.	I didn't make it to the bus.
+kt-01	hilinema	to be late	Vabandust, et ma hilinesin.	Sorry that I was late.
+kt-01	kiirustama	to hurry	Ära kiirusta, meil on aega.	Don't hurry, we have time.
+kt-01	tegelema	to be engaged in, to deal with	Ma tegelen vabal ajal spordiga.	I do sports in my free time.
+kt-01	koosolek	meeting	Koosolek kestis kaks tundi.	The meeting lasted two hours.
+kt-01	kestma	to last	Kui kaua see kestab?	How long does it last?
+kt-01	argipäev	weekday	Argipäeviti tõusen ma vara.	On weekdays I get up early.
+kt-01	kodutöö	housework; homework	Kodutööd teeme koos.	We do the housework together.
+kt-01	vajama	to need	Ma vajan rohkem und.	I need more sleep.
+kt-01	planeerima	to plan	Ma planeerin oma päeva ette.	I plan my day ahead.
+kt-01	väsinud	tired	Õhtul olen ma väga väsinud.	In the evening I am very tired.
+kt-02	tunne	feeling	See on imelik tunne.	It is a strange feeling.
+kt-02	rõõmus	glad, cheerful	Ma olen rõõmus, et sa tulid.	I am glad that you came.
+kt-02	kurb	sad	Miks sa nii kurb oled?	Why are you so sad?
+kt-02	vihane	angry	Ta on minu peale vihane.	He is angry with me.
+kt-02	kartma	to fear	Ma ei karda koeri.	I am not afraid of dogs.
+kt-02	muretsema	to worry	Ära muretse, kõik saab korda.	Don't worry, everything will be all right.
+kt-02	üllatama	to surprise	See uudis üllatas mind.	This news surprised me.
+kt-02	usaldama	to trust	Ma usaldan oma sõpra.	I trust my friend.
+kt-02	iseloom	character, personality	Tal on rahulik iseloom.	He has a calm character.
+kt-02	aus	honest	Ole minuga aus.	Be honest with me.
+kt-02	lahke	kind	Lahke naine aitas meid.	A kind woman helped us.
+kt-02	laisk	lazy	Pühapäeval olen ma laisk.	On Sunday I am lazy.
+kt-02	pettunud	disappointed	Ta oli tulemuses pettunud.	She was disappointed with the result.
+kt-03	broneerima	to book	Ma sooviksin lauda broneerida.	I would like to book a table.
+kt-03	menüü	menu	Kas ma saaksin menüü?	Could I have the menu?
+kt-03	tellima	to order	Kas te olete valmis tellima?	Are you ready to order?
+kt-03	eelroog	starter	Eelroaks võtan ma salati.	I'll have a salad as a starter.
+kt-03	pearoog	main course	Pearoaks on täna lõhe.	The main course today is salmon.
+kt-03	magustoit	dessert	Magustoiduks on jäätis.	There is ice cream for dessert.
+kt-03	kelner	waiter	Kelner tõi meile arve.	The waiter brought us the bill.
+kt-03	soovitama	to recommend	Mida te soovitate?	What do you recommend?
+kt-03	taimetoit	vegetarian food	Kas teil on taimetoitu?	Do you have vegetarian food?
+kt-03	allergiline	allergic	Ma olen pähklite suhtes allergiline.	I am allergic to nuts.
+kt-03	jook	drink	Mis jooki te soovite?	What drink would you like?
+kt-03	valima	to choose	Ma ei oska valida.	I can't choose.
+kt-04	maitsma	to taste	Kuidas toit maitses?	How did the food taste?
+kt-04	vürtsikas	spicy	See kaste on liiga vürtsikas.	This sauce is too spicy.
+kt-04	soolane	salty	Supp on natuke soolane.	The soup is a little salty.
+kt-04	magus	sweet	Mulle ei meeldi magus vein.	I don't like sweet wine.
+kt-04	hapu	sour	Sidrun on hapu.	A lemon is sour.
+kt-04	kaebama	to complain	Klient kaebas teeninduse üle.	The customer complained about the service.
+kt-04	teenindus	service	Teenindus oli kiire ja viisakas.	The service was quick and polite.
+kt-04	viisakas	polite	Ole alati viisakas.	Always be polite.
+kt-04	jootraha	tip	Me jätsime jootraha.	We left a tip.
+kt-04	sularaha	cash	Kas ma saan sularahas maksta?	Can I pay in cash?
+kt-04	rahul	satisfied	Me jäime toiduga rahule.	We were satisfied with the food.
+kt-04	värske	fresh	Leib on veel värske.	The bread is still fresh.
+kt-05	sugulane	relative	Mul on Soomes sugulasi.	I have relatives in Finland.
+kt-05	abielluma	to get married	Nad abiellusid eelmisel aastal.	They got married last year.
+kt-05	lahutama	to divorce; to separate	Tema vanemad on lahutatud.	His parents are divorced.
+kt-05	sündima	to be born	Ma sündisin talvel.	I was born in winter.
+kt-05	surema	to die	Vanaisa suri kaks aastat tagasi.	Grandfather died two years ago.
+kt-05	kasvatama	to raise, to bring up	Laste kasvatamine ei ole lihtne.	Raising children is not easy.
+kt-05	lapsepõlv	childhood	Mul oli õnnelik lapsepõlv.	I had a happy childhood.
+kt-05	hoolitsema	to take care of	Ta hoolitseb oma ema eest.	She takes care of her mother.
+kt-05	tülitsema	to quarrel	Vennad tülitsevad tihti.	The brothers often quarrel.
+kt-05	lapselaps	grandchild	Neil on neli lapselast.	They have four grandchildren.
+kt-05	toetama	to support	Pere toetab mind alati.	My family always supports me.
+kt-05	sarnane	similar	Õed on väga sarnased.	The sisters are very similar.
+kt-06	üürima	to rent	Me üürime korterit.	We are renting a flat.
+kt-06	üür	rent	Üür on siin liiga kõrge.	The rent is too high here.
+kt-06	kolima	to move house	Me kolime järgmisel kuul.	We are moving next month.
+kt-06	mööbel	furniture	Mööbel on juba kohal.	The furniture has already arrived.
+kt-06	remont	renovation, repair	Köök vajab remonti.	The kitchen needs renovation.
+kt-06	parandama	to repair; to correct	Kas te saate kraani parandada?	Can you repair the tap?
+kt-06	küte	heating	Talvel on küte kallis.	In winter heating is expensive.
+kt-06	ümbrus	surroundings	Maja ümbrus on roheline.	The surroundings of the house are green.
+kt-06	aed	garden	Aias kasvavad lilled.	Flowers grow in the garden.
+kt-06	koristama	to clean, to tidy	Laupäeviti koristame maja.	On Saturdays we clean the house.
+kt-06	mugav	comfortable, convenient	See tugitool on väga mugav.	This armchair is very comfortable.
+kt-06	katki	broken	Pesumasin on katki.	The washing machine is broken.
+kt-06	asuma	to be located	Maja asub mere ääres.	The house is located by the sea.
+kt-07	allahindlus	discount, sale	Täna on suur allahindlus.	There is a big sale today.
+kt-07	kvaliteet	quality	Kvaliteet on tähtsam kui hind.	Quality is more important than price.
+kt-07	proovima	to try, to try on	Kas ma võin seda proovida?	May I try this on?
+kt-07	vahetama	to exchange	Ma sooviksin seda vahetada.	I would like to exchange this.
+kt-07	tagastama	to return (something)	Kaupa saab tagastada.	The goods can be returned.
+kt-07	kviitung	receipt	Kas teil on kviitung alles?	Do you still have the receipt?
+kt-07	suurus	size	Mis suurust te kannate?	What size do you wear?
+kt-07	klient	customer	Klient ootab vastust.	The customer is waiting for an answer.
+kt-07	kaup	goods	Kaup jõuab homme kohale.	The goods will arrive tomorrow.
+kt-07	säästma	to save (money)	Ma säästan raha reisi jaoks.	I am saving money for a trip.
+kt-07	reklaam	advertisement	Reklaam ei ütle alati tõtt.	Advertising doesn't always tell the truth.
+kt-07	garantii	warranty	Telefonil on kaheaastane garantii.	The phone has a two-year warranty.
+kt-08	haridus	education	Haridus on tähtis.	Education is important.
+kt-08	põhikool	basic school	Ta lõpetas põhikooli.	He finished basic school.
+kt-08	lõpetama	to finish, to graduate	Ma lõpetasin ülikooli kevadel.	I graduated from university in spring.
+kt-08	eksam	exam	Eksam on kahe nädala pärast.	The exam is in two weeks.
+kt-08	hinne	grade, mark	Ta sai hea hinde.	She got a good grade.
+kt-08	teadmised	knowledge	Sul on head teadmised.	You have good knowledge.
+kt-08	keelekursus	language course	Keelekursus algab septembris.	The language course begins in September.
+kt-08	tunnistus	certificate	Tunnistus tuleb posti teel.	The certificate comes by post.
+kt-08	kordama	to repeat, to revise	Palun korda seda sõna.	Please repeat this word.
+kt-08	selgitama	to explain	Kas te saaksite seda selgitada?	Could you explain this?
+kt-08	meelde jätma	to memorise	Seda sõna on raske meelde jätta.	This word is hard to memorise.
+kt-08	viga	mistake	Igaüks teeb vigu.	Everyone makes mistakes.
+kt-08	edu	success	Soovin sulle eksamil edu!	I wish you success in the exam!
+kt-09	reisima	to travel	Me reisime palju.	We travel a lot.
+kt-09	lennuk	aeroplane	Lennuk hilineb tund aega.	The plane is an hour late.
+kt-09	rong	train	Rong väljub kell üheksa.	The train leaves at nine.
+kt-09	väljuma	to depart; to exit	Mis kell buss väljub?	What time does the bus depart?
+kt-09	saabuma	to arrive	Rong saabub Tartusse õhtul.	The train arrives in Tartu in the evening.
+kt-09	pilet	ticket	Ma ostsin pileti internetist.	I bought the ticket online.
+kt-09	pagas	luggage	Minu pagas läks kaduma.	My luggage got lost.
+kt-09	pakkima	to pack	Ma pole veel asju pakkinud.	I haven't packed my things yet.
+kt-09	välismaa	foreign countries, abroad	Ta töötab välismaal.	He works abroad.
+kt-09	ööbima	to stay overnight	Me ööbisime hotellis.	We stayed overnight in a hotel.
+kt-09	vaatamisväärsus	sight, attraction	Tallinnas on palju vaatamisväärsusi.	There are many sights in Tallinn.
+kt-09	giid	guide	Giid rääkis linna ajaloost.	The guide talked about the city's history.
+kt-09	piir	border; limit	Piiril kontrolliti dokumente.	Documents were checked at the border.
+kt-10	perearst	family doctor	Perearst andis mulle retsepti.	The family doctor gave me a prescription.
+kt-10	retsept	prescription; recipe	See ravim on ilma retseptita.	This medicine is without a prescription.
+kt-10	ravim	medicine	Seda ravimit võetakse pärast sööki.	This medicine is taken after a meal.
+kt-10	haigla	hospital	Ta viidi haiglasse.	He was taken to hospital.
+kt-10	vastuvõtt	appointment; reception	Mul on homme arsti vastuvõtt.	I have a doctor's appointment tomorrow.
+kt-10	haigus	illness	See haigus ei ole ohtlik.	This illness is not dangerous.
+kt-10	paranema	to recover, to get better	Ma loodan, et sa paraned kiiresti.	I hope you recover quickly.
+kt-10	liikuma	to move, to exercise	Arst soovitas rohkem liikuda.	The doctor recommended exercising more.
+kt-10	tervislik	healthy (thing)	Ma söön tervislikku toitu.	I eat healthy food.
+kt-10	hambaarst	dentist	Hambaarsti juurde on pikk järjekord.	There is a long waiting list for the dentist.
+kt-10	loobuma	to give up	Ta loobus suitsetamisest.	He gave up smoking.
+kt-10	õnnetus	accident	Teel juhtus õnnetus.	An accident happened on the road.
+kt-11	kandideerima	to apply (for a job)	Ma kandideerin uuele töökohale.	I am applying for a new job.
+kt-11	tööleping	employment contract	Tööleping on allkirjastatud.	The employment contract is signed.
+kt-11	tööandja	employer	Tööandja maksab koolituse eest.	The employer pays for the training.
+kt-11	töötaja	employee	Uus töötaja alustab esmaspäeval.	The new employee starts on Monday.
+kt-11	vastutama	to be responsible	Mina vastutan selle projekti eest.	I am responsible for this project.
+kt-11	koolitus	training	Järgmisel nädalal on koolitus.	There is training next week.
+kt-11	tähtaeg	deadline	Tähtaeg on reedel.	The deadline is on Friday.
+kt-11	puhkus	holiday, vacation	Ma lähen juulis puhkusele.	I'm going on holiday in July.
+kt-11	töötu	unemployed	Ta oli pool aastat töötu.	He was unemployed for half a year.
+kt-11	kogenud	experienced	Me otsime kogenud kokka.	We are looking for an experienced cook.
+kt-11	osalema	to participate	Kõik osalesid koosolekul.	Everyone participated in the meeting.
+kt-11	otsustama	to decide	Me peame täna otsustama.	We have to decide today.
+kt-12	aastaaeg	season	Milline aastaaeg sulle meeldib?	Which season do you like?
+kt-12	jaanipäev	Midsummer Day	Jaanipäeval tehakse lõket.	On Midsummer Day people make bonfires.
+kt-12	traditsioon	tradition	See on vana traditsioon.	This is an old tradition.
+kt-12	loodus	nature	Eesti loodus on mitmekesine.	Estonian nature is diverse.
+kt-12	mets	forest	Sügisel käime metsas seenel.	In autumn we go mushroom picking in the forest.
+kt-12	seen	mushroom	See seen on mürgine.	This mushroom is poisonous.
+kt-12	mari	berry	Metsas kasvavad marjad.	Berries grow in the forest.
+kt-12	kasvama	to grow	Lapsed kasvavad kiiresti.	Children grow quickly.
+kt-12	torm	storm	Öösel oli tugev torm.	There was a strong storm at night.
+kt-12	jää	ice	Jää on veel õhuke.	The ice is still thin.
+kt-12	libe	slippery	Ole ettevaatlik, tee on libe!	Be careful, the road is slippery!
+kt-12	suusatama	to ski	Talvel me suusatame.	In winter we ski.
+kt-12	temperatuur	temperature	Temperatuur langeb alla nulli.	The temperature is falling below zero.
+kt-13	laulupidu	song festival	Laulupidu toimub iga viie aasta järel.	The song festival takes place every five years.
+kt-13	toimuma	to take place	Kontsert toimub vabas õhus.	The concert takes place in the open air.
+kt-13	üritus	event	Üritus on kõigile tasuta.	The event is free for everyone.
+kt-13	näitus	exhibition	Muuseumis avati uus näitus.	A new exhibition was opened at the museum.
+kt-13	etendus	performance, show	Etendus algab kell seitse.	The performance begins at seven.
+kt-13	tasuta	free of charge	Sissepääs on tasuta.	Admission is free.
+kt-13	saar	island	Saaremaa on Eesti suurim saar.	Saaremaa is Estonia's largest island.
+kt-13	vanalinn	old town	Vanalinn on turistide seas populaarne.	The old town is popular among tourists.
+kt-13	loss	castle, palace	Kadrioru loss on väga ilus.	Kadriorg Palace is very beautiful.
+kt-13	rand	beach	Pärnu rand on suvel rahvast täis.	Pärnu beach is full of people in summer.
+kt-13	iseseisvus	independence	Eesti iseseisvus sündis 1918. aastal.	Estonian independence was born in 1918.
+kt-13	külastama	to visit	Eelmisel suvel külastasime Hiiumaad.	Last summer we visited Hiiumaa.
+kt-13	kuulus	famous	See on kuulus eesti laulja.	This is a famous Estonian singer.

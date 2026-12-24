@@ -2,13 +2,12 @@
 /// One grace day per ISO week — the streak survives a single miss.
 library;
 
-DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
+import 'dates.dart';
 
 /// ISO week key like '2026-W28'.
 String isoWeekKey(DateTime date) {
-  final thursday = date.add(Duration(days: 3 - ((date.weekday + 6) % 7)));
-  final firstJan = DateTime(thursday.year, 1, 1);
-  final week = 1 + (thursday.difference(firstJan).inDays ~/ 7);
+  final thursday = addDays(date, 3 - ((date.weekday + 6) % 7));
+  final week = 1 + (daysBetween(DateTime(thursday.year), thursday) ~/ 7);
   return '${thursday.year}-W$week';
 }
 
@@ -18,8 +17,8 @@ String isoWeekKey(DateTime date) {
 /// without breaking the streak — the day isn't over yet).
 int currentStreak(Map<DateTime, int> minutesByDay, int goalMinutes,
     {DateTime? today}) {
-  final now = _day(today ?? DateTime.now());
-  bool met(DateTime d) => (minutesByDay[_day(d)] ?? 0) >= goalMinutes;
+  final now = dayOf(today ?? DateTime.now());
+  bool met(DateTime d) => (minutesByDay[dayOf(d)] ?? 0) >= goalMinutes;
 
   var streak = 0;
   var d = now;
@@ -29,7 +28,7 @@ int currentStreak(Map<DateTime, int> minutesByDay, int goalMinutes,
   if (met(d)) {
     streak++;
   }
-  d = d.subtract(const Duration(days: 1));
+  d = addDays(d, -1);
 
   while (true) {
     if (met(d)) {
@@ -40,8 +39,8 @@ int currentStreak(Map<DateTime, int> minutesByDay, int goalMinutes,
       graceUsed.add(week);
       // grace day: doesn't increment, doesn't break
     }
-    d = d.subtract(const Duration(days: 1));
-    if (now.difference(d).inDays > 3650) break; // sanity bound
+    d = addDays(d, -1);
+    if (daysBetween(d, now) > 3650) break; // sanity bound
   }
   return streak;
 }

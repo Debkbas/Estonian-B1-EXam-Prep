@@ -1,0 +1,407 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../data/db.dart';
+import '../../data/vocab_repo.dart';
+import '../../domain/l10n.dart';
+import '../../domain/srs.dart';
+import '../../theme/tokens.dart';
+
+/// One review sitting (spec §4.3). Phone: big thumb-reach buttons.
+/// Mac: space shows the answer, 1–4 grade it, Z undoes, S speaks.
+class ReviewScreen extends StatefulWidget {
+  final VocabRepo vocab;
+  final RadaTokens tokens;
+  final L10n l;
+
+  /// Reads Estonian aloud; throws when offline and not cached yet.
+  final Future<void> Function(String text) speak;
+
+  /// Show English first and ask for the Estonian.
+  final bool englishFirst;
+
+  const ReviewScreen({
+    super.key,
+    required this.vocab,
+    required this.tokens,
+    required this.l,
+    required this.speak,
+    this.englishFirst = false,
+  });
+
+  @override
+  State<ReviewScreen> createState() => _ReviewScreenState();
+}
+
+class _ReviewScreenState extends State<ReviewScreen> {
+  List<VocabItem>? _queue;
+  final List<({GradedCard card, List<VocabItem> queue, bool missed})>
+      _history = [];
+  Map<Grade, SrsState>? _outcomes; // set once the answer is shown
+  DateTime _shownAt = DateTime.now();
+  int _studySeconds = 0;
+  bool _busy = false;
+  String? _speakError;
+
+  /// A card left open longer than this was a break, not study.
+  static const _maxSecondsPerCard = 60;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.vocab.session().then((cards) {
+      if (mounted) setState(() => _queue = List.of(cards));
+      _shownAt = DateTime.now();
+    });
+  }
+
+  int get _done => _history.length;
+
+  VocabItem? get _card =>
+      _queue == null || _queue!.isEmpty ? null : _queue!.first;
+
+  void _reveal() {
+    final card = _card;
+    if (card == null || _outcomes != null) return;
+    setState(() => _outcomes = outcomes(card.srs, DateTime.now()));
+  }
+
+  /// Study minutes are saved as they build up, so closing the app
+  /// mid-session loses less than a minute.
+  Future<void> _countTime() async {
+    final seconds = DateTime.now().difference(_shownAt).inSeconds;
+    _studySeconds += seconds.clamp(0, _maxSecondsPerCard);
+    if (_studySeconds >= 60) {
+      final minutes = _studySeconds ~/ 60;
+      _studySeconds %= 60;
+      await widget.vocab.repo.logActivity(minutes, 'vocab');
+    }
+  }
+
+  Future<void> _grade(Grade g) async {
+    final card = _card;
+    final next = _outcomes?[g];
+    if (card == null || next == null || _busy) return;
+    _busy = true;
+    try {
+      final before = List.of(_queue!);
+      final graded = await widget.vocab.grade(card, g, next);
+      await _countTime();
+      final updated = await widget.vocab.byId(card.id);
+      if (!mounted) return;
+      setState(() {
+        _history
+            .add((card: graded, queue: before, missed: g == Grade.again));
+        _queue!.removeAt(0);
+        // Still in the minute-spaced steps: comes back later this sitting.
+        if (!next.isKnown && updated != null) _queue!.add(updated);
+        _outcomes = null;
+        _speakError = null;
+        _shownAt = DateTime.now();
+      });
+    } finally {
+      _busy = false;
+    }
+  }
+
+  Future<void> _undo() async {
+    if (_history.isEmpty || _busy) return;
+    _busy = true;
+    try {
+      final last = _history.removeLast();
+      await widget.vocab.undo(last.card);
+      if (!mounted) return;
+      setState(() {
+        _queue = last.queue;
+        _outcomes = null;
+        _shownAt = DateTime.now();
+      });
+    } finally {
+      _busy = false;
+    }
+  }
+
+  Future<void> _speak(String text) async {
+    setState(() => _speakError = null);
+    try {
+      await widget.speak(text);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _speakError = widget.l.t(
+          'No sound: this word needs the internet the first time.',
+          'Heli puudub: esimesel korral on vaja internetti.'));
+    }
+  }
+
+  Future<void> _leave() async {
+    if (_studySeconds >= 30) {
+      _studySeconds = 0;
+      await widget.vocab.repo.logActivity(1, 'vocab');
+    }
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.tokens;
+    final l = widget.l;
+    final queue = _queue;
+    final card = _card;
+
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leave();
+      },
+      child: CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.space): _reveal,
+          const SingleActivator(LogicalKeyboardKey.enter): _reveal,
+          const SingleActivator(LogicalKeyboardKey.digit1): () =>
+              _grade(Grade.again),
+          const SingleActivator(LogicalKeyboardKey.digit2): () =>
+              _grade(Grade.hard),
+          const SingleActivator(LogicalKeyboardKey.digit3): () =>
+              _grade(Grade.good),
+          const SingleActivator(LogicalKeyboardKey.digit4): () =>
+              _grade(Grade.easy),
+          const SingleActivator(LogicalKeyboardKey.keyZ): _undo,
+          const SingleActivator(LogicalKeyboardKey.keyS): () {
+            if (card != null && _estonianVisible(card)) _speak(card.et);
+          },
+        },
+        child: Focus(
+          autofocus: true,
+          child: Scaffold(
+            appBar: AppBar(
+              title: Text(l.t('Review', 'Kordamine')),
+              actions: [
+                IconButton(
+                  tooltip: l.t('Undo last answer (Z)', 'Võta tagasi (Z)'),
+                  icon: const Icon(Icons.undo),
+                  onPressed: _history.isEmpty ? null : _undo,
+                ),
+              ],
+              bottom: PreferredSize(
+                preferredSize: const Size.fromHeight(4),
+                child: LinearProgressIndicator(
+                  minHeight: 4,
+                  value: queue == null
+                      ? 0
+                      : (_done + queue.length == 0
+                          ? 1
+                          : _done / (_done + queue.length)),
+                  color: t.accent,
+                  backgroundColor: t.surfaceAlt,
+                ),
+              ),
+            ),
+            body: SafeArea(
+              child: queue == null
+                  ? const Center(child: CircularProgressIndicator())
+                  : card == null
+                      ? _finished(t, l)
+                      : _cardView(t, l, card),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  bool _estonianVisible(VocabItem c) =>
+      _outcomes != null || (!widget.englishFirst && !c.isCorrection);
+
+  Widget _cardView(RadaTokens t, L10n l, VocabItem c) {
+    final shown = _outcomes != null;
+    final secondary = TextStyle(color: t.textSecondary, fontSize: 14);
+    final word = Theme.of(context)
+        .textTheme
+        .headlineMedium
+        ?.copyWith(fontWeight: FontWeight.w600, color: t.textPrimary);
+
+    // The button belongs next to the words it reads out.
+    final estonianOnBack = c.isCorrection || widget.englishFirst;
+    final listen = IconButton(
+      tooltip: l.t('Listen (S)', 'Kuula (S)'),
+      icon: Icon(Icons.volume_up, color: t.accent),
+      onPressed: () => _speak(c.et),
+    );
+
+    final front = <Widget>[
+      if (c.isCorrection) ...[
+        Text(l.t('Fix this sentence', 'Paranda lause'), style: secondary),
+        const SizedBox(height: 12),
+        Text(c.prompt!, textAlign: TextAlign.center, style: word),
+      ] else if (widget.englishFirst) ...[
+        Text(l.t('In Estonian?', 'Eesti keeles?'), style: secondary),
+        const SizedBox(height: 12),
+        Text(c.en, textAlign: TextAlign.center, style: word),
+      ] else
+        Text(c.et, textAlign: TextAlign.center, style: word),
+    ];
+
+    final back = <Widget>[
+      const SizedBox(height: 16),
+      Divider(color: t.textSecondary.withValues(alpha: 0.3)),
+      const SizedBox(height: 16),
+      if (estonianOnBack) ...[
+        Text(c.et,
+            textAlign: TextAlign.center,
+            style: word?.copyWith(color: t.accent)),
+        listen,
+      ] else
+        Text(c.en,
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 20, color: t.textPrimary)),
+      if (c.isCorrection && c.en.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        Text(c.en, textAlign: TextAlign.center, style: secondary),
+      ],
+      if (c.source == 'correction-local') ...[
+        const SizedBox(height: 8),
+        Text(
+            l.t('From the local model — not verified',
+                'Kohalikult mudelilt — kontrollimata'),
+            textAlign: TextAlign.center,
+            style: TextStyle(color: t.warning, fontSize: 13)),
+      ],
+      if (c.exampleEt != null) ...[
+        const SizedBox(height: 20),
+        InkWell(
+          borderRadius: BorderRadius.circular(t.radius),
+          onTap: () => _speak(c.exampleEt!),
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: Column(children: [
+              Text(c.exampleEt!,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 17, color: t.textPrimary)),
+              if (c.exampleEn != null)
+                Text(c.exampleEn!,
+                    textAlign: TextAlign.center, style: secondary),
+            ]),
+          ),
+        ),
+      ],
+    ];
+
+    return Column(
+      children: [
+        Expanded(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _reveal,
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  child: Column(
+                    children: [
+                      ...front,
+                      if (!estonianOnBack) listen,
+                      if (_speakError != null)
+                        Text(_speakError!,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: t.warning, fontSize: 13)),
+                      if (shown) ...back,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: shown
+                ? _gradeButtons(t, l)
+                : SizedBox(
+                    width: double.infinity,
+                    height: 56,
+                    child: FilledButton(
+                      onPressed: _reveal,
+                      child: Text(l.t('Show answer', 'Näita vastust')),
+                    ),
+                  ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _gradeButtons(RadaTokens t, L10n l) {
+    final now = DateTime.now();
+    Widget button(Grade g, String en, String et, Color color) => Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            child: SizedBox(
+              height: 56,
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  foregroundColor: color,
+                  side: BorderSide(color: color.withValues(alpha: 0.6)),
+                ),
+                onPressed: () => _grade(g),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(l.mode == 'et' ? et : en,
+                        maxLines: 1,
+                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                    Text(
+                        intervalLabel(now, _outcomes![g]!.due!,
+                            estonian: l.mode == 'et'),
+                        style: TextStyle(color: t.textSecondary, fontSize: 12)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+    return Row(children: [
+      button(Grade.again, 'Again', 'Uuesti', t.warning),
+      button(Grade.hard, 'Hard', 'Raske', t.textPrimary),
+      button(Grade.good, 'Good', 'Hea', t.accent),
+      button(Grade.easy, 'Easy', 'Lihtne', t.success),
+    ]);
+  }
+
+  Widget _finished(RadaTokens t, L10n l) {
+    final right = _history.where((h) => !h.missed).length;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.check_circle, size: 48, color: t.success),
+            const SizedBox(height: 12),
+            Text(
+                _done == 0
+                    ? l.t('Nothing to review right now',
+                        'Praegu pole midagi korrata')
+                    : l.t('Done for today', 'Tänaseks valmis'),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleLarge),
+            if (_done > 0) ...[
+              const SizedBox(height: 4),
+              Text(
+                  l.t('$right of $_done answers remembered',
+                      '$_done vastusest $right meeles'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: t.textSecondary)),
+            ],
+            const SizedBox(height: 20),
+            FilledButton(
+                onPressed: _leave, child: Text(l.short('Close', 'Sulge'))),
+          ],
+        ),
+      ),
+    );
+  }
+}

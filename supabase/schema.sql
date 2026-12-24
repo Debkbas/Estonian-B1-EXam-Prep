@@ -97,3 +97,65 @@ exception when duplicate_object then null; end $$;
 do $$ begin
   create policy "personal_all" on activity_log for all using (true) with check (true);
 exception when duplicate_object then null; end $$;
+
+-- Vocabulary + writing history (v0.2). Safe to re-run this whole file on an
+-- existing project: it only adds what is missing.
+create table if not exists vocab_items (
+  id text primary key,
+  et text not null,
+  en text not null,
+  example_et text,
+  example_en text,
+  source text,
+  chapter_id text,
+  prompt text,
+  fsrs_due timestamptz,
+  fsrs_last_review timestamptz,
+  fsrs_stability double precision not null default 0,
+  fsrs_difficulty double precision not null default 0,
+  fsrs_state text not null default 'new',
+  fsrs_step int,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  device_id text not null default 'unknown',
+  deleted boolean not null default false
+);
+
+create table if not exists review_log (
+  id text primary key,
+  vocab_item_id text not null,
+  reviewed_at timestamptz not null,
+  rating text not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  device_id text not null default 'unknown',
+  deleted boolean not null default false
+);
+
+create table if not exists practice_sessions (
+  id text primary key,
+  mode text not null,
+  started_at timestamptz not null,
+  duration_s int not null default 0,
+  llm_backend text,
+  payload_json text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  device_id text not null default 'unknown',
+  deleted boolean not null default false
+);
+
+alter table vocab_items enable row level security;
+do $$ begin
+  create policy "personal_all" on vocab_items for all using (true) with check (true);
+exception when duplicate_object then null; end $$;
+
+alter table review_log enable row level security;
+do $$ begin
+  create policy "personal_all" on review_log for all using (true) with check (true);
+exception when duplicate_object then null; end $$;
+
+alter table practice_sessions enable row level security;
+do $$ begin
+  create policy "personal_all" on practice_sessions for all using (true) with check (true);
+exception when duplicate_object then null; end $$;

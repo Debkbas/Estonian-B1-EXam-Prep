@@ -6,9 +6,12 @@ import 'package:flutter/material.dart';
 
 import '../../data/db.dart';
 import '../../data/repo.dart';
+import '../../data/vocab_repo.dart';
+import '../../domain/corrections.dart';
 import '../../domain/l10n.dart';
 import '../../services/llm_service.dart';
 import '../../theme/tokens.dart';
+import 'correction_list.dart';
 import 'speech_config.dart';
 
 const _writeSystem = '''
@@ -18,7 +21,7 @@ grammar accuracy, coherence. The expected length is 80-120 words.
 Answer in English with this structure:
 SCORE: n/25
 STRENGTHS: 1-2 bullets
-CORRECTIONS: each error as original → corrected (short reason)
+CORRECTIONS: one per line, exactly like this: original → corrected (short reason)
 IMPROVED VERSION: the student's letter rewritten at a strong B1 level (in Estonian)
 ''';
 
@@ -64,7 +67,12 @@ class WriteTab extends StatefulWidget {
   State<WriteTab> createState() => _WriteTabState();
 }
 
-class _WriteTabState extends State<WriteTab> {
+class _WriteTabState extends State<WriteTab>
+    with AutomaticKeepAliveClientMixin {
+  // Switching tabs must not throw an unfinished letter away.
+  @override
+  bool get wantKeepAlive => true;
+
   int _index = Random().nextInt(_prompts.length);
   final _text = TextEditingController();
   bool _busy = false;
@@ -114,11 +122,13 @@ class _WriteTabState extends State<WriteTab> {
           );
       await widget.repo
           .logActivity(mins, 'writing', detail: {'words': _wordCount});
+      if (!mounted) return;
       setState(() {
         _feedback = reply;
         _busy = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _error = '$e';
         _busy = false;
@@ -128,9 +138,13 @@ class _WriteTabState extends State<WriteTab> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final t = widget.tokens;
     final l = widget.l;
     final (et, en) = _prompts[_index];
+    final corrections = _feedback == null
+        ? const <Correction>[]
+        : parseCorrections(correctionsSection(_feedback!));
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -181,13 +195,35 @@ class _WriteTabState extends State<WriteTab> {
         if (_busy) const LinearProgressIndicator(),
         if (_error != null)
           Text(_error!, style: const TextStyle(color: Colors.red)),
-        if (_feedback != null)
+        if (_feedback != null) ...[
+          if (corrections.isNotEmpty)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l.t('Corrections', 'Parandused'),
+                        style: Theme.of(context).textTheme.titleSmall),
+                    CorrectionList(
+                      key: ValueKey(_feedback),
+                      corrections: corrections,
+                      vocab: VocabRepo(widget.repo),
+                      tokens: t,
+                      l: l,
+                      verified: widget.config.llm.backendLabel == 'cloud',
+                    ),
+                  ],
+                ),
+              ),
+            ),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: SelectableText(_feedback!),
             ),
           ),
+        ],
       ],
     );
   }

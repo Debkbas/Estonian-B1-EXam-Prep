@@ -1,6 +1,6 @@
 # Rada — Estonian 0→B1 companion
 
-Personal study app (Android + macOS). Spec: `docs/estonian-b1-app-spec.md`. Review/backlog: `docs/REVIEW-2026-11.md`.
+Personal study app (Android + macOS). Spec: `docs/estonian-b1-app-spec.md`. Status and what is left: `docs/STATUS.md` (background: `docs/REVIEW-2026-11.md`).
 
 ## Install
 
@@ -17,6 +17,20 @@ Everything the app needs is entered in-app — there is no `.env`:
 - **Settings (gear)** → Supabase URL + publishable key for sync (create a free project, run `supabase/schema.sql` in its SQL editor first). Theme, daily goal, app language, exam date.
 - **Speech studio → voice settings** → Anthropic API key + model (cloud) or LM Studio URL (local), Whisper server URL, TTS voice.
 
+**After updating from 0.1:** if you use sync, run `supabase/schema.sql` again in the SQL editor (it only adds what is missing). Until then the new word tables are skipped and the app says so.
+
+### Words
+
+A starter deck of 373 words follows the 29 course chapters: a chapter's words open when you reach it, ten new ones a day (adjustable). Reviews are scheduled with FSRS. In the speech studio, tap the list icon next to a correction to turn it into a "fix this sentence" card.
+
+The deck is `assets/seed/vocab.tsv`, one tab-separated line per word. It was written for this app and spell-checked, but not proofread by a native speaker; any card can be edited in the app.
+
+Mac keys while reviewing: space shows the answer, 1–4 grade it, Z undoes, S speaks.
+
+### Your data
+
+**Settings → Export my data** saves everything you created as JSON (Downloads on the Mac, the app's folder on Android, or copy it). Keys and the sync address are left out.
+
 ### Whisper server (pronunciation / voice input)
 
 ```bash
@@ -32,9 +46,10 @@ Start with the multilingual `large-v3-turbo` model; TalTech's Estonian fine-tune
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs
 flutter run -d macos   # or an Android device
+TZ=Europe/Tallinn flutter test   # this time zone also exercises the clock-change tests
 ```
 
-Native folders (`android/`, `macos/`) are committed. Android release builds are signed with the committed dev keystore (`android/app/rada-dev.jks`, see `android/key.properties`) so updates install over previous versions — this is a personal app; never reuse that key for anything distributed.
+Native folders (`android/`, `macos/`) are committed. Android release builds are signed with the committed dev keystore (`android/rada-dev.jks`, which CI installs as the debug keystore) so updates install over previous versions — this is a personal app; never reuse that key for anything distributed.
 
 ## CI
 

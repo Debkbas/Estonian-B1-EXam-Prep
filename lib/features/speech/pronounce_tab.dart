@@ -55,13 +55,14 @@ class _PronounceTabState extends State<PronounceTab> {
       await widget.speaker
           .speak(_current.$1, voice: widget.config.ttsVoice);
     } catch (e) {
-      setState(() => _error = 'TTS: $e');
+      if (mounted) setState(() => _error = 'TTS: $e');
     }
   }
 
   Future<void> _toggleRecord() async {
     if (_recording) {
       final path = await _rec.stop();
+      if (!mounted) return;
       setState(() {
         _recording = false;
         _busy = true;
@@ -78,12 +79,14 @@ class _PronounceTabState extends State<PronounceTab> {
             matched.where((m) => m).length / max(target.length, 1) * 100;
         await widget.repo.logActivity(1, 'speech',
             detail: {'mode': 'pronounce', 'score': score});
+        if (!mounted) return;
         setState(() {
           _heard = transcript;
           _matched = matched;
           _busy = false;
         });
       } catch (e) {
+        if (!mounted) return;
         setState(() {
           _error = '$e';
           _busy = false;

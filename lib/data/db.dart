@@ -73,6 +73,13 @@ class VocabItems extends Table with SyncColumns {
   RealColumn get fsrsStability => real().withDefault(const Constant(0))();
   RealColumn get fsrsDifficulty => real().withDefault(const Constant(0))();
   TextColumn get fsrsState => text().withDefault(const Constant('new'))();
+  // v4: the scheduler needs these two to resume a card exactly
+  IntColumn get fsrsStep => integer().nullable()();
+  DateTimeColumn get fsrsLastReview => dateTime().nullable()();
+  // v4: starter-deck chapter ('kk-01'); null for the learner's own cards
+  TextColumn get chapterId => text().nullable()();
+  // v4: front of a correction card (what the learner originally wrote)
+  TextColumn get prompt => text().nullable()();
 }
 
 class ReviewLog extends Table with SyncColumns {
@@ -144,10 +151,12 @@ class SettingsKv extends Table {
   AnswerKeys,
 ])
 class RadaDb extends _$RadaDb {
-  RadaDb() : super(driftDatabase(name: 'rada'));
+  /// [executor] is for tests; the app uses the on-device database.
+  RadaDb([QueryExecutor? executor])
+      : super(executor ?? driftDatabase(name: 'rada'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -157,6 +166,12 @@ class RadaDb extends _$RadaDb {
           }
           if (from < 3) {
             await m.createTable(answerKeys);
+          }
+          if (from < 4) {
+            await m.addColumn(vocabItems, vocabItems.fsrsStep);
+            await m.addColumn(vocabItems, vocabItems.fsrsLastReview);
+            await m.addColumn(vocabItems, vocabItems.chapterId);
+            await m.addColumn(vocabItems, vocabItems.prompt);
           }
         },
       );

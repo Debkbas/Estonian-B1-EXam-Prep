@@ -1,0 +1,432 @@
+import 'package:flutter/material.dart';
+
+import '../../data/db.dart';
+import '../../data/vocab_repo.dart';
+import '../../domain/l10n.dart';
+import '../../domain/srs.dart';
+import '../../theme/tokens.dart';
+import '../speech/speech_config.dart';
+import 'review_screen.dart';
+
+enum _Filter { all, due, learning, mastered, own }
+
+/// The deck at a glance: what is waiting, how far along, every word.
+class VocabScreen extends StatefulWidget {
+  final VocabRepo vocab;
+  final RadaTokens tokens;
+  final L10n l;
+
+  /// Replaces the audio player in tests.
+  final Future<void> Function(String text)? speak;
+
+  const VocabScreen({
+    super.key,
+    required this.vocab,
+    required this.tokens,
+    required this.l,
+    this.speak,
+  });
+
+  @override
+  State<VocabScreen> createState() => _VocabScreenState();
+}
+
+class _VocabScreenState extends State<VocabScreen> {
+  Speaker? _speaker;
+  final _search = TextEditingController();
+  List<VocabItem> _cards = [];
+  DeckStats? _stats;
+  int _newPerDay = VocabRepo.defaultNewPerDay;
+  bool _englishFirst = false;
+  _Filter _filter = _Filter.all;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _speaker?.dispose();
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final repo = widget.vocab.repo;
+    final cards = await widget.vocab.all();
+    final stats = await widget.vocab.stats();
+    final perDay = await widget.vocab.newPerDay();
+    final englishFirst = await repo.getSetting('vocab_english_first') == '1';
+    if (!mounted) return;
+    setState(() {
+      _cards = cards;
+      _stats = stats;
+      _newPerDay = perDay;
+      _englishFirst = englishFirst;
+    });
+  }
+
+  Future<void> _speak(String text) async {
+    final override = widget.speak;
+    if (override != null) return override(text);
+    final voice = await widget.vocab.repo.getSetting('tts_voice') ?? 'mari';
+    await (_speaker ??= Speaker()).speak(text, voice: voice);
+  }
+
+  Future<void> _speakOrExplain(String text) async {
+    try {
+      await _speak(text);
+    } catch (_) {
+      _snack(widget.l.t('No sound: this word needs the internet the first time.',
+          'Heli puudub: esimesel korral on vaja internetti.'));
+    }
+  }
+
+  void _snack(String text, {SnackBarAction? action}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text), action: action));
+  }
+
+  Future<void> _review() async {
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => ReviewScreen(
+        vocab: widget.vocab,
+        tokens: widget.tokens,
+        l: widget.l,
+        speak: _speak,
+        englishFirst: _englishFirst,
+      ),
+    ));
+    _load();
+  }
+
+  Future<void> _setPerDay(int n) async {
+    await widget.vocab.repo.setSetting('vocab_new_per_day', '$n');
+    _load();
+  }
+
+  Future<void> _setEnglishFirst(bool v) async {
+    await widget.vocab.repo.setSetting('vocab_english_first', v ? '1' : '0');
+    _load();
+  }
+
+  Future<void> _delete(VocabItem c) async {
+    await widget.vocab.setDeleted(c, true);
+    await _load();
+    _snack(widget.l.t('Removed “${c.et}”', 'Eemaldatud: ${c.et}'),
+        action: SnackBarAction(
+          label: widget.l.short('Undo', 'Tagasi'),
+          onPressed: () async {
+            await widget.vocab.setDeleted(c, false);
+            _load();
+          },
+        ));
+  }
+
+  Future<void> _edit([VocabItem? card]) async {
+    await showDialog<void>(
+      context: context,
+      builder: (_) => _CardDialog(
+        l: widget.l,
+        card: card,
+        onSave: (et, en, exEt, exEn) => widget.vocab.save(
+            existing: card, et: et, en: en, exampleEt: exEt, exampleEn: exEn),
+        onDelete: card == null ? null : () => _delete(card),
+      ),
+    );
+    _load();
+  }
+
+  List<VocabItem> get _visible {
+    final q = _search.text.trim().toLowerCase();
+    final now = DateTime.now();
+    return _cards.where((c) {
+      final keep = switch (_filter) {
+        _Filter.all => true,
+        _Filter.due => isDue(c.srs, now),
+        _Filter.learning => !c.srs.isNew && !VocabRepo.isMastered(c),
+        _Filter.mastered => VocabRepo.isMastered(c),
+        _Filter.own => c.isOwn,
+      };
+      return keep &&
+          (q.isEmpty ||
+              c.et.toLowerCase().contains(q) ||
+              c.en.toLowerCase().contains(q));
+    }).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.tokens;
+    final l = widget.l;
+    final stats = _stats;
+    final visible = _visible;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l.t('Words', 'Sõnad')),
+        actions: [
+          IconButton(
+            tooltip: l.t('Add a word', 'Lisa sõna'),
+            icon: const Icon(Icons.add),
+            onPressed: _edit,
+          ),
+        ],
+      ),
+      body: stats == null
+          ? const Center(child: CircularProgressIndicator())
+          : Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 760),
+                child: Column(children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    child: _summary(t, l, stats),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                    child: TextField(
+                      controller: _search,
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        prefixIcon: const Icon(Icons.search),
+                        hintText: l.t('Search', 'Otsi'),
+                        border: const OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                    ),
+                  ),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(children: [
+                      for (final (f, en, et) in const [
+                        (_Filter.all, 'All', 'Kõik'),
+                        (_Filter.due, 'Due', 'Korrata'),
+                        (_Filter.learning, 'Learning', 'Õpin'),
+                        (_Filter.mastered, 'Mastered', 'Selged'),
+                        (_Filter.own, 'Mine', 'Minu'),
+                      ])
+                        Padding(
+                          padding: const EdgeInsets.only(right: 6),
+                          child: ChoiceChip(
+                            label: Text(l.mode == 'et' ? et : en),
+                            selected: _filter == f,
+                            onSelected: (_) => setState(() => _filter = f),
+                          ),
+                        ),
+                    ]),
+                  ),
+                  Expanded(
+                    child: visible.isEmpty
+                        ? Center(
+                            child: Text(
+                                l.t('No words here yet', 'Siin pole veel sõnu'),
+                                style: TextStyle(color: t.textSecondary)))
+                        : ListView.builder(
+                            itemCount: visible.length,
+                            itemBuilder: (_, i) => _row(t, l, visible[i]),
+                          ),
+                  ),
+                ]),
+              ),
+            ),
+    );
+  }
+
+  Widget _summary(RadaTokens t, L10n l, DeckStats s) {
+    Widget number(int n, String en, String et, Color color) => Expanded(
+          child: Column(children: [
+            Text('$n',
+                style: TextStyle(
+                    fontSize: 22, fontWeight: FontWeight.w700, color: color)),
+            Text(l.mode == 'et' ? et : en,
+                style: TextStyle(fontSize: 12, color: t.textSecondary)),
+          ]),
+        );
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(children: [
+          Row(children: [
+            number(s.due, 'due', 'korrata', s.due > 0 ? t.warning : t.success),
+            number(s.fresh, 'new today', 'uut täna', t.accent),
+            number(s.learned - s.mastered, 'learning', 'õpin', t.textPrimary),
+            number(s.mastered, 'mastered', 'selged', t.success),
+          ]),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              icon: const Icon(Icons.style),
+              label: Text(s.waiting == 0
+                  ? l.t('All done for today', 'Tänaseks kõik')
+                  : l.t('Review ${s.waiting} words',
+                      'Korda ${s.waiting} sõna')),
+              onPressed: s.waiting == 0 ? null : _review,
+            ),
+          ),
+          Row(children: [
+            Expanded(
+              child: Row(children: [
+                Flexible(
+                  child: Text(l.mode == 'et' ? 'Uut päevas' : 'New a day',
+                      style: TextStyle(fontSize: 13, color: t.textSecondary)),
+                ),
+                const SizedBox(width: 8),
+                DropdownButton<int>(
+                  value: _newPerDay,
+                  isDense: true,
+                  underline: const SizedBox(),
+                  items: [
+                    for (final n in {0, 5, 10, 15, 20, 30, _newPerDay}.toList()
+                      ..sort())
+                      DropdownMenuItem(value: n, child: Text('$n')),
+                  ],
+                  onChanged: (n) => n == null ? null : _setPerDay(n),
+                ),
+              ]),
+            ),
+            Text(l.mode == 'et' ? 'Inglise ees' : 'English first',
+                style: TextStyle(fontSize: 13, color: t.textSecondary)),
+            Switch(value: _englishFirst, onChanged: _setEnglishFirst),
+          ]),
+        ]),
+      ),
+    );
+  }
+
+  Widget _row(RadaTokens t, L10n l, VocabItem c) {
+    final now = DateTime.now();
+    final srs = c.srs;
+    final (label, color) = srs.isNew
+        ? (l.mode == 'et' ? 'uus' : 'new', t.textSecondary)
+        : isDue(srs, now)
+            ? (l.mode == 'et' ? 'korrata' : 'due', t.warning)
+            : (
+                intervalLabel(now, srs.due!, estonian: l.mode == 'et'),
+                VocabRepo.isMastered(c) ? t.success : t.accent
+              );
+    return ListTile(
+      dense: true,
+      leading: IconButton(
+        tooltip: l.t('Listen', 'Kuula'),
+        icon: Icon(Icons.volume_up, size: 20, color: t.textSecondary),
+        onPressed: () => _speakOrExplain(c.et),
+      ),
+      title: Text(c.et,
+          style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: t.textPrimary)),
+      subtitle: Text(
+          c.isCorrection
+              ? '× ${c.prompt}${c.en.isEmpty ? '' : ' · ${c.en}'}'
+              : c.en,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(color: t.textSecondary)),
+      trailing: Text(label, style: TextStyle(color: color, fontSize: 12)),
+      onTap: () => _edit(c),
+    );
+  }
+}
+
+class _CardDialog extends StatefulWidget {
+  final L10n l;
+  final VocabItem? card;
+  final Future<void> Function(String et, String en, String exEt, String exEn)
+      onSave;
+  final Future<void> Function()? onDelete;
+  const _CardDialog(
+      {required this.l, this.card, required this.onSave, this.onDelete});
+
+  @override
+  State<_CardDialog> createState() => _CardDialogState();
+}
+
+class _CardDialogState extends State<_CardDialog> {
+  late final _et = TextEditingController(text: widget.card?.et);
+  late final _en = TextEditingController(text: widget.card?.en);
+  late final _exEt = TextEditingController(text: widget.card?.exampleEt);
+  late final _exEn = TextEditingController(text: widget.card?.exampleEn);
+
+  @override
+  void dispose() {
+    for (final c in [_et, _en, _exEt, _exEn]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  // A correction may come without a reason; a word needs its meaning.
+  bool get _valid =>
+      _et.text.trim().isNotEmpty &&
+      (_en.text.trim().isNotEmpty || (widget.card?.isCorrection ?? false));
+
+  @override
+  Widget build(BuildContext context) {
+    final l = widget.l;
+    Widget field(TextEditingController c, String label, {bool focus = false}) =>
+        Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: TextField(
+            controller: c,
+            autofocus: focus,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+                labelText: label,
+                border: const OutlineInputBorder(),
+                isDense: true),
+          ),
+        );
+    return AlertDialog(
+      title: Text(widget.card == null
+          ? l.t('Add a word', 'Lisa sõna')
+          : l.t('Edit word', 'Muuda sõna')),
+      content: SizedBox(
+        width: 400,
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            field(_et, 'Eesti', focus: widget.card == null),
+            field(
+                _en,
+                widget.card?.isCorrection ?? false
+                    ? l.t('Why', 'Miks')
+                    : 'English'),
+            field(_exEt, l.t('Example (Estonian)', 'Näide (eesti)')),
+            field(_exEn, l.t('Example (English)', 'Näide (inglise)')),
+          ]),
+        ),
+      ),
+      actions: [
+        if (widget.onDelete != null)
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              widget.onDelete!();
+            },
+            child: Text(l.short('Remove', 'Eemalda')),
+          ),
+        TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l.short('Cancel', 'Loobu'))),
+        FilledButton(
+          onPressed: !_valid
+              ? null
+              : () async {
+                  await widget.onSave(
+                      _et.text, _en.text, _exEt.text, _exEn.text);
+                  if (context.mounted) Navigator.pop(context);
+                },
+          child: Text(l.short('Save', 'Salvesta')),
+        ),
+      ],
+    );
+  }
+}

@@ -10,8 +10,9 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final db = RadaDb();
-  await seedSyllabusIfEmpty(db);
+  await seedSyllabus(db);
   await seedExamAssetsIfEmpty(db);
+  await seedVocab(db);
 
   final repo = Repo(db);
   final syncConfigured = await initSupabaseFromSettings(repo);

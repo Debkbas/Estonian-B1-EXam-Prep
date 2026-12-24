@@ -3,9 +3,12 @@ import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
 import '../../data/repo.dart';
+import '../../data/vocab_repo.dart';
+import '../../domain/corrections.dart';
 import '../../domain/l10n.dart';
 import '../../services/llm_service.dart';
 import '../../theme/tokens.dart';
+import 'correction_list.dart';
 import 'speech_config.dart';
 
 const _tutorSystem = '''
@@ -14,7 +17,8 @@ Rules:
 - Reply in simple, natural Estonian at A2–B1 level, 1-3 sentences, then keep
   the conversation going with a question.
 - If the student's Estonian contains errors, append a line "---" and after it
-  list corrections in English: original → corrected (one short reason each).
+  list corrections, one per line, exactly like this:
+  original → corrected (short reason in English)
   If there were no errors, append "--- ✓".
 - Stay on everyday exam topics: home, work, shopping, health, travel, plans.
 ''';
@@ -41,7 +45,12 @@ class ConverseTab extends StatefulWidget {
   State<ConverseTab> createState() => _ConverseTabState();
 }
 
-class _ConverseTabState extends State<ConverseTab> {
+class _ConverseTabState extends State<ConverseTab>
+    with AutomaticKeepAliveClientMixin {
+  // Switching tabs must not throw the conversation away.
+  @override
+  bool get wantKeepAlive => true;
+
   final _rec = AudioRecorder();
   final _input = TextEditingController();
   final _scroll = ScrollController();
@@ -73,6 +82,7 @@ class _ConverseTabState extends State<ConverseTab> {
           : List.of(_history);
       final reply =
           await widget.config.llm.chat(system: _tutorSystem, messages: window);
+      if (!mounted) return;
       setState(() {
         _history.add(ChatMsg('assistant', reply));
         _busy = false;
@@ -80,13 +90,14 @@ class _ConverseTabState extends State<ConverseTab> {
       await widget.repo.logActivity(1, 'speech',
           detail: {'mode': 'converse', 'backend': widget.config.llm.backendLabel});
       // speak only the Estonian part (before ---)
-      final spoken = reply.split('---').first.trim();
+      final spoken = splitTutorReply(reply).reply;
       if (spoken.isNotEmpty) {
         try {
           await widget.speaker.speak(spoken, voice: widget.config.ttsVoice);
         } catch (_) {} // TTS failure shouldn't kill the chat
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _busy = false;
         _error = '$e';
@@ -101,6 +112,7 @@ class _ConverseTabState extends State<ConverseTab> {
   Future<void> _toggleRecord() async {
     if (_recording) {
       final path = await _rec.stop();
+      if (!mounted) return;
       setState(() {
         _recording = false;
         _busy = true;
@@ -111,9 +123,11 @@ class _ConverseTabState extends State<ConverseTab> {
       }
       try {
         final transcript = await widget.config.stt.transcribe(path);
+        if (!mounted) return;
         setState(() => _busy = false);
         if (transcript.isNotEmpty) await _send(transcript);
       } catch (e) {
+        if (!mounted) return;
         setState(() {
           _busy = false;
           _error = 'STT: $e';
@@ -134,6 +148,7 @@ class _ConverseTabState extends State<ConverseTab> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final t = widget.tokens;
     final l = widget.l;
     final isCloud = widget.config.llm.backendLabel == 'cloud';
@@ -223,7 +238,10 @@ class _ConverseTabState extends State<ConverseTab> {
 
   Widget _bubble(RadaTokens t, ChatMsg m) {
     final isUser = m.role == 'user';
-    final parts = m.content.split('---');
+    final (:reply, :notes) = isUser
+        ? (reply: m.content, notes: '')
+        : splitTutorReply(m.content);
+    final corrections = parseCorrections(notes);
     return Align(
       alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
@@ -237,13 +255,22 @@ class _ConverseTabState extends State<ConverseTab> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(parts.first.trim()),
-            if (!isUser && parts.length > 1 && parts[1].trim() != '✓') ...[
+            Text(reply),
+            if (corrections.isNotEmpty) ...[
               const Divider(),
-              Text(parts.sublist(1).join('---').trim(),
+              CorrectionList(
+                corrections: corrections,
+                vocab: VocabRepo(widget.repo),
+                tokens: t,
+                l: widget.l,
+                verified: widget.config.llm.backendLabel == 'cloud',
+              ),
+            ] else if (notes.isNotEmpty && notes != '✓') ...[
+              const Divider(),
+              Text(notes,
                   style: TextStyle(color: t.textSecondary, fontSize: 13)),
             ],
-            if (!isUser && parts.length > 1 && parts[1].trim() == '✓')
+            if (notes == '✓')
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Icon(Icons.check_circle, size: 16, color: t.success),

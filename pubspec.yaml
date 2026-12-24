@@ -1,7 +1,7 @@
 name: rada
 description: Personal Estonian 0->B1 companion (tracker, exam prep, speech tutor).
 publish_to: "none"
-version: 0.1.0
+version: 0.2.0+2
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -25,6 +25,8 @@ dependencies:
   url_launcher: ^6.3.0
   # speech studio (M3)
   record: ^6.0.0
+  # vocabulary scheduling (M5) — reference FSRS port, MIT
+  fsrs: ^2.0.1
 
 dev_dependencies:
   flutter_test:
@@ -32,8 +34,10 @@ dev_dependencies:
   drift_dev: ^2.20.0
   build_runner: ^2.4.0
   flutter_lints: ^4.0.0
+  sqlite3: ^2.4.0 # tests open an old database file directly
 
 flutter:
   uses-material-design: true
   assets:
     - assets/seed/syllabus.json
+    - assets/seed/vocab.tsv
