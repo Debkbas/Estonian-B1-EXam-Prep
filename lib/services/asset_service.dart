@@ -13,6 +13,13 @@ class AssetService {
   final RadaDb db;
   AssetService(this.db);
 
+  /// Removes a download that turned out to be unusable, so that the next try
+  /// fetches it again.
+  Future<void> discard(String path) async {
+    final file = File(path);
+    if (await file.exists()) await file.delete();
+  }
+
   Future<String> ensureDownloaded(ExamAsset asset) async {
     if (asset.localPath != null && await File(asset.localPath!).exists()) {
       return asset.localPath!;

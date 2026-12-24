@@ -1,0 +1,144 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+
+import '../data/db.dart';
+import 'export_service.dart';
+
+enum ImportTrouble { notRada, newerVersion, damaged }
+
+class ImportException implements Exception {
+  final ImportTrouble trouble;
+  const ImportException(this.trouble);
+}
+
+/// Harmless on any device. Addresses, keys and pairings are never taken from
+/// a file, not even from one that was edited by hand.
+const _settings = {
+  'goal_minutes',
+  'ui_lang',
+  'theme',
+  'vocab_new_per_day',
+  'vocab_english_first',
+  'tts_voice',
+};
+
+/// What a file holds compared with this device. Nothing has been written yet.
+class ImportPlan {
+  final DateTime exportedAt;
+
+  /// Entries this device lacks, and entries the file has in a newer version.
+  final int added, newer;
+
+  /// Taken over only on a device without study of its own.
+  final Map<String, String> settings;
+  final List<Future<void> Function()> _writes;
+  final RadaDb _db;
+
+  const ImportPlan._(this._db, this.exportedAt, this.added, this.newer,
+      this.settings, this._writes);
+
+  bool get isEmpty => added + newer + settings.length == 0;
+
+  /// All or nothing.
+  Future<void> apply() => _db.transaction(() async {
+        for (final w in _writes) {
+          await w();
+        }
+        for (final e in settings.entries) {
+          await _db.into(_db.settingsKv).insert(
+              SettingsKvCompanion.insert(key: e.key, value: e.value),
+              mode: InsertMode.insertOrReplace);
+        }
+      });
+}
+
+/// Reads an export and works out what it would change. Newer wins per entry,
+/// as in sync; an entry the file lacks is left alone.
+Future<ImportPlan> planImport(RadaDb db, String text) async {
+  final Map<String, dynamic> file;
+  try {
+    file = jsonDecode(text) as Map<String, dynamic>;
+  } catch (_) {
+    throw const ImportException(ImportTrouble.notRada);
+  }
+  if (file['app'] != 'rada') {
+    throw const ImportException(ImportTrouble.notRada);
+  }
+  final version = file['schema_version'];
+  if (version is int && version > db.schemaVersion) {
+    throw const ImportException(ImportTrouble.newerVersion);
+  }
+
+  var added = 0, newer = 0;
+  final writes = <Future<void> Function()>[];
+
+  Future<int> compare<T extends Table, D extends DataClass>(
+    String name,
+    TableInfo<T, D> table,
+    D Function(Map<String, dynamic>) read,
+    ({String id, DateTime at}) Function(D) key,
+  ) async {
+    final here = {
+      for (final r in await db.select(table).get()) key(r).id: key(r).at
+    };
+    for (final j in (file[name] as List? ?? const [])) {
+      final row = read(j as Map<String, dynamic>);
+      final k = key(row);
+      final mine = here[k.id];
+      if (mine != null && !k.at.isAfter(mine)) continue;
+      // An untouched starter word is not something of the learner's.
+      final untouched = mine?.millisecondsSinceEpoch == 0;
+      mine == null || untouched ? added++ : newer++;
+      writes.add(() => db
+          .into(table)
+          .insert(row as Insertable<D>, mode: InsertMode.insertOrReplace));
+    }
+    return here.length;
+  }
+
+  try {
+    const s = exportSerializer;
+    final studied = await compare('activity_log', db.activityLog,
+        (j) => ActivityLogData.fromJson(j, serializer: s),
+        (r) => (id: r.id, at: r.updatedAt));
+    final chapters = await compare('progress_entries', db.progressEntries,
+        (j) => ProgressEntry.fromJson(j, serializer: s),
+        (r) => (id: r.id, at: r.updatedAt));
+    await compare('vocab_items', db.vocabItems,
+        (j) => VocabItem.fromJson(j, serializer: s),
+        (r) => (id: r.id, at: r.updatedAt));
+    final reviews = await compare('review_log', db.reviewLog,
+        (j) => ReviewLogData.fromJson(j, serializer: s),
+        (r) => (id: r.id, at: r.updatedAt));
+    await compare('practice_sessions', db.practiceSessions,
+        (j) => PracticeSession.fromJson(j, serializer: s),
+        (r) => (id: r.id, at: r.updatedAt));
+    await compare('mock_exams', db.mockExams,
+        (j) => MockExam.fromJson(j, serializer: s),
+        (r) => (id: r.id, at: r.updatedAt));
+    await compare('answer_keys', db.answerKeys,
+        (j) => AnswerKey.fromJson(j, serializer: s),
+        (r) => (id: r.id, at: r.updatedAt));
+    await compare('exam_plans', db.examPlans,
+        (j) => ExamPlan.fromJson(j, serializer: s),
+        (r) => (id: r.id, at: r.updatedAt));
+
+    final fresh = studied + chapters + reviews == 0;
+    final settings = file['settings'] as Map<String, dynamic>? ?? const {};
+    return ImportPlan._(
+      db,
+      DateTime.parse(file['exported_at'] as String).toLocal(),
+      added,
+      newer,
+      {
+        if (fresh)
+          for (final e in settings.entries)
+            if (_settings.contains(e.key)) e.key: e.value as String,
+      },
+      writes,
+    );
+  } catch (_) {
+    throw const ImportException(ImportTrouble.damaged);
+  }
+}

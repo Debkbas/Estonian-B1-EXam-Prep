@@ -1,7 +1,7 @@
 name: rada
 description: Personal Estonian 0->B1 companion (tracker, exam prep, speech tutor).
 publish_to: "none"
-version: 0.5.0+5
+version: 0.6.0+6
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -31,6 +31,7 @@ dependencies:
   timezone: ^0.11.2
   flutter_secure_storage: ^11.2.0
   share_plus: ^13.3.1
+  file_selector: ^1.1.0
 
 dev_dependencies:
   flutter_test:

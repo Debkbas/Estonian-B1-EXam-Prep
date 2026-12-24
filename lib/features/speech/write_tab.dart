@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -9,6 +10,8 @@ import '../../data/repo.dart';
 import '../../data/vocab_repo.dart';
 import '../../domain/corrections.dart';
 import '../../domain/l10n.dart';
+import '../../domain/mock_time.dart';
+import '../../domain/study_clock.dart';
 import '../../services/llm_service.dart';
 import '../../theme/tokens.dart';
 import 'correction_list.dart';
@@ -79,8 +82,41 @@ class _WriteTabState extends State<WriteTab>
   String? _feedback;
   String? _error;
 
+  /// Time spent writing; waiting for feedback does not count.
+  final _clock = StudyClock();
+  late final _life =
+      AppLifecycleListener(onHide: _clock.hide, onShow: _shown);
+
+  /// The optional exam clock.
+  Stopwatch? _exam;
+  Timer? _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    _life; // starts listening
+  }
+
+  /// Coming back only counts if a letter is under way.
+  void _shown() {
+    _clock.show();
+    if (_text.text.isEmpty) _clock.reset();
+  }
+
+  void _toggleExam() {
+    _ticker?.cancel();
+    setState(() => _exam = _exam == null ? (Stopwatch()..start()) : null);
+    if (_exam != null) {
+      _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted) setState(() {});
+      });
+    }
+  }
+
   @override
   void dispose() {
+    _life.dispose();
+    _ticker?.cancel();
     _text.dispose();
     super.dispose();
   }
@@ -90,12 +126,15 @@ class _WriteTabState extends State<WriteTab>
 
   Future<void> _submit() async {
     if (_wordCount < 20) return;
+    final seconds = _clock.seconds;
+    final started = DateTime.now().subtract(Duration(seconds: seconds));
+    _exam?.stop();
+    _ticker?.cancel();
     setState(() {
       _busy = true;
       _error = null;
       _feedback = null;
     });
-    final started = DateTime.now();
     try {
       final reply = await widget.config.llm.chat(
         system: _writeSystem,
@@ -104,14 +143,14 @@ class _WriteTabState extends State<WriteTab>
               'Task: ${_prompts[_index].$1}\n\nStudent letter:\n${_text.text}'),
         ],
       );
-      final mins =
-          max(1, DateTime.now().difference(started).inMinutes + 5);
+      final mins = max(1, (seconds / 60).round());
+      _clock.reset();
       await widget.repo.db.into(widget.repo.db.practiceSessions).insert(
             PracticeSessionsCompanion.insert(
               id: 'ps-${DateTime.now().microsecondsSinceEpoch}',
               mode: 'write',
               startedAt: started,
-              durationS: Value(mins * 60),
+              durationS: Value(seconds),
               llmBackend: Value(widget.config.llm.backendLabel),
               payloadJson: Value(jsonEncode({
                 'prompt': _prompts[_index].$1,
@@ -134,6 +173,25 @@ class _WriteTabState extends State<WriteTab>
         _busy = false;
       });
     }
+  }
+
+  Widget _examClock(RadaTokens t, L10n l) {
+    final exam = _exam;
+    final left =
+        letterLimit.inSeconds - (exam?.elapsed.inSeconds ?? 0);
+    return TextButton.icon(
+      onPressed: _toggleExam,
+      style: exam != null && left < 60
+          ? TextButton.styleFrom(foregroundColor: t.warning)
+          : null,
+      icon: Icon(exam == null ? Icons.timer_outlined : Icons.timer_off_outlined,
+          size: 18),
+      label: Text(exam == null
+          ? '${letterLimit.inMinutes} min'
+          : left >= 0
+              ? minutesSeconds(left)
+              : '+${minutesSeconds(-left)}'),
+    );
   }
 
   @override
@@ -167,7 +225,10 @@ class _WriteTabState extends State<WriteTab>
         TextField(
           controller: _text,
           maxLines: 10,
-          onChanged: (_) => setState(() {}),
+          onChanged: (_) {
+            _clock.touch();
+            setState(() {});
+          },
           decoration: InputDecoration(
             border: const OutlineInputBorder(),
             hintText: l.t('Write your letter in Estonian (80–120 words)…',
@@ -176,14 +237,17 @@ class _WriteTabState extends State<WriteTab>
         ),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(
+          child: Wrap(
+            spacing: 8,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text('$_wordCount ${l.t('words', 'sõna')}',
                   style: TextStyle(
                       color: _wordCount >= 80 && _wordCount <= 130
                           ? t.success
                           : t.textSecondary)),
-              const Spacer(),
+              _examClock(t, l),
               FilledButton.icon(
                 icon: const Icon(Icons.school),
                 label: Text(l.t('Get feedback', 'Saa tagasisidet')),

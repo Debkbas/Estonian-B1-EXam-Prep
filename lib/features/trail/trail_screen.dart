@@ -16,6 +16,7 @@ import '../../domain/reminder.dart';
 import '../../domain/streak.dart';
 import '../../services/day_status.dart';
 import '../../services/export_service.dart';
+import '../../services/import_service.dart';
 import '../../services/sync_service.dart';
 import '../../theme/themes.dart';
 import '../../theme/tokens.dart';
@@ -25,6 +26,7 @@ import '../speech/speech_home_screen.dart';
 import '../vault/vault_screen.dart';
 import '../vocab/vocab_screen.dart';
 import 'day_settings.dart';
+import 'import_dialog.dart';
 import 'milestones_card.dart';
 
 /// The Trail — signature home screen (spec §8.2).
@@ -36,6 +38,7 @@ class TrailScreen extends StatefulWidget {
   final ValueChanged<bool> onSyncConfigured;
   final StreakBar? menuBar;
   final Reminders? reminders;
+  final DataFiles files;
 
   const TrailScreen({
     super.key,
@@ -46,6 +49,7 @@ class TrailScreen extends StatefulWidget {
     required this.onSyncConfigured,
     this.menuBar,
     this.reminders,
+    this.files = const DataFiles(),
   });
 
   @override
@@ -223,6 +227,7 @@ class _TrailScreenState extends State<TrailScreen>
     final seconds = await Navigator.of(context).push<int>(MaterialPageRoute(
       builder: (_) => CourseWebviewScreen(
         title: course.title,
+        l: _l,
         url: fragment == null ? course.baseUrl : '${course.baseUrl}$fragment',
       ),
     ));
@@ -846,10 +851,10 @@ class _TrailScreenState extends State<TrailScreen>
     final messenger = ScaffoldMessenger.of(context);
     try {
       final json = await exportJson(widget.db);
-      final file = await saveExport(json);
+      final path = await widget.files.save(json);
       messenger.showSnackBar(SnackBar(
         duration: const Duration(seconds: 12),
-        content: Text('${_l.t('Saved', 'Salvestatud')}: ${file.path}'),
+        content: Text('${_l.t('Saved', 'Salvestatud')}: $path'),
         action: SnackBarAction(
           label: _l.short('Copy data', 'Kopeeri'),
           onPressed: () => Clipboard.setData(ClipboardData(text: json)),
@@ -859,6 +864,32 @@ class _TrailScreenState extends State<TrailScreen>
       messenger.showSnackBar(SnackBar(
           content: Text(
               '${_l.t('Export failed', 'Eksport ebaõnnestus')}: $e')));
+    }
+  }
+
+  Future<void> _import() async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final text = await widget.files.pick();
+      if (text == null || !mounted) return;
+      final done = await showDialog<ImportPlan>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => ImportDialog(
+            db: widget.db, l: _l, text: text, files: widget.files),
+      );
+      if (done == null || !mounted) return;
+      final theme =
+          allThemes.where((t) => t.name == done.settings['theme']).firstOrNull;
+      if (theme != null) widget.onThemeChanged(theme);
+      await _refresh();
+      messenger.showSnackBar(SnackBar(
+          content: Text(_l.t('Your data is here', 'Andmed on imporditud'))));
+      _autoSync();
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(
+          content: Text(
+              '${_l.t('Import failed', 'Import ebaõnnestus')}: $e')));
     }
   }
 
@@ -1011,6 +1042,13 @@ class _TrailScreenState extends State<TrailScreen>
                     _export();
                   },
                   child: Text(_l.t('Export my data', 'Ekspordi andmed')),
+                ),
+                OutlinedButton(
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    _import();
+                  },
+                  child: Text(_l.t('Import my data', 'Impordi andmed')),
                 ),
               ],
             ),

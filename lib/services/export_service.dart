@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../data/db.dart';
@@ -17,14 +18,16 @@ const _secretSettings = {
   'hub_self',
 };
 
-const _iso = ValueSerializer.defaults(serializeDateTimeValuesAsString: true);
+/// Local times without a zone, so a study day stays the same day anywhere.
+const exportSerializer =
+    ValueSerializer.defaults(serializeDateTimeValuesAsString: true);
 
 /// Spec §9 escape hatch: everything the learner created, as readable JSON.
 /// Course texts and exam files are left out because the app can recreate them.
 Future<String> exportJson(RadaDb db, {DateTime? now}) async {
   Future<List<Map<String, dynamic>>> rows<T extends Table, D extends DataClass>(
           TableInfo<T, D> table) async =>
-      [for (final r in await db.select(table).get()) r.toJson(serializer: _iso)];
+      [for (final r in await db.select(table).get()) r.toJson(serializer: exportSerializer)];
 
   final settings = await db.select(db.settingsKv).get();
   return const JsonEncoder.withIndent(' ').convert({
@@ -57,4 +60,24 @@ Future<File> saveExport(String json, {DateTime? now}) async {
   final file = File('${dir.path}/rada-export-$stamp.json');
   await file.create(recursive: true);
   return file.writeAsString(json);
+}
+
+/// Where exports go and imports come from.
+class DataFiles {
+  const DataFiles();
+
+  Future<String> save(String json) async => (await saveExport(json)).path;
+
+  /// Null if the learner changed their mind.
+  Future<String?> pick() async {
+    final file = await openFile(acceptedTypeGroups: const [
+      XTypeGroup(
+        label: 'Rada',
+        extensions: ['json'],
+        // Android file apps often do not know what a .json file is.
+        mimeTypes: ['application/json', 'text/plain', 'application/octet-stream'],
+      ),
+    ]);
+    return file?.readAsString();
+  }
 }

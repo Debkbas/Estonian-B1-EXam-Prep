@@ -49,6 +49,8 @@ The Mac must stay awake with Rada running; with the streak in the menu bar you c
 
 **Settings → Export my data** saves everything you created as JSON (Downloads on the Mac, the app's folder on Android, or copy it). Keys and the sync address are left out.
 
+**Settings → Import my data** reads such a file: it shows what would change, saves a backup, then adds what is missing and keeps the newer version of everything else. Enter keys again on a new device.
+
 ### Whisper server (pronunciation / voice input)
 
 ```bash

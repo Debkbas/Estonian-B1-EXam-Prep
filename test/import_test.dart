@@ -1,0 +1,149 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rada/data/db.dart';
+import 'package:rada/data/repo.dart';
+import 'package:rada/domain/srs.dart';
+import 'package:rada/data/vocab_repo.dart';
+import 'package:rada/services/export_service.dart';
+import 'package:rada/services/import_service.dart';
+
+import 'support/helpers.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late RadaDb from, to;
+  setUp(() async {
+    from = await seededDb();
+    to = await seededDb();
+  });
+  tearDown(() async {
+    await from.close();
+    await to.close();
+  });
+
+  Future<void> study(RadaDb db) async {
+    final repo = Repo(db);
+    final vocab = VocabRepo(repo);
+    await repo.logActivity(20, 'course', detail: {'course': 'õ"ü'});
+    await repo.setChapterDone('kk-01', true);
+    final now = DateTime.now();
+    for (final c in (await vocab.session()).take(3)) {
+      await vocab.grade(c, Grade.good, outcomes(c.srs, now)[Grade.good]!);
+    }
+    await vocab.save(et: 'ometi', en: 'yet');
+    await repo.saveMockResult(
+        section: 'lugemine',
+        assetId: 'asset-l1',
+        given: ['a'],
+        correct: ['b'],
+        pct: 0,
+        durationS: 120);
+    await repo.saveAnswerKey('asset-l1', ['b']);
+    await repo.setExamDate(DateTime(2027, 6, 5));
+    await repo.setSetting('goal_minutes', '40');
+  }
+
+  /// Everything but the moment of export and the order of rows.
+  Map<String, dynamic> data(String json) {
+    final j = (jsonDecode(json) as Map<String, dynamic>)
+      ..remove('exported_at');
+    for (final rows in j.values.whereType<List<dynamic>>()) {
+      rows.sort((a, b) => ((a as Map)['id'] as String)
+          .compareTo((b as Map)['id'] as String));
+    }
+    return j;
+  }
+
+  ImportTrouble? trouble(Object e) => e is ImportException ? e.trouble : null;
+  Future<ImportTrouble?> refused(String text) async {
+    final before = data(await exportJson(to));
+    try {
+      await planImport(to, text);
+    } catch (e) {
+      expect(data(await exportJson(to)), before);
+      return trouble(e);
+    }
+    return null;
+  }
+
+  test('a new device ends up with exactly the same data', () async {
+    await study(from);
+    final file = await exportJson(from);
+    final plan = await planImport(to, file);
+    expect(await to.select(to.activityLog).get(), isEmpty); // only looked
+    expect(plan.newer, 0);
+    // 2 activities, chapter, 3 words + own word, 3 answers, mock, key, plan
+    expect(plan.added, 13);
+    await plan.apply();
+    expect(data(await exportJson(to)), data(file));
+    expect((await planImport(to, file)).isEmpty, isTrue);
+  });
+
+  test('newer wins either way, and own work stays', () async {
+    await study(from);
+    await (await planImport(to, await exportJson(from))).apply();
+    final old = await exportJson(from);
+    final vocab = VocabRepo(Repo(to));
+    final own = (await vocab.all()).firstWhere((c) => c.et == 'ometi');
+    await Future<void>.delayed(const Duration(milliseconds: 1100));
+    await vocab.save(existing: own, et: 'ometigi', en: 'yet');
+    await Repo(to).logActivity(5, 'vocab');
+
+    expect((await planImport(to, old)).isEmpty, isTrue);
+    final back = await planImport(from, await exportJson(to));
+    expect((back.added, back.newer), (1, 1));
+    await back.apply();
+    expect((await VocabRepo(Repo(from)).byId(own.id))!.et, 'ometigi');
+  });
+
+  test('settings only for a device without study, and only harmless ones',
+      () async {
+    await study(from);
+    final file = jsonDecode(await exportJson(from)) as Map<String, dynamic>;
+    (file['settings'] as Map<String, dynamic>).addAll({
+      'stt_url': 'http://evil.example',
+      'lmstudio_url': 'http://evil.example',
+      'hub_devices': '[]',
+      'hub_on': '1',
+      'anthropic_key': 'x',
+      'seed_syllabus': '99',
+    });
+    final text = jsonEncode(file);
+    expect((await planImport(to, text)).settings, {'goal_minutes': '40'});
+    await Repo(to).logActivity(1, 'course');
+    expect((await planImport(to, text)).settings, isEmpty);
+  });
+
+  test('other files are refused and change nothing', () async {
+    await study(from);
+    final good = await exportJson(from);
+    for (final bad in ['', 'hello', '[]', '{}', '{"app":"other"}']) {
+      expect(await refused(bad), ImportTrouble.notRada, reason: bad);
+    }
+    expect(await refused(good.substring(0, good.length ~/ 2)),
+        ImportTrouble.notRada);
+    final j = jsonDecode(good) as Map<String, dynamic>;
+    expect(await refused(jsonEncode({...j, 'schema_version': 99})),
+        ImportTrouble.newerVersion);
+    for (final broken in [
+      {'activity_log': [{'id': 'x'}]},
+      {'activity_log': 'x'},
+      {'exported_at': null},
+      {'settings': {'goal_minutes': 5}},
+    ]) {
+      expect(await refused(jsonEncode({...j, ...broken})),
+          ImportTrouble.damaged, reason: '$broken');
+    }
+  });
+
+  test('a failure halfway leaves everything as it was', () async {
+    await study(from);
+    final plan = await planImport(to, await exportJson(from));
+    final before = data(await exportJson(to));
+    await to.customStatement(
+        "CREATE TRIGGER stop BEFORE INSERT ON exam_plans BEGIN SELECT RAISE(ABORT, 'full'); END");
+    await expectLater(plan.apply(), throwsA(anything));
+    expect(data(await exportJson(to)), before);
+  });
+}

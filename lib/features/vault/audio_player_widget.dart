@@ -5,8 +5,11 @@ import 'package:just_audio/just_audio.dart';
 class AudioPlayerWidget extends StatefulWidget {
   final String filePath;
   final String title;
+
+  /// Whether the file can be played, once known.
+  final void Function(bool ok)? onLoaded;
   const AudioPlayerWidget(
-      {super.key, required this.filePath, required this.title});
+      {super.key, required this.filePath, required this.title, this.onLoaded});
 
   @override
   State<AudioPlayerWidget> createState() => _AudioPlayerWidgetState();
@@ -26,9 +29,13 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
   Future<void> _init() async {
     try {
       await _player.setFilePath(widget.filePath);
+      if (!mounted) return;
       setState(() => _ready = true);
+      widget.onLoaded?.call(true);
     } catch (e) {
+      if (!mounted) return;
       setState(() => _error = '$e');
+      widget.onLoaded?.call(false);
     }
   }
 

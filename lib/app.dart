@@ -4,6 +4,7 @@ import 'data/db.dart';
 import 'data/repo.dart';
 import 'features/trail/trail_screen.dart';
 import 'services/day_status.dart';
+import 'services/export_service.dart';
 import 'theme/themes.dart';
 import 'theme/tokens.dart';
 
@@ -13,6 +14,7 @@ class RadaApp extends StatefulWidget {
   final String? initialThemeName;
   final StreakBar? menuBar;
   final Reminders? reminders;
+  final DataFiles files;
   const RadaApp({
     super.key,
     required this.db,
@@ -20,6 +22,7 @@ class RadaApp extends StatefulWidget {
     this.initialThemeName,
     this.menuBar,
     this.reminders,
+    this.files = const DataFiles(),
   });
 
   @override
@@ -50,6 +53,7 @@ class _RadaAppState extends State<RadaApp> {
         syncConfigured: _syncConfigured,
         menuBar: widget.menuBar,
         reminders: widget.reminders,
+        files: widget.files,
         onThemeChanged: _setTheme,
         onSyncConfigured: (v) => setState(() => _syncConfigured = v),
       ),

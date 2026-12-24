@@ -1,41 +1,169 @@
+import 'dart:async';
+import 'dart:collection';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
+import '../../domain/l10n.dart';
+import '../../domain/study_clock.dart';
+
+/// Tells the app when the learner does something on the page, or when a sound
+/// or video plays. Exercises may sit in frames, which report through the page.
+const _activityScript = '''
+(function () {
+  if (window.radaActivity) return;
+  window.radaActivity = true;
+  var last = {};
+  function send(kind) {
+    var now = Date.now();
+    if (now - (last[kind] || 0) < 4000) return;
+    last[kind] = now;
+    if (window.top !== window) {
+      window.top.postMessage('rada-' + kind, '*');
+    } else if (window.flutter_inappwebview && window.flutter_inappwebview.callHandler) {
+      window.flutter_inappwebview.callHandler('rada', kind);
+    }
+  }
+  window.addEventListener('message', function (e) {
+    if (window.top !== window) return;
+    if (e.data === 'rada-touch') send('touch');
+    if (e.data === 'rada-sound') send('sound');
+  });
+  ['pointerdown', 'pointermove', 'touchstart', 'keydown', 'wheel', 'scroll'].forEach(function (n) {
+    document.addEventListener(n, function () { send('touch'); }, {capture: true, passive: true});
+  });
+  // Sounds started by script are not part of the page, so remember them.
+  var media = [];
+  var play = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function () {
+    if (media.indexOf(this) < 0) media.push(this);
+    return play.apply(this, arguments);
+  };
+  document.addEventListener('playing', function (e) {
+    if (media.indexOf(e.target) < 0) media.push(e.target);
+  }, true);
+  setInterval(function () {
+    media = media.filter(function (m) { return !m.paused && !m.ended; });
+    if (media.length) send('sound');
+  }, 5000);
+})();
+''';
+
 /// Course embed (spec §5.1). Session cookies persist across restarts via the
 /// platform webview store, so login survives. On exit the screen *returns*
-/// elapsed seconds (B7 fix) and the caller logs the activity, so the Trail
+/// the studied seconds (B7 fix) and the caller logs the activity, so the Trail
 /// refreshes with the new minutes immediately.
-class CourseWebviewScreen extends StatefulWidget {
+class CourseWebviewScreen extends StatelessWidget {
   final String title;
   final String url;
+  final L10n l;
 
-  const CourseWebviewScreen({super.key, required this.title, required this.url});
-
-  @override
-  State<CourseWebviewScreen> createState() => _CourseWebviewScreenState();
-}
-
-class _CourseWebviewScreenState extends State<CourseWebviewScreen> {
-  final _watch = Stopwatch()..start();
+  const CourseWebviewScreen(
+      {super.key, required this.title, required this.url, required this.l});
 
   @override
-  Widget build(BuildContext context) {
-    return PopScope<int>(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
-        _watch.stop();
-        Navigator.of(context).pop(_watch.elapsed.inSeconds);
-      },
-      child: Scaffold(
-        appBar: AppBar(title: Text(widget.title)),
-        body: InAppWebView(
-          initialUrlRequest: URLRequest(url: WebUri(widget.url)),
+  Widget build(BuildContext context) => StudyTimeScreen(
+        title: title,
+        l: l,
+        builder: (clock) => InAppWebView(
+          initialUrlRequest: URLRequest(url: WebUri(url)),
+          initialUserScripts: UnmodifiableListView([
+            UserScript(
+              source: _activityScript,
+              injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
+              forMainFrameOnly: false,
+            ),
+          ]),
           initialSettings: InAppWebViewSettings(
             javaScriptEnabled: true,
             mediaPlaybackRequiresUserGesture: false,
           ),
+          onWebViewCreated: (c) => c.addJavaScriptHandler(
+              handlerName: 'rada',
+              callback: (args) =>
+                  clock.touch(sound: args.firstOrNull == 'sound')),
         ),
+      );
+}
+
+/// Counts the time spent on what [builder] shows, and pops with the seconds.
+class StudyTimeScreen extends StatefulWidget {
+  final String title;
+  final L10n l;
+  final Widget Function(StudyClock clock) builder;
+  final StudyClock? clock;
+
+  const StudyTimeScreen(
+      {super.key,
+      required this.title,
+      required this.l,
+      required this.builder,
+      this.clock});
+
+  @override
+  State<StudyTimeScreen> createState() => _StudyTimeScreenState();
+}
+
+class _StudyTimeScreenState extends State<StudyTimeScreen> {
+  late final StudyClock _clock = (widget.clock ?? StudyClock())..touch();
+  late final Widget _child = widget.builder(_clock);
+  late final AppLifecycleListener _life;
+  late final Timer _ticker;
+  bool _paused = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _life = AppLifecycleListener(onHide: _clock.hide, onShow: _clock.show);
+    _ticker = Timer.periodic(const Duration(seconds: 2), (_) {
+      if (_clock.paused != _paused) setState(() => _paused = !_paused);
+    });
+  }
+
+  @override
+  void dispose() {
+    _life.dispose();
+    _ticker.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = widget.l;
+    return PopScope<int>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) Navigator.of(context).pop(_clock.seconds);
+      },
+      child: Scaffold(
+        appBar: AppBar(title: Text(widget.title)),
+        body: Column(children: [
+          if (_paused)
+            Material(
+              color: Theme.of(context).colorScheme.secondaryContainer,
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Row(children: [
+                  const Icon(Icons.pause_circle_outline, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(l.t(
+                        'Study time paused. It goes on when you do.',
+                        'Õppeaeg on peatatud. Jätkub, kui jätkad.')),
+                  ),
+                ]),
+              ),
+            ),
+          Expanded(
+            child: Listener(
+              behavior: HitTestBehavior.translucent,
+              onPointerDown: (_) => _clock.touch(),
+              onPointerSignal: (_) => _clock.touch(),
+              child: _child,
+            ),
+          ),
+        ]),
       ),
     );
   }

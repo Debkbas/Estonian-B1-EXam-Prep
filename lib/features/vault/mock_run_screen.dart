@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io' show Platform;
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -7,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../data/db.dart';
 import '../../data/repo.dart';
 import '../../domain/l10n.dart';
+import '../../domain/mock_time.dart';
 import '../../services/asset_service.dart';
 import '../../theme/tokens.dart';
 import 'audio_player_widget.dart';
@@ -22,6 +24,9 @@ class MockRunScreen extends StatefulWidget {
   final ExamAsset? audioAsset;
   final List<String> answerKey;
 
+  /// Replaces the sound player in tests.
+  final Widget Function(String path, void Function(bool ok) onLoaded)? player;
+
   const MockRunScreen({
     super.key,
     required this.repo,
@@ -31,6 +36,7 @@ class MockRunScreen extends StatefulWidget {
     required this.taskAsset,
     required this.audioAsset,
     required this.answerKey,
+    this.player,
   });
 
   @override
@@ -41,10 +47,15 @@ class _MockRunScreenState extends State<MockRunScreen> {
   late final List<TextEditingController> _answers = List.generate(
       widget.answerKey.length, (_) => TextEditingController());
   late final int _limitS =
-      widget.taskAsset.section == 'kuulamine' ? 15 * 60 : 20 * 60;
-  final _watch = Stopwatch()..start();
+      mockLimit(widget.taskAsset.section, widget.answerKey.length).inSeconds;
+
+  /// Runs once there is something to work on: a listening task waits for its
+  /// recording.
+  final _watch = Stopwatch();
   Timer? _ticker;
   String? _audioPath;
+  bool _audioFailed = false;
+  bool _submitting = false;
   double? _resultPct;
 
   @override
@@ -61,9 +72,30 @@ class _MockRunScreenState extends State<MockRunScreen> {
 
   Future<void> _prepareAudio() async {
     final audio = widget.audioAsset;
-    if (audio == null) return;
-    final path = await widget.assets.ensureDownloaded(audio);
-    if (mounted) setState(() => _audioPath = path);
+    if (audio == null) {
+      _watch.start();
+      return;
+    }
+    setState(() => _audioFailed = false);
+    try {
+      final path = await widget.assets.ensureDownloaded(audio);
+      if (mounted) setState(() => _audioPath = path);
+    } catch (_) {
+      if (mounted) setState(() => _audioFailed = true);
+    }
+  }
+
+  Future<void> _audioLoaded(bool ok) async {
+    if (ok) {
+      if (_resultPct == null) _watch.start();
+      return;
+    }
+    await widget.assets.discard(_audioPath!);
+    if (!mounted) return;
+    setState(() {
+      _audioPath = null;
+      _audioFailed = true;
+    });
   }
 
   @override
@@ -88,6 +120,8 @@ class _MockRunScreenState extends State<MockRunScreen> {
   String _norm(String s) => s.trim().toLowerCase().replaceAll(',', '.');
 
   Future<void> _submit() async {
+    if (_submitting) return;
+    _submitting = true;
     _watch.stop();
     _ticker?.cancel();
     var correct = 0;
@@ -111,9 +145,7 @@ class _MockRunScreenState extends State<MockRunScreen> {
   Widget build(BuildContext context) {
     final t = widget.tokens;
     final l = widget.l;
-    final left = _limitS - _watch.elapsed.inSeconds;
-    final mm = (left ~/ 60).toString().padLeft(2, '0');
-    final ss = (left % 60).toString().padLeft(2, '0');
+    final left = max(0, _limitS - _watch.elapsed.inSeconds);
 
     return Scaffold(
       appBar: AppBar(
@@ -123,7 +155,7 @@ class _MockRunScreenState extends State<MockRunScreen> {
             Center(
               child: Padding(
                 padding: const EdgeInsets.only(right: 16),
-                child: Text('$mm:$ss',
+                child: Text(minutesSeconds(left),
                     style: TextStyle(
                         color: left < 60 ? t.warning : t.textPrimary,
                         fontWeight: FontWeight.bold,
@@ -150,11 +182,27 @@ class _MockRunScreenState extends State<MockRunScreen> {
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(12),
-                child: _audioPath == null
-                    ? const LinearProgressIndicator()
-                    : AudioPlayerWidget(
-                        filePath: _audioPath!,
-                        title: widget.audioAsset!.title),
+                child: _audioFailed
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(l.t(
+                              'The recording could not be loaded. The clock is waiting.',
+                              'Heli ei saanud laadida. Kell ootab.')),
+                          TextButton.icon(
+                            icon: const Icon(Icons.refresh, size: 18),
+                            label: Text(l.short('Try again', 'Proovi uuesti')),
+                            onPressed: _prepareAudio,
+                          ),
+                        ],
+                      )
+                    : _audioPath == null
+                        ? const LinearProgressIndicator()
+                        : widget.player?.call(_audioPath!, _audioLoaded) ??
+                            AudioPlayerWidget(
+                                filePath: _audioPath!,
+                                title: widget.audioAsset!.title,
+                                onLoaded: _audioLoaded),
               ),
             ),
           ],
@@ -180,7 +228,8 @@ class _MockRunScreenState extends State<MockRunScreen> {
             FilledButton.icon(
               icon: const Icon(Icons.check),
               label: Text(l.t('Submit', 'Esita')),
-              onPressed: _submit,
+              // Without the recording a result would mean nothing.
+              onPressed: _watch.isRunning ? _submit : null,
             ),
         ],
       ),

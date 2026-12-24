@@ -1,4 +1,4 @@
-# Rada — status, 24 Dec 2026 (v0.5.0)
+# Rada — status, 24 Dec 2026 (v0.6.0)
 
 Passes refer to `REVIEW-2026-11.md` §6.
 
@@ -16,7 +16,13 @@ Passes refer to `REVIEW-2026-11.md` §6.
 - **M5 — reminder, menu bar, milestones, postcard**: one optional message a day on the phone; the streak in the Mac's menu bar, where Rada keeps running after its window is closed; five milestones for real events; last week as a picture to share.
 - **Keys in secure storage on the phone** (P2): the Claude key and the Mac pairing key moved out of the database, which Android may back up.
 
+- **Honest study time and exam times** (P2): course and letter time pauses after 10 quiet minutes; limits per practice task follow the official section times; an optional 20-minute clock for letters.
+- **Import of an export file**: preview, backup, then the newer version of each entry wins.
+
 ### Found and fixed along the way
+
+- A listening task counted down, and could score 0 %, while its recording had not loaded. The clock now waits, and nothing can be submitted without the recording. (On 24 Dec 2026 projektid.edu.ee, which hosts the recordings, did not answer.)
+- Every letter was logged as at least 5 minutes, however long it took.
 
 - **Keeletee did not open at all.** `keeletee.edu.ee` now returns an empty page; the course lives at `keeleklikk.ee/en/B1/coursemap`. Existing installs are corrected on next launch.
 - **Heat-map lost days around clock changes.** It stepped in 24 h blocks, so in winter every day before 25 October looked empty. The streak could also skip a day in March.
@@ -39,6 +45,9 @@ Passes refer to `REVIEW-2026-11.md` §6.
 - **Milestones are worked out from the synced logs**, so past achievements count and all devices agree. A conversation means five replies in one day; a speaking exam counts when its last part was reached. "Exam registered" waits for the 2027 dates.
 - **The Mac keeps its keys in the database.** Without an Apple developer signature, macOS sees every update as a different app: in a test, the updated app was refused its own keychain entry, so it would mean entering the login password after each update. Revisit if Rada is ever signed. If a phone's secure storage fails, the key stays in the database rather than being lost.
 - **Android's backup leaves out app preferences** (sign-ins, encrypted keys). After moving to a new phone, enter the Claude key and pair with the Mac again.
+- **Study time stops after 10 minutes without a tap, scroll, key press or sound**, and those minutes are dropped. With the app hidden, only sound counts. Someone who reads one page for longer than 10 minutes without touching it loses that stretch.
+- **Limits per task are our split.** Harno publishes 50 min for reading (33 questions) and 30–35 min for listening (30 questions); we share them out by question. The letter gets 20 of the 35 writing minutes, by points.
+- **Import takes no addresses, keys or pairings from a file**, even an edited one, and takes settings only on a device without study of its own.
 
 ## Left to do
 
@@ -48,12 +57,10 @@ Passes refer to `REVIEW-2026-11.md` §6.
 | Exam phase at T−60, go/no-go advice, full four-section mock (M6) | Needs the dates above |
 | Cloud speech-to-text for the phone away from home (M5) | Left out on purpose: another account, and your voice goes to another company. Add it if live conversation away from home is missed. |
 | "Exam registered" milestone | Needs the dates above |
-| Idle cut-off for course time, mock time limits per section (P2) | Not started |
-| Import of an export file | Not started; sync covers moving between devices |
 | Move to the `material_ui` package | Flutter 3.50 deprecates the built-in one; the notice is silenced for now because it fails CI |
 | Offline course copy (M4) | Parked: lowest value per hour |
 
 ## Needs a person
 
 - A native speaker's look at `assets/seed/vocab.tsv` and `assets/seed/speaking.json`.
-- On real devices: the course page keeps its login, microphone + Whisper, Claude replies, a full spoken exam, a phone paired with the Mac over Wi-Fi, the daily reminder (also after a restart), the menu bar and closing the window, sharing a postcard, sync against a real Supabase project.
+- On real devices: the course page keeps its login, microphone + Whisper, Claude replies, a full spoken exam, a phone paired with the Mac over Wi-Fi, the daily reminder (also after a restart), the menu bar and closing the window, sharing a postcard, the pause on the real course pages, choosing a file to import, sync against a real Supabase project.
