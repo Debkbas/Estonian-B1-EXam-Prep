@@ -1,9 +1,18 @@
+import 'package:http/http.dart' as http;
 import 'package:just_audio/just_audio.dart';
+import 'package:record/record.dart';
 
 import '../../data/repo.dart';
+import '../../domain/hub.dart';
 import '../../services/llm_service.dart';
 import '../../services/stt_service.dart';
 import '../../services/tts_service.dart';
+import 'hub_client.dart';
+import 'hub_server.dart';
+
+/// Enough for speech, what Whisper expects, and small enough for Wi-Fi.
+const speechRecording = RecordConfig(
+    encoder: AudioEncoder.wav, sampleRate: 16000, numChannels: 1);
 
 /// Speech studio configuration (spec §6), persisted in settings_kv.
 class SpeechConfig {
@@ -15,6 +24,9 @@ class SpeechConfig {
   String anthropicModel;
   String ttsVoice;
 
+  /// The paired Mac, on a phone.
+  HubClient? hub;
+
   SpeechConfig({
     required this.sttUrl,
     required this.llmMode,
@@ -23,9 +35,12 @@ class SpeechConfig {
     required this.anthropicKey,
     required this.anthropicModel,
     required this.ttsVoice,
+    this.hub,
   });
 
-  static Future<SpeechConfig> load(Repo repo) async => SpeechConfig(
+  static Future<SpeechConfig> load(Repo repo) async {
+    final link = HubLink.decode(await repo.getSetting('hub_link'));
+    return SpeechConfig(
         sttUrl: await repo.getSetting('stt_url') ?? 'http://127.0.0.1:8090',
         llmMode: await repo.getSetting('llm_mode') ?? 'cloud',
         lmstudioUrl: await repo.getSetting('lmstudio_url') ??
@@ -37,7 +52,17 @@ class SpeechConfig {
         anthropicModel:
             await repo.getSetting('anthropic_model') ?? 'claude-sonnet-5-5',
         ttsVoice: await repo.getSetting('tts_voice') ?? 'mari',
+        hub: link == null ? null : clientFor(repo, link),
       );
+  }
+
+  static HubClient clientFor(Repo repo, HubLink link) => HubClient(link,
+      onMoved: (l) => repo.setSetting('hub_link', l.encode()));
+
+  Future<void> setHub(Repo repo, HubLink? link) async {
+    await repo.setSetting('hub_link', link?.encode() ?? '');
+    hub = link == null ? null : clientFor(repo, link);
+  }
 
   Future<void> save(Repo repo) async {
     await repo.setSetting('stt_url', sttUrl);
@@ -49,11 +74,72 @@ class SpeechConfig {
     await repo.setSetting('tts_voice', ttsVoice);
   }
 
-  SttService get stt => WhisperServerStt(sttUrl);
+  /// An address on this very device means "not set" on a paired phone.
+  static bool _here(String url) =>
+      const {'127.0.0.1', 'localhost'}.contains(Uri.tryParse(url)?.host);
 
-  LlmService get llm => llmMode == 'cloud' && anthropicKey.isNotEmpty
+  bool get _sttViaMac => hub != null && _here(sttUrl);
+  bool get _llmViaMac => hub != null && _here(lmstudioUrl);
+  bool get _cloud => llmMode == 'cloud' && anthropicKey.isNotEmpty;
+
+  SttService get stt => _sttViaMac ? HubStt(hub!) : WhisperServerStt(sttUrl);
+
+  LlmService get llm => _cloud
       ? AnthropicLlm(apiKey: anthropicKey, model: anthropicModel)
-      : OpenAiCompatibleLlm(baseUrl: lmstudioUrl, model: lmstudioModel);
+      : _llmViaMac
+          ? HubLlm(hub!)
+          : OpenAiCompatibleLlm(baseUrl: lmstudioUrl, model: lmstudioModel);
+
+  Future<bool> sttReady() async {
+    if (!_sttViaMac) return _answers(sttUrl);
+    try {
+      return (await hub!.status()).stt;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> llmReady() async {
+    if (_cloud) return true;
+    if (!_llmViaMac) return _answers('$lmstudioUrl/models', needOk: true);
+    try {
+      return (await hub!.status()).llm;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<bool> _answers(String url, {bool needOk = false}) async {
+    try {
+      final r =
+          await http.get(Uri.parse(url)).timeout(const Duration(seconds: 3));
+      return !needOk || r.statusCode == 200;
+    } catch (_) {
+      return false;
+    }
+  }
+}
+
+/// The Mac's own Whisper and LM Studio, as offered to paired phones. The
+/// Mac's Claude key is not used for them.
+class LocalBrain implements HubBrain {
+  final SpeechConfig config;
+  LocalBrain(this.config);
+
+  static Future<LocalBrain> load(Repo repo) async =>
+      LocalBrain(await SpeechConfig.load(repo)
+        ..llmMode = 'local'
+        ..hub = null);
+
+  @override
+  Future<bool> sttReady() => config.sttReady();
+  @override
+  Future<bool> llmReady() => config.llmReady();
+  @override
+  Future<String> transcribe(String path) => config.stt.transcribe(path);
+  @override
+  Future<String> chat(String system, List<ChatMsg> messages) =>
+      config.llm.chat(system: system, messages: messages);
 }
 
 /// TTS synthesize + play helper with the shared disk cache.

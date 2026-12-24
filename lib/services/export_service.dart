@@ -7,7 +7,15 @@ import 'package:path_provider/path_provider.dart';
 import '../data/db.dart';
 
 /// Settings that must never leave the device in an export.
-const _secretSettings = {'anthropic_key', 'supabase_key', 'supabase_url'};
+const _secretSettings = {
+  'anthropic_key',
+  'supabase_key',
+  'supabase_url',
+  'hub_link',
+  'hub_devices',
+  'hub_id',
+  'hub_self',
+};
 
 const _iso = ValueSerializer.defaults(serializeDateTimeValuesAsString: true);
 

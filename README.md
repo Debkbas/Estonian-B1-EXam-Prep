@@ -31,6 +31,15 @@ Mac keys while reviewing: space shows the answer, 1–4 grade it, Z undoes, S sp
 
 **Speech studio → Exam** runs both official B1 speaking tasks against the clock, about 15 minutes. Speak or type. With Whisper and a model running, the other candidate reacts to you and you get comments and corrections at the end; without them your answers are recorded for you to hear again. There is no score: Harno does not publish how the points are split.
 
+### Speech on your phone
+
+Your Mac does the listening. With Whisper and Rada running on the Mac:
+
+1. Mac: **Speech studio → voice settings → Let my phone use this Mac**. A 6-digit code appears.
+2. Phone, on the same Wi-Fi: **Speech studio → voice settings → Pair with a Mac**, and type the code.
+
+The Mac must stay awake with Rada open. If the phone does not find it, type the address shown under the code; guest networks often keep devices apart. Sound is not encrypted on the way, so use it at home, not on public Wi-Fi. Away from home the speaking exam still records, and **Turn into text** in its report catches up later.
+
 ### Your data
 
 **Settings → Export my data** saves everything you created as JSON (Downloads on the Mac, the app's folder on Android, or copy it). Keys and the sync address are left out.

@@ -140,7 +140,7 @@ class _ConverseTabState extends State<ConverseTab>
         return;
       }
       final dir = await getApplicationSupportDirectory();
-      await _rec.start(const RecordConfig(encoder: AudioEncoder.wav),
+      await _rec.start(speechRecording,
           path: '${dir.path}/converse.wav');
       setState(() => _recording = true);
     }

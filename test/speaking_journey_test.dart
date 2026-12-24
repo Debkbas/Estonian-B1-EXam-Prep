@@ -130,7 +130,7 @@ void main() {
       ..stt = false
       ..llm = false;
     await open(tester, const Size(360, 740), 'en');
-    expect(find.textContaining('Whisper is not running'), findsOneWidget);
+    expect(find.textContaining('Whisper cannot be reached'), findsOneWidget);
     await shot(tester, 'norec-1-start');
     await tester.tap(find.text('Start exam'));
     await settle(tester);
@@ -145,7 +145,7 @@ void main() {
     await shot(tester, 'norec-3-stop');
     await tester.tap(find.text('Finish and see report'));
     await settle(tester);
-    expect(find.textContaining('There is no text to comment on'),
+    expect(find.textContaining('Your answers were only recorded'),
         findsOneWidget);
     await tester.scrollUntilVisible(find.byIcon(Icons.play_arrow).first, 200);
     await tester.tap(find.byIcon(Icons.play_arrow).first);

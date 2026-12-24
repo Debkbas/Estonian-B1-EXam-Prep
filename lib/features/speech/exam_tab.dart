@@ -181,8 +181,8 @@ class _ExamTabState extends State<ExamTab> {
                           t,
                           _stt,
                           l.t('Your speech becomes text', 'Kõne tekstiks'),
-                          l.t('Whisper is not running: answers are only recorded',
-                              'Whisper ei tööta: vastused ainult salvestatakse')),
+                          l.t('Whisper cannot be reached: answers are only recorded. You can turn them into text later.',
+                              'Whisper ei vasta: vastused salvestatakse, teksti saab hiljem.')),
                     _status(
                         t,
                         ready ? dialogue : null,

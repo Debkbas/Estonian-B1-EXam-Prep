@@ -6,6 +6,8 @@ import '../../theme/tokens.dart';
 import 'converse_tab.dart';
 import 'exam_io.dart';
 import 'exam_tab.dart';
+import 'hub_panel.dart';
+import 'hub_server.dart';
 import 'pronounce_tab.dart';
 import 'speech_config.dart';
 import 'write_tab.dart';
@@ -25,6 +27,10 @@ class SpeechHomeScreen extends StatefulWidget {
 class _SpeechHomeScreenState extends State<SpeechHomeScreen> {
   SpeechConfig? _config;
   final Speaker _speaker = Speaker();
+
+  // One host for the life of the screen: it owns a microphone.
+  late final ExamHost _examHost = LiveExamHost(_config!, _speaker);
+  int _settingsVersion = 0;
 
   @override
   void initState() {
@@ -115,13 +121,29 @@ class _SpeechHomeScreenState extends State<SpeechHomeScreen> {
                     ),
                   ],
                   const SizedBox(height: 12),
+                  Text(l.t('Speech to text', 'Kõne tekstiks'),
+                      style: Theme.of(ctx).textTheme.titleSmall),
+                  const SizedBox(height: 4),
+                  if (macHub case final hub?)
+                    HubServerPanel(hub: hub, tokens: widget.tokens, l: l)
+                  else
+                    HubClientPanel(
+                        repo: widget.repo,
+                        config: c,
+                        tokens: widget.tokens,
+                        l: l),
+                  const SizedBox(height: 12),
                   TextField(
                     controller: sttCtl,
                     decoration: InputDecoration(
                         labelText: l.t('Whisper server URL (STT)',
                             'Whisperi serveri URL'),
-                        helperText: 'whisper-server -m whisper-large-et.ggml '
-                            '--port 8090 --language et',
+                        helperMaxLines: 3,
+                        helperText: macHub != null
+                            ? 'whisper-server -m whisper-large-et.ggml '
+                                '--port 8090 --language et'
+                            : l.t('Leave as it is to use your paired Mac',
+                                'Ära muuda, kui kasutad Maci'),
                         border: const OutlineInputBorder(),
                         isDense: true),
                   ),
@@ -166,6 +188,8 @@ class _SpeechHomeScreenState extends State<SpeechHomeScreen> {
         ),
       ),
     );
+    // Pairing takes effect without Save, so look again in any case.
+    if (mounted) setState(() => _settingsVersion++);
   }
 
   @override
@@ -215,7 +239,9 @@ class _SpeechHomeScreenState extends State<SpeechHomeScreen> {
               repo: widget.repo,
               tokens: widget.tokens,
               l: l,
-              host: LiveExamHost(config, _speaker)),
+              // New settings may have made Whisper or the model reachable.
+              key: ValueKey(_settingsVersion),
+              host: _examHost),
         ]),
       ),
     );

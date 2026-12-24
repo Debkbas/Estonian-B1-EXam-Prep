@@ -1,9 +1,14 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import 'app.dart';
 import 'data/db.dart';
 import 'data/repo.dart';
 import 'data/seed_loader.dart';
+import 'features/speech/hub_server.dart';
+import 'features/speech/speech_config.dart';
 import 'services/sync_service.dart';
 
 Future<void> main() async {
@@ -17,6 +22,11 @@ Future<void> main() async {
   final repo = Repo(db);
   final syncConfigured = await initSupabaseFromSettings(repo);
   final themeName = await repo.getSetting('theme');
+
+  if (Platform.isMacOS) {
+    macHub = HubServer(repo, () => LocalBrain.load(repo));
+    unawaited(macHub!.restore());
+  }
 
   runApp(RadaApp(
     db: db,

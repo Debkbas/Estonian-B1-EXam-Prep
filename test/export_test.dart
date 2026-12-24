@@ -14,7 +14,13 @@ void main() {
     final repo = vocabOf(db).repo;
     await repo.logActivity(20, 'course');
     await repo.setSetting('goal_minutes', '30');
-    for (final k in ['anthropic_key', 'supabase_key', 'supabase_url']) {
+    for (final k in [
+      'anthropic_key',
+      'supabase_key',
+      'supabase_url',
+      'hub_link',
+      'hub_devices',
+    ]) {
       await repo.setSetting(k, 'hidden-value');
     }
     final json = await exportJson(db);

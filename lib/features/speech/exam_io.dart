@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
@@ -49,23 +48,11 @@ class LiveExamHost implements ExamHost {
   @override
   Future<bool> micAllowed() => _rec.hasPermission();
 
-  static Future<bool> _answers(String url, {bool needOk = false}) async {
-    try {
-      final r =
-          await http.get(Uri.parse(url)).timeout(const Duration(seconds: 3));
-      return !needOk || r.statusCode == 200;
-    } catch (_) {
-      return false;
-    }
-  }
+  @override
+  Future<bool> sttReady() => config.sttReady();
 
   @override
-  Future<bool> sttReady() => _answers(config.sttUrl);
-
-  @override
-  Future<bool> llmReady() async =>
-      backendLabel == 'cloud' ||
-      await _answers('${config.lmstudioUrl}/models', needOk: true);
+  Future<bool> llmReady() => config.llmReady();
 
   @override
   Future<String> synthesize(String text, ExamVoice who) =>
@@ -81,11 +68,7 @@ class LiveExamHost implements ExamHost {
   Future<void> startRecording(String name) async {
     final file = File('${(await _root()).path}/$name');
     await file.parent.create(recursive: true);
-    // Speech quality is enough, and it is what Whisper expects.
-    await _rec.start(
-        const RecordConfig(
-            encoder: AudioEncoder.wav, sampleRate: 16000, numChannels: 1),
-        path: file.path);
+    await _rec.start(speechRecording, path: file.path);
   }
 
   @override

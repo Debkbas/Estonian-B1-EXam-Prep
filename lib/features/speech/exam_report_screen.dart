@@ -46,6 +46,9 @@ class _ExamReportScreenState extends State<ExamReportScreen> {
   final Map<String, String> _files = {};
   String? _playing;
   bool _busy = false;
+
+  /// Answers written out so far, while that is going on.
+  int? _written;
   String? _error;
 
   ExamRecord get _r => widget.record;
@@ -89,6 +92,32 @@ class _ExamReportScreenState extends State<ExamReportScreen> {
       _error = '$e';
     }
     if (mounted) setState(() => _busy = false);
+  }
+
+  /// Answers recorded without Whisper that can still become text.
+  List<ExamTurn> get _unwritten => [
+        for (final t in _r.mine)
+          if (t.text == null && _files.containsKey(t.audio)) t
+      ];
+
+  Future<void> _writeOut() async {
+    final turns = _unwritten;
+    setState(() {
+      _written = 0;
+      _error = null;
+    });
+    try {
+      for (final turn in turns) {
+        turn.text = (await widget.host.transcribe(_files[turn.audio]!)).trim();
+        // Saved one by one: walking out of Wi-Fi loses nothing.
+        await widget.repo.saveSpeakingExam(_r);
+        if (!mounted) return;
+        setState(() => _written = _written! + 1);
+      }
+    } catch (e) {
+      _error = '$e';
+    }
+    if (mounted) setState(() => _written = null);
   }
 
   Future<void> _play(String name) async {
@@ -163,6 +192,23 @@ class _ExamReportScreenState extends State<ExamReportScreen> {
                           : l.t('Written by a local model from the text; not verified. Pronunciation is not judged.',
                               'Kohalik mudel, kontrollimata. Hääldust ei hinnatud.'),
                       style: TextStyle(color: t.textSecondary, fontSize: 13)),
+                ] else if (_written != null) ...[
+                  Text(l.t(
+                      'Turning your answers into text… $_written of ${_written! + _unwritten.length}',
+                      'Kirjutan vastuseid…')),
+                  const SizedBox(height: 8),
+                  const LinearProgressIndicator(),
+                ] else if (_unwritten.isNotEmpty) ...[
+                  Text(
+                      l.t('Your answers were only recorded. Once Whisper can be reached, they can become text and get feedback.',
+                          'Vastused on ainult salvestatud.'),
+                      style: TextStyle(color: t.textSecondary)),
+                  const SizedBox(height: 8),
+                  FilledButton.icon(
+                    icon: const Icon(Icons.subject),
+                    label: Text(l.short('Turn into text', 'Tee tekstiks')),
+                    onPressed: _writeOut,
+                  ),
                 ] else if (!_r.hasText)
                   Text(
                       l.t('There is no text to comment on. Listen to your answers below: did you answer in full sentences, and give a reason?',

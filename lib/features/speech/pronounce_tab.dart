@@ -99,7 +99,7 @@ class _PronounceTabState extends State<PronounceTab> {
         return;
       }
       final dir = await getApplicationSupportDirectory();
-      await _rec.start(const RecordConfig(encoder: AudioEncoder.wav),
+      await _rec.start(speechRecording,
           path: '${dir.path}/drill.wav');
       setState(() {
         _recording = true;
