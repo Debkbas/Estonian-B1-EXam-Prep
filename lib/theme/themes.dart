@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'tokens.dart';
 
 /// Vaikus — "stillness". Calm Nordic-minimal default (spec §8.4).

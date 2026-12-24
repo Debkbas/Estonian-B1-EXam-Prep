@@ -6,8 +6,3 @@ analyzer:
     - build/**
     - android/**
     - macos/**
-  errors:
-    # Flutter 3.50 deprecates every `material.dart` import in favour of the
-    # separate material_ui package. Notices fail CI, and CI tracks the latest
-    # stable. Remove this line when migrating (docs/STATUS.md).
-    deprecated_member_use: ignore

@@ -48,6 +48,7 @@ Passes refer to `REVIEW-2026-11.md` §6.
 - **Study time stops after 10 minutes without a tap, scroll, key press or sound**, and those minutes are dropped. With the app hidden, only sound counts. Someone who reads one page for longer than 10 minutes without touching it loses that stretch.
 - **Limits per task are our split.** Harno publishes 50 min for reading (33 questions) and 30–35 min for listening (30 questions); we share them out by question. The letter gets 20 of the 35 writing minutes, by points.
 - **Import takes no addresses, keys or pairings from a file**, even an edited one, and takes settings only on a device without study of its own.
+- **Material comes from the `material_ui` package** (moved 24 Dec 2026), not from Flutter itself. New files import `package:material_ui/material_ui.dart`; deprecation notices fail CI again.
 
 ## Left to do
 
@@ -57,7 +58,6 @@ Passes refer to `REVIEW-2026-11.md` §6.
 | Exam phase at T−60, go/no-go advice, full four-section mock (M6) | Needs the dates above |
 | Cloud speech-to-text for the phone away from home (M5) | Left out on purpose: another account, and your voice goes to another company. Add it if live conversation away from home is missed. |
 | "Exam registered" milestone | Needs the dates above |
-| Move to the `material_ui` package | Flutter 3.50 deprecates the built-in one; the notice is silenced for now because it fails CI |
 | Offline course copy (M4) | Parked: lowest value per hour |
 
 ## Needs a person

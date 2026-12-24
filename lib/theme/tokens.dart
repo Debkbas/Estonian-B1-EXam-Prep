@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Design tokens (spec §8.4). Themes are token sets; components read tokens,
 /// never raw colors. Adding a theme = adding one [RadaTokens] instance.
