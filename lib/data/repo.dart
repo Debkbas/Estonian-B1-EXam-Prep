@@ -2,7 +2,11 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
+import '../domain/dates.dart';
+import '../domain/milestones.dart';
+import '../domain/readiness.dart';
 import '../domain/speaking_exam.dart';
+import '../services/secret_store.dart';
 import 'db.dart';
 
 /// Trail view model: courses in order, chapters in order, done-status map.
@@ -111,10 +115,26 @@ class Repo {
     final row = await (db.select(db.settingsKv)
           ..where((s) => s.key.equals(key)))
         .getSingleOrNull();
-    return row?.value;
+    final secrets = db.secrets;
+    if (row != null || secrets == null || !secretKeys.contains(key)) {
+      return row?.value;
+    }
+    try {
+      return await secrets.read(key);
+    } catch (_) {
+      return null; // unreadable, e.g. after a restore: has to be entered again
+    }
   }
 
   Future<void> setSetting(String key, String value) async {
+    final secrets = db.secrets;
+    if (secrets != null &&
+        secretKeys.contains(key) &&
+        await putSecret(secrets, key, value)) {
+      await (db.delete(db.settingsKv)..where((s) => s.key.equals(key))).go();
+      return;
+    }
+    // Also for a secret that secure storage refused: better than losing it.
     await db.into(db.settingsKv).insert(
           SettingsKvCompanion.insert(key: key, value: value),
           mode: InsertMode.insertOrReplace,
@@ -219,6 +239,99 @@ class Repo {
         ExamRecord.fromPayload(
             p.id, p.startedAt, p.llmBackend, p.payloadJson ?? '{}'),
     ];
+  }
+
+  // ---- milestones and postcard (spec §8.3) -------------------------------------
+
+  /// Worked out from the synced logs, so every device shows the same.
+  Future<Map<Milestone, DateTime>> milestones(int goal) async {
+    final spoken = await (db.select(db.activityLog)
+          ..where((a) => a.kind.equals('speech') & a.deleted.equals(false))
+          ..orderBy([(a) => OrderingTerm.asc(a.date)]))
+        .get();
+    final replies = <DateTime, int>{};
+    for (final a in spoken) {
+      if (a.detailJson == null) continue;
+      if ((jsonDecode(a.detailJson!) as Map)['mode'] != 'converse') continue;
+      replies[a.date] = (replies[a.date] ?? 0) + 1;
+    }
+    final conversation = replies.entries
+        .where((e) => e.value >= conversationReplies)
+        .firstOrNull
+        ?.key;
+
+    final exam = (await speakingExams())
+        .where((r) => r.mine.any((t) => t.part == ExamPart.answer))
+        .lastOrNull
+        ?.startedAt;
+    final mock = (await mockHistory())
+        .where((m) => (m.totalPct ?? 0) >= passPct)
+        .lastOrNull
+        ?.startedAt;
+
+    // Kept once earned: raising the daily goal must not take it away.
+    var missed = DateTime.tryParse(await getSetting('milestone_missed') ?? '');
+    if (missed == null) {
+      missed = firstSurvivedMiss(await minutesByDay(days: 3650), goal);
+      if (missed != null) {
+        await setSetting('milestone_missed', missed.toIso8601String());
+      }
+    }
+    final a2 = await _a2Done();
+    return {
+      if (conversation != null) Milestone.conversation: conversation,
+      if (exam != null) Milestone.speakingExam: exam,
+      if (mock != null) Milestone.mockPassed: mock,
+      if (a2 != null) Milestone.a2: a2,
+      if (missed != null) Milestone.missedDay: missed,
+    };
+  }
+
+  Future<DateTime?> _a2Done() async {
+    final chapters = await (db.select(db.chapters).join([
+      innerJoin(db.courses, db.courses.id.equalsExp(db.chapters.courseId)),
+    ])
+          ..where(db.courses.levelRange.equals('0-A2')))
+        .map((r) => r.readTable(db.chapters).id)
+        .get();
+    final done = await (db.select(db.progressEntries)
+          ..where((p) =>
+              p.status.equals('done') &
+              p.deleted.equals(false) &
+              p.targetId.isIn(chapters)))
+        .get();
+    if (chapters.isEmpty || done.length < chapters.length) return null;
+    return done
+        .map((p) => p.completedAt ?? p.updatedAt)
+        .reduce((a, b) => a.isAfter(b) ? a : b);
+  }
+
+  Future<Postcard?> weekPostcard(int goal, {DateTime? now}) async {
+    final at = now ?? DateTime.now();
+    final monday = postcardMonday(at);
+    final end = addDays(monday, 7);
+    final first = <String, DateTime>{};
+    for (final r in await (db.select(db.reviewLog)
+          ..where((r) => r.deleted.equals(false))
+          ..orderBy([(r) => OrderingTerm.asc(r.reviewedAt)]))
+        .get()) {
+      first.putIfAbsent(r.vocabItemId, () => r.reviewedAt);
+    }
+    final ids = [
+      for (final e in first.entries)
+        if (!e.value.isBefore(monday) && e.value.isBefore(end)) e.key
+    ];
+    final words = await (db.select(db.vocabItems)
+          ..where((v) =>
+              v.id.isIn(ids) & v.deleted.equals(false) & v.prompt.isNull())
+          ..orderBy([(v) => OrderingTerm.asc(v.id)]))
+        .get();
+    return postcard(
+      now: at,
+      minutesByDay: await minutesByDay(),
+      goal: goal,
+      newWords: [for (final w in words) (et: w.exampleEt, en: w.exampleEn)],
+    );
   }
 
   Future<List<MockExam>> mockHistory() async =>

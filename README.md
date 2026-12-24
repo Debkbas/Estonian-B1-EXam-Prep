@@ -38,7 +38,12 @@ Your Mac does the listening. With Whisper and Rada running on the Mac:
 1. Mac: **Speech studio → voice settings → Let my phone use this Mac**. A 6-digit code appears.
 2. Phone, on the same Wi-Fi: **Speech studio → voice settings → Pair with a Mac**, and type the code.
 
-The Mac must stay awake with Rada open. If the phone does not find it, type the address shown under the code; guest networks often keep devices apart. Sound is not encrypted on the way, so use it at home, not on public Wi-Fi. Away from home the speaking exam still records, and **Turn into text** in its report catches up later.
+The Mac must stay awake with Rada running; with the streak in the menu bar you can close its window. If the phone does not find it, type the address shown under the code; guest networks often keep devices apart. Sound is not encrypted on the way, so use it at home, not on public Wi-Fi. Away from home the speaking exam still records, and **Turn into text** in its report catches up later.
+
+### Reminder and streak
+
+- **Phone:** Settings → Daily reminder. One message at the time you choose, none once you have met your goal, and silence after two weeks away.
+- **Mac:** the flame in the menu bar shows your streak. Closing the window leaves Rada running there; quit from its menu or with ⌘Q. Settings → Streak in the menu bar turns this off.
 
 ### Your data
 

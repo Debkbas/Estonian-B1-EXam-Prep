@@ -10,16 +10,22 @@ import '../../data/repo.dart';
 import '../../data/vocab_repo.dart';
 import '../../domain/dates.dart';
 import '../../domain/l10n.dart';
+import '../../domain/milestones.dart';
 import '../../domain/readiness.dart';
+import '../../domain/reminder.dart';
 import '../../domain/streak.dart';
+import '../../services/day_status.dart';
 import '../../services/export_service.dart';
 import '../../services/sync_service.dart';
 import '../../theme/themes.dart';
 import '../../theme/tokens.dart';
 import '../course/course_webview_screen.dart';
+import '../speech/hub_server.dart';
 import '../speech/speech_home_screen.dart';
 import '../vault/vault_screen.dart';
 import '../vocab/vocab_screen.dart';
+import 'day_settings.dart';
+import 'milestones_card.dart';
 
 /// The Trail — signature home screen (spec §8.2).
 class TrailScreen extends StatefulWidget {
@@ -28,6 +34,8 @@ class TrailScreen extends StatefulWidget {
   final bool syncConfigured;
   final ValueChanged<RadaTokens> onThemeChanged;
   final ValueChanged<bool> onSyncConfigured;
+  final StreakBar? menuBar;
+  final Reminders? reminders;
 
   const TrailScreen({
     super.key,
@@ -36,6 +44,8 @@ class TrailScreen extends StatefulWidget {
     required this.syncConfigured,
     required this.onThemeChanged,
     required this.onSyncConfigured,
+    this.menuBar,
+    this.reminders,
   });
 
   @override
@@ -56,6 +66,8 @@ class _TrailScreenState extends State<TrailScreen>
   L10n _l = const L10n('both');
   DeckStats? _deck;
   Readiness? _ready;
+  Map<Milestone, DateTime> _milestones = const {};
+  Postcard? _postcard;
   bool _syncing = false;
   DateTime? _lastSync;
 
@@ -63,6 +75,8 @@ class _TrailScreenState extends State<TrailScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    widget.menuBar?.onRefresh = _refresh;
+    macHub?.addListener(_tellOutside);
     _refresh().then((_) {
       // B8: auto-sync on launch when configured (quiet; errors shown inline)
       if (widget.syncConfigured) _syncNow();
@@ -72,6 +86,7 @@ class _TrailScreenState extends State<TrailScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    macHub?.removeListener(_tellOutside);
     super.dispose();
   }
 
@@ -79,6 +94,8 @@ class _TrailScreenState extends State<TrailScreen>
   /// may have new work.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Leaving from another screen: the reminder must know today's minutes.
+    if (state == AppLifecycleState.hidden) _refresh();
     if (state != AppLifecycleState.resumed) return;
     _refresh();
     _autoSync();
@@ -124,6 +141,8 @@ class _TrailScreenState extends State<TrailScreen>
             ),
       ],
     );
+    final milestones = await _repo.milestones(goal);
+    final postcard = await _repo.weekPostcard(goal);
     if (!mounted) return;
     setState(() {
       _trail = trail;
@@ -134,7 +153,64 @@ class _TrailScreenState extends State<TrailScreen>
       _l = L10n(lang);
       _deck = deck;
       _ready = ready;
+      _milestones = milestones;
+      _postcard = postcard;
     });
+    await _tellOutside();
+  }
+
+  Future<void> _outside = Future.value();
+
+  /// Menu bar and reminders. One update at a time, so that two refreshes
+  /// cannot mix their reminders.
+  Future<void> _tellOutside() => _outside = _outside.then((_) async {
+        if (!mounted || _deck == null) return;
+        try {
+          await _updateMenuBar();
+          await _planReminders();
+        } catch (e) {
+          debugPrint('Menu bar or reminders: $e');
+        }
+      });
+
+  Future<void> _updateMenuBar() async {
+    final bar = widget.menuBar;
+    if (bar == null) return;
+    if (await _repo.getSetting('menu_bar') == '0') return bar.hide();
+    final et = _l.mode == 'et';
+    await bar.show(
+      title: '$_streak',
+      lines: [
+        et
+            ? 'Täna $_todayMinutes/$_goal minutit'
+            : '$_todayMinutes of $_goal minutes today',
+        _deck!.waiting == 0
+            ? (et ? 'Tänased sõnad tehtud' : 'Words done for today')
+            : wordsWaiting(_l, _deck!.waiting),
+      ],
+      open: et ? 'Ava Rada' : 'Open Rada',
+      quit: et ? 'Välju' : 'Quit Rada',
+      keepAwake: macHub?.running ?? false,
+    );
+  }
+
+  Future<void> _planReminders() async {
+    final reminders = widget.reminders;
+    if (reminders == null) return;
+    final at = parseClock(await _repo.getSetting('reminder'));
+    if (at == null) return reminders.plan(const []);
+    final now = DateTime.now();
+    await reminders.plan([
+      for (final time
+          in reminderTimes(now, at, goalMet: _todayMinutes >= _goal))
+        (
+          at: time,
+          text: dayLine(_l,
+              minutes: daysBetween(now, time) == 0 ? _todayMinutes : 0,
+              goal: _goal,
+              words: (await _vocab.stats(now: time)).waiting),
+        ),
+    ]);
   }
 
   int get _todayMinutes {
@@ -237,6 +313,12 @@ class _TrailScreenState extends State<TrailScreen>
                   _questCard(t, trail),
                   const SizedBox(height: 12),
                   _readinessCard(t),
+                  const SizedBox(height: 12),
+                  MilestonesCard(
+                      earned: _milestones,
+                      postcard: _postcard,
+                      tokens: t,
+                      l: _l),
                   const SizedBox(height: 12),
                   _heatmapCard(t),
                   if (_syncMsg.isNotEmpty)
@@ -790,6 +872,7 @@ class _TrailScreenState extends State<TrailScreen>
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       builder: (ctx) => Padding(
         padding: EdgeInsets.only(
             left: 16,
@@ -848,7 +931,15 @@ class _TrailScreenState extends State<TrailScreen>
                 border: const OutlineInputBorder(),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 8),
+            DaySettings(
+              repo: _repo,
+              l: _l,
+              reminders: widget.reminders,
+              menuBar: widget.menuBar,
+              onChanged: _refresh,
+            ),
+            const SizedBox(height: 8),
             Text(_l.t('Sync (Supabase)', 'Sünk (Supabase)'),
                 style: Theme.of(ctx).textTheme.titleSmall),
             const SizedBox(height: 6),

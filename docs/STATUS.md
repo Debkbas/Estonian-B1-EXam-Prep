@@ -1,4 +1,4 @@
-# Rada — status, 24 Dec 2026 (v0.4.0)
+# Rada — status, 24 Dec 2026 (v0.5.0)
 
 Passes refer to `REVIEW-2026-11.md` §6.
 
@@ -12,6 +12,9 @@ Passes refer to `REVIEW-2026-11.md` §6.
 - **M3 — speaking exam**: fourth tab in the speech studio. Both official tasks, timed (7 and 5 min), with an examiner and a second candidate, then a report with recordings, transcript, comments and corrections → cards.
 
 - **M5 — speech on Android** through the Mac: pair once with a code, then pronunciation, voice conversation and the spoken exam use the Mac's Whisper (and LM Studio). Exams recorded away from home can be turned into text later.
+
+- **M5 — reminder, menu bar, milestones, postcard**: one optional message a day on the phone; the streak in the Mac's menu bar, where Rada keeps running after its window is closed; five milestones for real events; last week as a picture to share.
+- **Keys in secure storage on the phone** (P2): the Claude key and the Mac pairing key moved out of the database, which Android may back up.
 
 ### Found and fixed along the way
 
@@ -32,6 +35,10 @@ Passes refer to `REVIEW-2026-11.md` §6.
 - **It works without Whisper or a model**, with less: answers are only recorded, the planning is done alone, and the phone call follows the card. Recordings stay on the device (last 3 exams); transcripts sync.
 - Topics and cards in `assets/seed/speaking.json` are our own, in the official format.
 - **Phones reach the Mac through Rada, not Whisper directly.** Whisper has no password. Rada's switch is off by default, a code pairs one phone, and the Mac stores only a hash of its key. The traffic is not encrypted, so it is meant for a home network. The phone finds the Mac by UDP broadcast (port 8787) instead of mDNS, which needs no extra plugin; typing the address is the fallback.
+- **Reminders are planned two weeks ahead, one by one**, each time Rada opens or closes. That way today's can be dropped once the goal is met, and they stop by themselves if Rada is not opened. The phone only knows about study on the Mac after a sync. Android may deliver them some minutes late.
+- **Milestones are worked out from the synced logs**, so past achievements count and all devices agree. A conversation means five replies in one day; a speaking exam counts when its last part was reached. "Exam registered" waits for the 2027 dates.
+- **The Mac keeps its keys in the database.** Without an Apple developer signature, macOS sees every update as a different app: in a test, the updated app was refused its own keychain entry, so it would mean entering the login password after each update. Revisit if Rada is ever signed. If a phone's secure storage fails, the key stays in the database rather than being lost.
+- **Android's backup leaves out app preferences** (sign-ins, encrypted keys). After moving to a new phone, enter the Claude key and pair with the Mac again.
 
 ## Left to do
 
@@ -40,8 +47,7 @@ Passes refer to `REVIEW-2026-11.md` §6.
 | Real 2027 exam dates and registration deadlines (Pass E) | Harno publishes them from 1 Jan 2027. Until then the stored deadline is a guess and is not shown. |
 | Exam phase at T−60, go/no-go advice, full four-section mock (M6) | Needs the dates above |
 | Cloud speech-to-text for the phone away from home (M5) | Left out on purpose: another account, and your voice goes to another company. Add it if live conversation away from home is missed. |
-| Reminders, menu-bar streak, badges, weekly postcard (M5) | Not started |
-| Anthropic key in the system keychain (P2) | Not started; it is in the app database, and left out of exports |
+| "Exam registered" milestone | Needs the dates above |
 | Idle cut-off for course time, mock time limits per section (P2) | Not started |
 | Import of an export file | Not started; sync covers moving between devices |
 | Move to the `material_ui` package | Flutter 3.50 deprecates the built-in one; the notice is silenced for now because it fails CI |
@@ -50,4 +56,4 @@ Passes refer to `REVIEW-2026-11.md` §6.
 ## Needs a person
 
 - A native speaker's look at `assets/seed/vocab.tsv` and `assets/seed/speaking.json`.
-- On real devices: the course page keeps its login, microphone + Whisper, Claude replies, a full spoken exam, a phone paired with the Mac over Wi-Fi, sync against a real Supabase project.
+- On real devices: the course page keeps its login, microphone + Whisper, Claude replies, a full spoken exam, a phone paired with the Mac over Wi-Fi, the daily reminder (also after a restart), the menu bar and closing the window, sharing a postcard, sync against a real Supabase project.

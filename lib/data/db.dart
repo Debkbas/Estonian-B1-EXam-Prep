@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import '../services/secret_store.dart';
+
 part 'db.g.dart';
 
 /// Sync columns carried by every table (spec §4, §9).
@@ -154,6 +156,9 @@ class RadaDb extends _$RadaDb {
   /// [executor] is for tests; the app uses the on-device database.
   RadaDb([QueryExecutor? executor])
       : super(executor ?? driftDatabase(name: 'rada'));
+
+  /// Where [secretKeys] live on the phone; null keeps them in the database.
+  SecretStore? secrets;
 
   @override
   int get schemaVersion => 4;
