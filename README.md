@@ -7,7 +7,7 @@ Personal study app (Android + macOS). Spec: `docs/estonian-b1-app-spec.md`. Stat
 Builds are produced by CI and published to git branches:
 `dist-macos` → `Rada.dmg` · `dist-android` → `rada.apk`.
 
-- macOS: open the .dmg, drag to Applications. Unsigned → first launch: right-click → Open.
+- macOS 12 or later: quit Rada if it is running, open the .dmg and drag the app to Applications. The app is not signed with an Apple developer account, so macOS blocks the first launch: try to open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. (On macOS 14 and older, right-click → Open also works.)
 - Android: sideload the .apk (allow unknown sources).
 
 ## In-app setup (no build-time config)
