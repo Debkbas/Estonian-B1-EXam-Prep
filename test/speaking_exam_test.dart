@@ -15,13 +15,13 @@ void main() {
 
   group('task bank', () {
     test('is complete', () {
-      expect(bank.topics, hasLength(8));
-      expect(bank.cards, hasLength(8));
+      expect(bank.topics, hasLength(16));
+      expect(bank.cards, hasLength(16));
       final ids = [
         ...bank.topics.map((t) => t.id),
         ...bank.cards.map((c) => c.id)
       ];
-      expect(ids.toSet(), hasLength(16));
+      expect(ids.toSet(), hasLength(32));
       for (final t in bank.topics) {
         expect(t.questions.length, greaterThanOrEqualTo(questionsPerRound));
         expect(t.questions.every((q) => q.endsWith('?')), isTrue);

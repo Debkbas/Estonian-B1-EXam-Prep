@@ -44,7 +44,7 @@ void main() {
     await vocab.repo.setSetting('vocab_new_per_day', '30');
     await vocab.repo.setChapterDone('kk-01', true);
     final chapters = {for (final c in await vocab.session()) c.chapterId};
-    expect(chapters, {'kk-01', 'kk-02'});
+    expect(chapters, {'kk-01', 'kk-02', commonWords});
   });
 
   test('due cards come before new ones, even with new cards off', () async {

@@ -445,6 +445,448 @@
      "answer": 0
     }
    ]
+  },
+  {
+   "id": "lt-remont",
+   "kind": "phone call",
+   "title": "Pesumasin on katki",
+   "lines": [
+    {
+     "voice": "m",
+     "text": "Tere, kodumasinate remont. Kuidas saan aidata?"
+    },
+    {
+     "voice": "f",
+     "text": "Tere! Minu pesumasin ei lase vett välja ja põrand on märg."
+    },
+    {
+     "voice": "m",
+     "text": "Selge. Kui vana teie masin on?"
+    },
+    {
+     "voice": "f",
+     "text": "Ma ostsin selle neli aastat tagasi, garantii enam ei kehti."
+    },
+    {
+     "voice": "m",
+     "text": "Meister saab tulla kolmapäeval kella kümne ja kaheteistkümne vahel. Kas see sobib?"
+    },
+    {
+     "voice": "f",
+     "text": "Kahjuks olen ma siis tööl. Kas õhtul oleks võimalik?"
+    },
+    {
+     "voice": "m",
+     "text": "Neljapäeval kell kuus on vaba aeg. Meistri kojukutse maksab kolmkümmend eurot, varuosad on eraldi."
+    },
+    {
+     "voice": "f",
+     "text": "Neljapäev sobib. Kas ma pean ise midagi tegema?"
+    },
+    {
+     "voice": "m",
+     "text": "Jah, keerake palun veekraan kinni ja ärge masinat kasutage."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Mis on pesumasinal viga?",
+     "options": [
+      "Vesi ei lähe masinast välja",
+      "Masin ei lähe soojaks",
+      "Uks ei käi lahti"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Miks kolmapäev ei sobi?",
+     "options": [
+      "Naine sõidab ära",
+      "Naine on siis tööl",
+      "Meister on haige"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Millal meister tuleb?",
+     "options": [
+      "Kolmapäeval kell kaksteist",
+      "Neljapäeval kell kümme",
+      "Neljapäeval kell kuus"
+     ],
+     "answer": 2
+    },
+    {
+     "q": "Mida peab naine enne tegema?",
+     "options": [
+      "Masina puhtaks pesema",
+      "Uue osa ostma",
+      "Veekraani kinni keerama"
+     ],
+     "answer": 2
+    }
+   ]
+  },
+  {
+   "id": "lt-pood",
+   "kind": "announcement",
+   "title": "Teade kaubamajas",
+   "lines": [
+    {
+     "voice": "f",
+     "text": "Head kliendid! Tere tulemast meie kaubamajja!"
+    },
+    {
+     "voice": "f",
+     "text": "Täna on kõik lastejalatsid kolmkümmend protsenti odavamad. Lastekaubad leiate teiselt korruselt."
+    },
+    {
+     "voice": "f",
+     "text": "Esimese korruse kohvikus saab iga praega tasuta kohvi või teed. Pakkumine kehtib kella kolmeni."
+    },
+    {
+     "voice": "f",
+     "text": "Palume tähelepanu! Peaukse ees seisab hall auto. Palume omanikul auto kohe ära viia."
+    },
+    {
+     "voice": "f",
+     "text": "Meie kaubamaja suletakse täna kell kaheksa, sest homme on riigipüha. Homme oleme suletud."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Mis on täna odavam?",
+     "options": [
+      "Laste jalatsid",
+      "Laste riided",
+      "Kõik mänguasjad"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Mida saab kohvikus prae juurde tasuta?",
+     "options": [
+      "Supi",
+      "Kohvi või teed",
+      "Magustoidu"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Mida peab halli auto omanik tegema?",
+     "options": [
+      "Parkimise eest maksma",
+      "Kassasse tulema",
+      "Auto ära viima"
+     ],
+     "answer": 2
+    },
+    {
+     "q": "Millal on kaubamaja suletud?",
+     "options": [
+      "Täna pärast kella kolme",
+      "Homme alates kella kaheksast",
+      "Homme terve päeva"
+     ],
+     "answer": 2
+    }
+   ]
+  },
+  {
+   "id": "lt-reis",
+   "kind": "dialogue",
+   "title": "Suvepuhkuse plaanid",
+   "lines": [
+    {
+     "voice": "f",
+     "text": "Kuule, meil on juulis kaks nädalat puhkust. Kuhu me sõidame?"
+    },
+    {
+     "voice": "m",
+     "text": "Eelmisel aastal käisime Hispaanias ja seal oli minu jaoks liiga palav. Jääme parem Eestisse."
+    },
+    {
+     "voice": "f",
+     "text": "Olen nõus. Mis sa arvad Hiiumaast? Seal on ilusad rannad."
+    },
+    {
+     "voice": "m",
+     "text": "Hea mõte! Võtame jalgrattad kaasa, siis ei ole seal autot vaja."
+    },
+    {
+     "voice": "f",
+     "text": "Aga kus me ööbime? Hotellid on suvel kallid."
+    },
+    {
+     "voice": "m",
+     "text": "Minu kolleegil on saarel väike maja. Ta annab selle meile odavalt, kui me tema kassi toidame."
+    },
+    {
+     "voice": "f",
+     "text": "Suurepärane! Siis ostan mina täna laevapiletid ära."
+    },
+    {
+     "voice": "m",
+     "text": "Oota natuke, ma küsin enne kolleegilt, millal maja vaba on."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Miks mees Hispaaniasse ei taha?",
+     "options": [
+      "Seal oli liiga palav",
+      "Seal oli liiga kallis",
+      "Seal oli palju rahvast"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Millega nad saarel liiguvad?",
+     "options": [
+      "Autoga",
+      "Jalgratastega",
+      "Bussiga"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Kus nad ööbivad?",
+     "options": [
+      "Telgis",
+      "Hotellis",
+      "Kolleegi majas"
+     ],
+     "answer": 2
+    },
+    {
+     "q": "Mida mees kõigepealt teeb?",
+     "options": [
+      "Ostab laevapiletid",
+      "Räägib kolleegiga",
+      "Toidab kassi"
+     ],
+     "answer": 1
+    }
+   ]
+  },
+  {
+   "id": "lt-buss",
+   "kind": "announcement",
+   "title": "Teade bussis",
+   "lines": [
+    {
+     "voice": "m",
+     "text": "Tere, head reisijad! Sõidame Tallinnast Pärnusse ja jõuame kohale kell viisteist kümme."
+    },
+    {
+     "voice": "m",
+     "text": "Täna on tee peal remont, sellepärast jõuame kohale umbes kakskümmend minutit hiljem kui tavaliselt."
+    },
+    {
+     "voice": "m",
+     "text": "Märjamaal teeme kümneminutilise peatuse. Palun olge õigel ajal bussis tagasi."
+    },
+    {
+     "voice": "m",
+     "text": "Bussis on tasuta internet, parooli leiate oma piletilt. Tualett asub bussi tagaosas."
+    },
+    {
+     "voice": "m",
+     "text": "Palun kinnitage turvavöö ja rääkige telefoniga vaikselt. Head reisi!"
+    }
+   ],
+   "questions": [
+    {
+     "q": "Miks buss hiljem kohale jõuab?",
+     "options": [
+      "Ilm on halb",
+      "Teed parandatakse",
+      "Buss läks katki"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Kui pikk on peatus?",
+     "options": [
+      "Viisteist minutit",
+      "Kakskümmend minutit",
+      "Kümme minutit"
+     ],
+     "answer": 2
+    },
+    {
+     "q": "Kust leiab interneti parooli?",
+     "options": [
+      "Pileti pealt",
+      "Bussi tagaosast",
+      "Bussijuhi käest"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Mida palutakse reisijatel teha?",
+     "options": [
+      "Turvavöö kinnitada",
+      "Telefon välja lülitada",
+      "Pilet ette näidata"
+     ],
+     "answer": 0
+    }
+   ]
+  },
+  {
+   "id": "lt-koer",
+   "kind": "interview",
+   "title": "Intervjuu vabatahtlikuga",
+   "lines": [
+    {
+     "voice": "m",
+     "text": "Tere, Liis! Sa käid igal nädalal loomade varjupaigas abiks. Kuidas see algas?"
+    },
+    {
+     "voice": "f",
+     "text": "Tere! Meie pere kass kadus ära ja me otsisime teda varjupaigast. Nägin, et seal on abi vaja."
+    },
+    {
+     "voice": "m",
+     "text": "Mida sa seal täpselt teed?"
+    },
+    {
+     "voice": "f",
+     "text": "Peamiselt jalutan koertega. Mõnikord pesen ka toidukausse või teen loomadest pilte kodulehe jaoks."
+    },
+    {
+     "voice": "m",
+     "text": "Mis on selle töö juures kõige raskem?"
+    },
+    {
+     "voice": "f",
+     "text": "Kõige raskem on see, et ma tahaksin kõik koerad koju võtta, aga meie korter on väike."
+    },
+    {
+     "voice": "m",
+     "text": "Kuidas saavad teised inimesed aidata?"
+    },
+    {
+     "voice": "f",
+     "text": "Praegu on kõige rohkem vaja vanu tekke, sest talv tuleb. Toitu on meil piisavalt."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Miks Liis esimest korda varjupaika läks?",
+     "options": [
+      "Ta otsis tööd",
+      "Ta otsis oma kassi",
+      "Ta tahtis koera võtta"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Mida Liis seal kõige rohkem teeb?",
+     "options": [
+      "Jalutab koertega",
+      "Pildistab loomi",
+      "Peseb põrandaid"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Miks ta koeri koju ei võta?",
+     "options": [
+      "Tal ei ole aega",
+      "Tema pere ei luba",
+      "Tema kodus on vähe ruumi"
+     ],
+     "answer": 2
+    },
+    {
+     "q": "Mida on varjupaigal praegu vaja?",
+     "options": [
+      "Tekke",
+      "Toitu",
+      "Raha"
+     ],
+     "answer": 0
+    }
+   ]
+  },
+  {
+   "id": "lt-naaber",
+   "kind": "dialogue",
+   "title": "Jutuajamine naabriga",
+   "lines": [
+    {
+     "voice": "m",
+     "text": "Tere, Anne! Vabandust, et nii hilja tulen. Kas sul on hetk aega?"
+    },
+    {
+     "voice": "f",
+     "text": "Tere, Peeter! Ikka on. Mis juhtus?"
+    },
+    {
+     "voice": "m",
+     "text": "Midagi halba ei juhtunud. Ma sõidan homme nädalaks Soome tütrele külla. Kas sa saaksid minu lilli kasta?"
+    },
+    {
+     "voice": "f",
+     "text": "Muidugi. Kui tihti neid kasta tuleb?"
+    },
+    {
+     "voice": "m",
+     "text": "Kaks korda nädalas on küllalt. Palun võta ka post ära, muidu saab postkast täis."
+    },
+    {
+     "voice": "f",
+     "text": "Hea küll. Kuidas ma sinu korterisse sisse saan?"
+    },
+    {
+     "voice": "m",
+     "text": "Siin on võti. Kui midagi juhtub, siis helista mulle, number on köögis laua peal."
+    },
+    {
+     "voice": "f",
+     "text": "Selge. Too mulle Soomest üks hea šokolaad, siis oleme tasa!"
+    }
+   ],
+   "questions": [
+    {
+     "q": "Miks Peeter Anne juurde tuli?",
+     "options": [
+      "Ta tõi šokolaadi",
+      "Ta vajab abi",
+      "Ta kurdab müra üle"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Kuhu Peeter sõidab?",
+     "options": [
+      "Tütre juurde",
+      "Tööreisile",
+      "Puhkusele mere äärde"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Kui tihti peab lilli kastma?",
+     "options": [
+      "Üks kord nädalas",
+      "Iga päev",
+      "Kaks korda nädalas"
+     ],
+     "answer": 2
+    },
+    {
+     "q": "Mida palub Anne Soomest tuua?",
+     "options": [
+      "Lilli",
+      "Šokolaadi",
+      "Kohvi"
+     ],
+     "answer": 1
+    }
+   ]
   }
  ]
 }

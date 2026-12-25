@@ -5,9 +5,11 @@ import 'package:drift/drift.dart';
 
 import '../domain/corrections.dart';
 import '../domain/dates.dart';
+import '../domain/official_words.dart';
 import '../domain/srs.dart';
 import 'db.dart';
 import 'repo.dart';
+import 'seed_loader.dart' show commonWords;
 
 extension VocabItemSrs on VocabItem {
   SrsState get srs => SrsState(
@@ -28,14 +30,15 @@ class DeckStats {
   final int fresh; // new cards still offered today
   final int learned; // seen at least once
   final int mastered;
-  final int total;
+  /// Mastered words of the official list up to B1.
+  final int official;
   final int reviewedToday;
   const DeckStats({
     required this.due,
     required this.fresh,
     required this.learned,
     required this.mastered,
-    required this.total,
+    required this.official,
     required this.reviewedToday,
   });
 
@@ -71,11 +74,13 @@ class VocabRepo {
       .get();
 
   /// Starter cards open up with the course: finished chapters + current one.
+  /// Common words fill what is left of the day's new ones.
   Future<Set<String>> _openChapters() async {
     final trail = await repo.loadTrail();
     return {
       ...trail.doneChapterIds,
       if (trail.currentChapter != null) trail.currentChapter!.id,
+      commonWords,
     };
   }
 
@@ -101,8 +106,15 @@ class VocabRepo {
       ..sort((a, b) => a.fsrsDue!.compareTo(b.fsrsDue!));
     final open = await _openChapters();
     final room = (await newPerDay()) - _introducedToday(logs, now);
+    final own = {
+      for (final c in cards)
+        if (c.isOwn && !c.isCorrection) c.et.trim().toLowerCase()
+    };
     final fresh = cards
         .where((c) => c.srs.isNew && (c.isOwn || open.contains(c.chapterId)))
+        // Added by the learner before Rada had it.
+        .where((c) =>
+            c.chapterId != commonWords || !own.contains(c.et.toLowerCase()))
         .take(room < 0 ? 0 : room)
         .toList();
     return (due: due, fresh: fresh);
@@ -125,7 +137,11 @@ class VocabRepo {
       fresh: p.fresh.length,
       learned: cards.where((c) => !c.srs.isNew).length,
       mastered: cards.where(isMastered).length,
-      total: cards.length,
+      official: {
+        for (final c in cards)
+          if (isMastered(c) && !c.isCorrection && OfficialWords.list.contains(c.et))
+            c.et.trim().toLowerCase()
+      }.length,
       reviewedToday: logs.where((r) => !r.reviewedAt.isBefore(today)).length,
     );
   }

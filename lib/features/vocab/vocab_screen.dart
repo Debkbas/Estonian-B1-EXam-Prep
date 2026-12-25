@@ -159,6 +159,30 @@ class _VocabScreenState extends State<VocabScreen> {
     _load();
   }
 
+  Future<void> _about() {
+    final l = widget.l;
+    return showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: Text(l.t('About these words', 'Nendest sõnadest')),
+        content: Text([
+          l.t('New words come from your course chapter first, then the most common ones up to level A2.',
+              'Uued sõnad tulevad kõigepealt kursuse peatükist, siis sagedasemad A2-taseme sõnad.'),
+          l.t('The translations and sentences were written by AI for Rada. An automatic grammar check read them, a native speaker did not. Tap a word to correct it.',
+              'Tõlked ja näitelaused kirjutas tehisintellekt. Neid on kontrollinud grammatikaprogramm, mitte emakeelne kõneleja. Vea parandamiseks puuduta sõna.'),
+          'Eesti keele A1-, A2- ja B1-taseme sõnavara loend © Eesti Keele Instituut 2018 (CC BY 4.0). '
+              '${l.one('Changed: Rada uses only the words, each once, and adds translations and sentences.', 'Muudetud: ainult sõnad, igaüks üks kord; tõlked ja laused on lisatud.')}',
+        ].join('\n\n')),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l.short('Close', 'Sulge'))),
+        ],
+      ),
+    );
+  }
+
   List<VocabItem> get _visible {
     final q = _search.text.trim().toLowerCase();
     final now = DateTime.now();
@@ -188,6 +212,11 @@ class _VocabScreenState extends State<VocabScreen> {
       appBar: AppBar(
         title: Text(l.t('Words', 'Sõnad')),
         actions: [
+          IconButton(
+            tooltip: l.t('About these words', 'Nendest sõnadest'),
+            icon: const Icon(Icons.info_outline),
+            onPressed: _about,
+          ),
           IconButton(
             tooltip: l.t('Add a word', 'Lisa sõna'),
             icon: const Icon(Icons.add),

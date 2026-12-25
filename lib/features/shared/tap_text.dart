@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/db.dart';
 import '../../data/repo.dart';
+import '../../data/seed_loader.dart' show commonWords;
 import '../../data/vocab_repo.dart';
 import '../../domain/l10n.dart';
 import '../../domain/words.dart';
@@ -191,7 +192,12 @@ class _TranslationSheetState extends State<_TranslationSheet> {
         .firstOrNull;
     if (!mounted) return;
     if (known != null) {
-      setState(() => _known = known);
+      // A common word whose turn may be months away can be added to come next.
+      if (known.chapterId == commonWords && known.srs.isNew) {
+        if (_en.text.isEmpty) setState(() => _en.text = known.en);
+      } else {
+        setState(() => _known = known);
+      }
       return;
     }
     if (word == widget.sentence) return; // the sentence is the translation

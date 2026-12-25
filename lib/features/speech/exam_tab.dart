@@ -251,8 +251,8 @@ class _ExamTabState extends State<ExamTab> {
                             'Rollimäng kaardi järgi')),
                     const SizedBox(height: 8),
                     Text(
-                      l.t('About 15 minutes. No corrections until the end, as in the real exam.',
-                          'Umbes 15 minutit. Parandused tulevad lõpus.'),
+                      l.t('About 15 minutes. No corrections until the end, as in the real exam. The tasks were written by AI for Rada, not by Harno.',
+                          'Umbes 15 minutit. Parandused tulevad lõpus. Ülesanded kirjutas tehisintellekt, mitte Harno.'),
                       style: TextStyle(color: t.textSecondary, fontSize: 13),
                     ),
                     const Divider(height: 24),

@@ -22,6 +22,7 @@ import '../../domain/listening.dart';
 import '../../domain/milestones.dart';
 import '../../domain/missions.dart';
 import '../../domain/mistakes.dart';
+import '../../domain/official_words.dart';
 import '../../domain/readiness.dart';
 import '../../domain/reminder.dart';
 import '../../domain/streak.dart';
@@ -198,8 +199,8 @@ class _TrailScreenState extends State<TrailScreen>
     final ready = readiness(
       chaptersDone: trail.doneCount,
       chaptersTotal: trail.totalChapters,
-      wordsMastered: deck.mastered,
-      wordsTotal: deck.total,
+      wordsMastered: deck.official,
+      wordsTotal: OfficialWords.list.upToB1,
       mocks: [
         for (final m in mocks)
           if (m.totalPct != null)
@@ -631,7 +632,7 @@ class _TrailScreenState extends State<TrailScreen>
                 : (_l.t('Above the 60% pass line', 'Üle 60% lävendi'), t.success);
 
     Widget bar(String label, String value, double fraction, Color color,
-            {bool marks = false}) =>
+            {List<double> marks = const []}) =>
         Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Row(children: [
@@ -655,15 +656,14 @@ class _TrailScreenState extends State<TrailScreen>
                             backgroundColor: t.surface),
                       ),
                     ),
-                    if (marks)
-                      for (final p in [lockoutPct, passPct])
+                      for (final p in marks)
                         Positioned(
                           left: box.maxWidth * p / 100 - 1,
                           top: 0,
                           bottom: 0,
                           child: Container(
                               width: 2,
-                              color: p == passPct
+                              color: p == marks.last
                                   ? t.textPrimary
                                   : t.textSecondary),
                         ),
@@ -704,14 +704,25 @@ class _TrailScreenState extends State<TrailScreen>
                 mock == null ? '—' : '${shownPct(mock)}%',
                 (mock ?? 0) / 100,
                 color,
-                marks: true),
+                marks: const [lockoutPct, passPct]),
             bar(
                 _l.mode == 'et' ? 'Peatükid' : 'Chapters',
                 '${_trail!.doneCount}/${_trail!.totalChapters}',
                 r.chapters,
                 t.accent),
             bar(_l.mode == 'et' ? 'Sõnad' : 'Words',
-                '${r.wordsMastered}/${r.wordsTotal}', r.words, t.accent),
+                '${r.wordsMastered}/${r.wordsTotal}', r.words, t.accent,
+                marks: [
+                  if (r.wordsTotal > 0)
+                    OfficialWords.list.upToA2 / r.wordsTotal * 100
+                ]),
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                  _l.t('Words: mastered ones out of the official B1 list. The line marks A2.',
+                      'Sõnad: selged sõnad B1-taseme ametlikust loendist. Joon näitab A2-taset.'),
+                  style: TextStyle(fontSize: 12, color: t.textSecondary)),
+            ),
             if (mock != null)
               Padding(
                 padding: const EdgeInsets.only(top: 8),

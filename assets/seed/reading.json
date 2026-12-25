@@ -431,6 +431,442 @@
      "answer": 2
     }
    ]
+  },
+  {
+   "id": "rt-prugi",
+   "kind": "notice",
+   "title": "Prügi sorteerimine meie majas",
+   "lines": [
+    {
+     "voice": "f",
+     "text": "Lugupeetud elanikud!"
+    },
+    {
+     "voice": "f",
+     "text": "Alates 1. märtsist muutub meie majas prügi sorteerimine. Hoovi tuuakse kolm uut konteinerit: sinine on vanapaberi, pruun toidujäätmete ja kollane pakendite jaoks. Hall konteiner jääb muu prügi jaoks alles."
+    },
+    {
+     "voice": "f",
+     "text": "Toidujäätmed pange ainult paberkotti. Esimesed kümme kotti saab iga korter tasuta, need jagame postkastidesse 27. veebruaril. Hiljem saab kotte osta poest."
+    },
+    {
+     "voice": "f",
+     "text": "Vana mööblit ja kodumasinaid konteinerite kõrvale jätta ei tohi. Need saab viia jäätmejaama, mis on avatud ka laupäeviti. Kellel autot ei ole, võib helistada majahaldurile. Suured asjad viiakse ära kord kuus."
+    },
+    {
+     "voice": "f",
+     "text": "Küsimuste korral kirjutage majahaldurile Kristjan Lepikule."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Mis muutub 1. märtsist?",
+     "options": [
+      "Prügivedu läheb kallimaks",
+      "Prügi viiakse ära harvem",
+      "Hoovi tulevad uued konteinerid"
+     ],
+     "answer": 2
+    },
+    {
+     "q": "Kuhu pannakse toidujäätmed?",
+     "options": [
+      "Kollasesse konteinerisse",
+      "Pruuni konteinerisse",
+      "Halli konteinerisse"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Kust saab esimesed paberkotid?",
+     "options": [
+      "Oma postkastist",
+      "Majahalduri juurest",
+      "Poest"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Mida teha vana diivaniga?",
+     "options": [
+      "Jätta konteineri kõrvale",
+      "Panna halli konteinerisse",
+      "Viia jäätmejaama"
+     ],
+     "answer": 2
+    },
+    {
+     "q": "Kes peaks majahaldurile helistama?",
+     "options": [
+      "See, kes elab üksi",
+      "See, kellel ei ole autot",
+      "See, kes ei leia konteinerit"
+     ],
+     "answer": 1
+    }
+   ]
+  },
+  {
+   "id": "rt-kool",
+   "kind": "email",
+   "title": "Kiri lapsevanematele",
+   "lines": [
+    {
+     "voice": "f",
+     "text": "Head vanemad!"
+    },
+    {
+     "voice": "f",
+     "text": "Järgmisel reedel sõidab meie klass Tartusse teaduskeskusesse. Buss väljub kooli eest kell 8.15, palun olge kohal kümme minutit varem. Tagasi jõuame umbes kella kuueks."
+    },
+    {
+     "voice": "f",
+     "text": "Reis maksab 22 eurot. Hinna sees on buss ja pilet, aga mitte lõunasöök. Lapsed võivad kaasa võtta võileibu või osta süüa keskuse kohvikust. Palun kandke raha kooli arvele hiljemalt esmaspäevaks."
+    },
+    {
+     "voice": "f",
+     "text": "Me veedame osa päevast õues, seega vaadake enne ilmateadet ja pange lapsele selga sobivad riided. Kallid asjad jätke koju."
+    },
+    {
+     "voice": "f",
+     "text": "Otsime veel ühte vanemat, kes saaks meiega kaasa tulla. Kui teil on vaba päev, siis andke mulle teada."
+    },
+    {
+     "voice": "f",
+     "text": "Parimate soovidega klassijuhataja Mari Saar"
+    }
+   ],
+   "questions": [
+    {
+     "q": "Mis kell peavad lapsed kooli ees olema?",
+     "options": [
+      "Kell 8.05",
+      "Kell 8.25",
+      "Kell 8.15"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Mille eest tuleb eraldi maksta?",
+     "options": [
+      "Bussi eest",
+      "Lõunasöögi eest",
+      "Pileti eest"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Mis ajaks peab reis makstud olema?",
+     "options": [
+      "Esmaspäevaks",
+      "Kolmapäevaks",
+      "Reedeks"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Miks tuleb ilmateadet vaadata?",
+     "options": [
+      "Halva ilmaga reisi ei toimu",
+      "Bussis võib külm olla",
+      "Osa ajast ollakse väljas"
+     ],
+     "answer": 2
+    },
+    {
+     "q": "Keda õpetaja otsib?",
+     "options": [
+      "Uut bussijuhti",
+      "Last, kes on haige",
+      "Vanemat, kes kaasa tuleks"
+     ],
+     "answer": 2
+    }
+   ]
+  },
+  {
+   "id": "rt-jalgratas",
+   "kind": "advert",
+   "title": "Müüa jalgratas",
+   "lines": [
+    {
+     "voice": "m",
+     "text": "Müün naiste jalgratta, mille ostsin kolm aastat tagasi. Ratas on heas korras, sest sõitsin sellega ainult suviti. Talvel seisis ratas soojas ruumis."
+    },
+    {
+     "voice": "m",
+     "text": "Rattal on seitse käiku, uued pidurid ja mugav sadul. Esimesel rehvil on väike auk, mille parandamine maksab umbes kümme eurot. Seetõttu on hind madalam: 120 eurot. Lisaks annan tasuta kaasa korvi ja luku. Kiivrit ma ei müü."
+    },
+    {
+     "voice": "m",
+     "text": "Müün ratta sellepärast, et kolisin linnast välja ja sõidan nüüd tööle autoga."
+    },
+    {
+     "voice": "m",
+     "text": "Ratast saab vaadata Viljandis tööpäeviti pärast kella viit. Teise linna ma ratast ei saada. Palun ärge kirjutage, vaid helistage, sest e-kirju loen harva. Maksta saab sularahas või ülekandega."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Miks on hind madalam?",
+     "options": [
+      "Pidurid ei tööta",
+      "Rehv on katki",
+      "Ratas on väga vana"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Mida saab rattaga tasuta kaasa?",
+     "options": [
+      "Korvi ja luku",
+      "Korvi ja kiivri",
+      "Kiivri ja luku"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Miks ratast müüakse?",
+     "options": [
+      "Omanik ostis uue ratta",
+      "Ratas on omanikule väike",
+      "Omanik sõidab nüüd autoga"
+     ],
+     "answer": 2
+    },
+    {
+     "q": "Millal saab ratast vaadata?",
+     "options": [
+      "Laupäeva hommikul",
+      "Iga päev enne kella viit",
+      "Tööpäeva õhtul"
+     ],
+     "answer": 2
+    },
+    {
+     "q": "Kuidas omanikuga ühendust võtta?",
+     "options": [
+      "Saata e-kiri",
+      "Helistada",
+      "Saata sõnum"
+     ],
+     "answer": 1
+    }
+   ]
+  },
+  {
+   "id": "rt-turg",
+   "kind": "article",
+   "title": "Laupäeval avatakse uus turg",
+   "lines": [
+    {
+     "voice": "f",
+     "text": "Laupäeval kell 9 avatakse vana raudteejaama hoones uus taluturg. Hoone seisis tühjana üle kümne aasta, kuid nüüd on see korda tehtud."
+    },
+    {
+     "voice": "f",
+     "text": "Turul müüvad oma kaupa kolmkümmend talunikku. Osta saab köögivilju, mett, juustu, leiba ja värsket kala. Riideid ja tehnikat turul ei müüda. Turu juhi Tiina Oja sõnul on tähtis, et kogu toit tuleb lähedalt: ükski talu ei ole linnast kaugemal kui viiskümmend kilomeetrit."
+    },
+    {
+     "voice": "f",
+     "text": "Avamispäeval mängib ansambel ja lapsed saavad küpsetada pannkooke. Esimesed sada ostjat saavad kingituseks riidest koti."
+    },
+    {
+     "voice": "f",
+     "text": "Turg on avatud neljapäevast pühapäevani. Autoga tulijad peaksid arvestama, et parkimiskohti on vähe. Kõige lihtsam on tulla bussiga number neli, mis peatub otse turu ees."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Kus uus turg asub?",
+     "options": [
+      "Vanas koolimajas",
+      "Bussijaama kõrval",
+      "Vanas raudteejaamas"
+     ],
+     "answer": 2
+    },
+    {
+     "q": "Mida turult osta ei saa?",
+     "options": [
+      "Kala",
+      "Mett",
+      "Riideid"
+     ],
+     "answer": 2
+    },
+    {
+     "q": "Mis on Tiina Oja arvates tähtis?",
+     "options": [
+      "Toit tuleb linna lähedalt",
+      "Turg on iga päev avatud",
+      "Toit on odav"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Kes saavad kingituse?",
+     "options": [
+      "Kõik, kes tulevad bussiga",
+      "Sada esimest ostjat",
+      "Kõik lapsed"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Miks soovitatakse tulla bussiga?",
+     "options": [
+      "Parkida on raske",
+      "Tee on suletud",
+      "Buss on tasuta"
+     ],
+     "answer": 0
+    }
+   ]
+  },
+  {
+   "id": "rt-kursus",
+   "kind": "advert",
+   "title": "Keraamikakursus algajatele",
+   "lines": [
+    {
+     "voice": "f",
+     "text": "Kas sa tahad oma kätega midagi ilusat teha? Tule keraamikakursusele! Varasemat kogemust ei ole vaja."
+    },
+    {
+     "voice": "f",
+     "text": "Kursus algab 5. oktoobril ja kestab kaheksa nädalat. Kohtume teisipäeviti kell 18.00 kuni 20.30 kultuurimaja keldris. Rühmas on kuni kümme inimest, nii et õpetajal on igaühe jaoks aega."
+    },
+    {
+     "voice": "f",
+     "text": "Kursusel õpid tegema tasse, kausse ja vaase. Kõik valmis tööd saad endale. Viimasel õhtul teeme väikese näituse, kuhu võid kutsuda sõpru ja sugulasi."
+    },
+    {
+     "voice": "f",
+     "text": "Kursus maksab 160 eurot, õpilastele ja pensionäridele 120 eurot. Materjalid on hinna sees, aga põll võta ise kaasa. Kui sa ei saa mõnel õhtul tulla, võid tunni järele teha laupäeval."
+    },
+    {
+     "voice": "f",
+     "text": "Registreeru kultuurimaja kodulehel enne 25. septembrit."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Kellele kursus sobib?",
+     "options": [
+      "Neile, kes alles alustavad",
+      "Neile, kes on keraamikud",
+      "Ainult pensionäridele"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Miks on rühm väike?",
+     "options": [
+      "Huvilisi on vähe",
+      "Õpetaja jõuab kõiki aidata",
+      "Ruum on väga väike"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Mis juhtub valmis töödega?",
+     "options": [
+      "Need jäävad kultuurimajja",
+      "Osalejad saavad need endale",
+      "Need müüakse näitusel"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Mida peab ise kaasa võtma?",
+     "options": [
+      "Tassi",
+      "Materjalid",
+      "Põlle"
+     ],
+     "answer": 2
+    },
+    {
+     "q": "Mida teha, kui üks õhtu jääb vahele?",
+     "options": [
+      "Tulla laupäeval",
+      "Oodata uut kursust",
+      "Küsida raha tagasi"
+     ],
+     "answer": 0
+    }
+   ]
+  },
+  {
+   "id": "rt-tervis",
+   "kind": "article",
+   "title": "Miks tasub jala käia?",
+   "lines": [
+    {
+     "voice": "m",
+     "text": "Paljud inimesed arvavad, et tervise jaoks tuleb käia spordisaalis. Tegelikult aitab ka tavaline kõndimine. See ei maksa midagi ja sellega saab alustada igas vanuses."
+    },
+    {
+     "voice": "m",
+     "text": "Arstid soovitavad liikuda vähemalt pool tundi päevas. Seda ei pea tegema korraga: ka kolm kümneminutilist jalutuskäiku on kasulikud. Tähtis on, et samm oleks kiire ja süda hakkaks veidi kiiremini lööma."
+    },
+    {
+     "voice": "m",
+     "text": "Kõndimine teeb südame tugevamaks, parandab tuju ja aitab öösel paremini magada. Kes istub tööl terve päeva arvuti taga, võiks iga tunni järel püsti tõusta ja paar minutit liikuda."
+    },
+    {
+     "voice": "m",
+     "text": "Alustada on lihtne. Tulge bussist üks peatus varem maha või minge lifti asemel trepist. Kutsuge sõber kaasa, sest koos on lihtsam uut harjumust hoida. Kõige olulisemad on head jalanõud, muud varustust ei ole vaja."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Mis on kõndimise juures head?",
+     "options": [
+      "See võtab vähe aega",
+      "See on parem kui sport",
+      "See on tasuta"
+     ],
+     "answer": 2
+    },
+    {
+     "q": "Kuidas võib pool tundi jagada?",
+     "options": [
+      "Kaheks päevaks nädalas",
+      "Kolmeks lühikeseks käiguks",
+      "Seda ei tohi jagada"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Mida peaks tegema arvutiga töötav inimene?",
+     "options": [
+      "Varem koju minema",
+      "Iga tund natuke liikuma",
+      "Iga päev trenni minema"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Miks tasub sõber kaasa kutsuda?",
+     "options": [
+      "Siis on lihtsam jätkata",
+      "Siis on ohutum",
+      "Siis kõnnitakse kiiremini"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Mida on kõndimiseks kindlasti vaja?",
+     "options": [
+      "Häid jalanõusid",
+      "Spordisaali kaarti",
+      "Kallist varustust"
+     ],
+     "answer": 0
+    }
+   ]
   }
  ]
 }

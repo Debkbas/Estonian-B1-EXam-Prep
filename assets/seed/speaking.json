@@ -47,6 +47,54 @@
       "questions": ["Milline aastaaeg teile kõige rohkem meeldib? Miks?", "Mida te talvel tavaliselt teete?", "Kui tihti te looduses käite?", "Kas olete käinud mõnes Eesti rabas või rahvuspargis?", "Millised loomad teile meeldivad? Miks?", "Mida saab igaüks looduse heaks teha?"],
       "situation": "Kujutage ette, et tahate pühapäeval koos matkale minna. Arutage omavahel, kuhu te lähete, kuidas te sinna sõidate ja mida te kaasa võtate.",
       "ideas": ["raba", "mets", "rong või auto", "võileivad", "soe tee", "vihmajope"]
+    },
+    {
+      "id": "too", "title": "Töö ja amet", "en": "Work and jobs",
+      "questions": ["Kellena te töötate või mida te õpite?", "Milline on teie tavaline tööpäev?", "Mis teile teie töö juures meeldib?", "Kas teile meeldib rohkem töötada üksi või koos teistega? Miks?", "Mis on hea töökoha juures kõige tähtsam?", "Millist tööd te tahaksite tulevikus teha?"],
+      "situation": "Kujutage ette, et töötate samas firmas. Teie kolleeg läheb pensionile ja te korraldate talle väikese peo. Arutage omavahel, kus ja millal pidu toimub, mida te kingite ja kes mille eest vastutab.",
+      "ideas": ["reede pärastlõuna", "kohvik või kontor", "ühine kingitus", "tort ja lilled", "kõne", "fotoalbum"]
+    },
+    {
+      "id": "reisimine", "title": "Reisimine", "en": "Travelling",
+      "questions": ["Kui tihti te reisite?", "Kus te viimati reisil käisite?", "Kas teile meeldib reisida üksi või seltskonnas? Miks?", "Millega te kõige meelsamini reisite: rongi, auto, bussi või lennukiga?", "Mida te reisile alati kaasa võtate?", "Millisesse Eesti paika te tahaksite sõita?"],
+      "situation": "Kujutage ette, et tahate koos nädalavahetusel mõnele Eesti saarele sõita. Arutage omavahel, millisele saarele te lähete, kuidas te sinna jõuate, kus te ööbite ja mida te seal teete.",
+      "ideas": ["Saaremaa või Hiiumaa", "praam", "telkimine või hotell", "jalgrattad", "muuseum", "soojad riided"]
+    },
+    {
+      "id": "sobrad", "title": "Sõbrad ja suhtlemine", "en": "Friends and keeping in touch",
+      "questions": ["Kui tihti te oma sõpradega kohtute?", "Mida teile meeldib sõpradega koos teha?", "Kuidas te oma parima sõbraga tuttavaks saite?", "Milline on hea sõber?", "Kas te helistate sõpradele või kirjutate neile? Miks?", "Kus on lihtne uusi inimesi tundma õppida?"],
+      "situation": "Kujutage ette, et teie ühine sõber kolib teisest linnast teie linna. Te tahate teda aidata. Arutage omavahel, kuidas te aitate tal kolida, mida te talle linnas näitate ja kellega te teda tutvustate.",
+      "ideas": ["auto laenamine", "kastide tassimine", "jalutuskäik kesklinnas", "ühine õhtusöök", "naabrid", "trenn või kursus"]
+    },
+    {
+      "id": "sport", "title": "Sport ja liikumine", "en": "Sport and exercise",
+      "questions": ["Kas te teete sporti? Millist?", "Kui palju te iga päev kõnnite?", "Millist sporti teile meeldib vaadata?", "Kas teile meeldib rohkem liikuda õues või spordisaalis? Miks?", "Millega te lapsena tegelesite?", "Mis aitab inimestel rohkem liikuda?"],
+      "situation": "Kujutage ette, et elate samas linnaosas ja tahate naabritele spordipäeva korraldada. Arutage omavahel, kus ja millal spordipäev toimub, mida seal teha saab ja kuidas te inimesed kohale kutsute.",
+      "ideas": ["park või kooli staadion", "laste jooks", "pallimängud", "auhinnad", "vesi ja puuviljad", "kuulutus trepikojas"]
+    },
+    {
+      "id": "pyhad", "title": "Pühad ja traditsioonid", "en": "Holidays and traditions",
+      "questions": ["Millised pühad on teie peres tähtsad?", "Kuidas te oma sünnipäeva tähistate?", "Milliseid Eesti pühi te tunnete?", "Mida te jõulude ajal teete?", "Kas teile meeldib rohkem kingitusi teha või saada? Miks?", "Millist toitu te pühade ajal valmistate?"],
+      "situation": "Kujutage ette, et õpite samal eesti keele kursusel. Te tahate koos rühmaga jaanipäeva tähistada. Arutage omavahel, kuhu te lähete, mida te kaasa võtate ja mida te seal teete.",
+      "ideas": ["suvila või mererand", "lõke", "grill", "muusika ja laulmine", "ühine buss", "mängud"]
+    },
+    {
+      "id": "transport", "title": "Liiklus ja transport", "en": "Traffic and transport",
+      "questions": ["Kuidas te tööle või kooli sõidate?", "Kui palju aega teil selleks kulub?", "Mida te arvate oma linna ühistranspordist?", "Kas inimesel on linnas autot vaja? Miks?", "Kas te sõidate jalgrattaga? Kus?", "Mida võiks teie kodukoha liikluses muuta?"],
+      "situation": "Kujutage ette, et töötate samas kohas ja elate lähestikku. Te tahate hakata koos tööl käima. Arutage omavahel, millega te sõidate, mis kell ja kus te kohtute ning mida te teete, kui keegi jääb haigeks.",
+      "ideas": ["auto või buss", "kütuse hind", "kell pool kaheksa", "kohtumine peatuses", "telefoninumbrid", "ilm talvel"]
+    },
+    {
+      "id": "meedia", "title": "Telefon, internet ja uudised", "en": "Phones, internet and news",
+      "questions": ["Kui palju aega te päevas telefonis veedate?", "Milleks te internetti kõige rohkem kasutate?", "Kust te uudiseid saate?", "Milliseid filme või sarju teile meeldib vaadata?", "Kas te loete raamatuid paberilt või ekraanilt? Miks?", "Kas lastel peaks koolis telefon kaasas olema? Miks?"],
+      "situation": "Kujutage ette, et teie vanem naaber sai kingituseks nutitelefoni, aga ei oska seda kasutada. Te tahate teda aidata. Arutage omavahel, mida te talle kõigepealt õpetate, millal te kohtute ja kuidas ta saab hiljem abi küsida.",
+      "ideas": ["helistamine", "piltide saatmine", "ilmateade", "suured tähed", "juhend paberil", "kord nädalas"]
+    },
+    {
+      "id": "linn", "title": "Linn ja teenused", "en": "Town and services",
+      "questions": ["Mis teile teie linnas või külas meeldib?", "Kus te poes käite?", "Kui tihti te käite raamatukogus, kinos või muuseumis?", "Millised teenused on teie kodu lähedal olemas?", "Mida te näitaksite külalisele oma kodukohas?", "Millest te oma kodukohas puudust tunnete?"],
+      "situation": "Kujutage ette, et linn annab teie linnaosale raha ja elanikud saavad otsustada, mida selle eest teha. Arutage omavahel, mida teie linnaosal kõige rohkem vaja on, miks see on tähtis ja kuidas te naabrite arvamust küsite.",
+      "ideas": ["mänguväljak", "uued pingid", "jalgrattatee", "rohkem valgust", "puud ja lilled", "koosolek"]
     }
   ],
   "cards": [
@@ -128,6 +176,102 @@
         {"cue": "Hind?", "q": "Kui palju ekskursioon maksab?", "a": "Ekskursioon maksab viiskümmend viis eurot.", "info": "55 €"},
         {"cue": "Lõunasöök?", "q": "Kas lõunasöök on hinna sees?", "a": "Ei, lõunasöögi eest tuleb ise maksta.", "info": "ei ole hinna sees"},
         {"cue": "Tagasijõudmine?", "q": "Mis kell me tagasi jõuame?", "a": "Jõuame tagasi umbes kell üheksa õhtul.", "info": "umbes 21.00"}
+      ]
+    },
+    {
+      "id": "spordiklubi", "title": "Spordiklubi",
+      "call": "helistate spordiklubisse", "work": "töötate spordiklubis",
+      "greeting": "Tere, spordiklubi Tamm! Kuidas saan aidata?",
+      "items": [
+        {"cue": "Kuukaardi hind?", "q": "Kui palju kuukaart maksab?", "a": "Kuukaart maksab nelikümmend viis eurot.", "info": "45 €"},
+        {"cue": "Lahtiolekuajad?", "q": "Mis kell te avatud olete?", "a": "Oleme avatud tööpäeviti kella kuuest kella kahekümne kaheni ja nädalavahetusel kella üheksast kella kahekümneni.", "info": "E–R 6.00–22.00, L–P 9.00–20.00"},
+        {"cue": "Treener?", "q": "Kas algaja saab treeneri abi?", "a": "Jah, esimene tund treeneriga on tasuta.", "info": "esimene tund tasuta"},
+        {"cue": "Jooga?", "q": "Mis päevadel jooga toimub?", "a": "Jooga toimub esmaspäeval ja kolmapäeval kell kuus õhtul.", "info": "E ja K kell 18.00"},
+        {"cue": "Mida kaasa võtta?", "q": "Mida ma pean kaasa võtma?", "a": "Võtke kaasa puhtad spordijalatsid ja rätik.", "info": "puhtad spordijalatsid, rätik"}
+      ]
+    },
+    {
+      "id": "juuksur", "title": "Juuksurisalong",
+      "call": "helistate juuksurisalongi", "work": "töötate juuksurisalongis",
+      "greeting": "Tere, salong Kamm! Kuidas saan aidata?",
+      "items": [
+        {"cue": "Vaba aeg sel nädalal?", "q": "Kas teil on sel nädalal vabu aegu?", "a": "Jah, vaba aeg on neljapäeval kell kaks ja reedel kell kümme.", "info": "N kell 14.00, R kell 10.00"},
+        {"cue": "Lõikuse hind?", "q": "Kui palju juukselõikus maksab?", "a": "Naiste lõikus maksab kolmkümmend eurot, meeste lõikus kakskümmend eurot.", "info": "naised 30 €, mehed 20 €"},
+        {"cue": "Kui kaua?", "q": "Kui kaua lõikus aega võtab?", "a": "Lõikus võtab aega umbes nelikümmend viis minutit.", "info": "umbes 45 minutit"},
+        {"cue": "Kaardiga maksmine?", "q": "Kas ma saan kaardiga maksta?", "a": "Jah, maksta saab nii kaardiga kui ka sularahas.", "info": "kaart ja sularaha"},
+        {"cue": "Kus salong asub?", "q": "Kus teie salong asub?", "a": "Meie salong asub Pargi tänav kolm, apteegi kohal teisel korrusel.", "info": "Pargi 3, apteegi kohal, 2. korrus"}
+      ]
+    },
+    {
+      "id": "restoran", "title": "Laua broneerimine",
+      "call": "helistate restorani", "work": "töötate restoranis",
+      "greeting": "Tere, restoran Vana Veski! Kuidas saan aidata?",
+      "items": [
+        {"cue": "Laud laupäevaks?", "q": "Kas teil on laupäeva õhtul vaba lauda?", "a": "Jah, vaba laud on alates kella seitsmest.", "info": "L alates kella 19.00"},
+        {"cue": "Kaheksa inimest?", "q": "Kas kaheksa inimest mahub ühe laua taha?", "a": "Jah, meil on suur laud kümnele inimesele.", "info": "suur laud, 10 kohta"},
+        {"cue": "Taimetoit?", "q": "Kas teil pakutakse taimetoitu?", "a": "Jah, menüüs on viis taimetoitu.", "info": "menüüs 5 taimetoitu"},
+        {"cue": "Oma tort?", "q": "Kas me võime oma tordi kaasa võtta?", "a": "Jah, aga selle eest tuleb maksta kümme eurot.", "info": "lubatud, lisatasu 10 €"},
+        {"cue": "Parkimine?", "q": "Kuhu saab auto parkida?", "a": "Parkida saab tasuta restorani taga.", "info": "tasuta, restorani taga"}
+      ]
+    },
+    {
+      "id": "autoteenindus", "title": "Autoteenindus",
+      "call": "helistate autoteenindusse", "work": "töötate autoteeninduses",
+      "greeting": "Tere, autoteenindus Ratas! Kuidas saan aidata?",
+      "items": [
+        {"cue": "Rehvide vahetus?", "q": "Millal saab rehve vahetada?", "a": "Rehve saab vahetada alates esmaspäevast, kõige varem kell üheksa.", "info": "alates E kell 9.00"},
+        {"cue": "Hind?", "q": "Kui palju rehvide vahetus maksab?", "a": "Rehvide vahetus maksab viiskümmend eurot.", "info": "50 €"},
+        {"cue": "Kui kaua?", "q": "Kui kaua see aega võtab?", "a": "See võtab aega umbes tund aega.", "info": "umbes 1 tund"},
+        {"cue": "Rehvide hoidmine?", "q": "Kas ma saan suverehvid teie juurde hoiule jätta?", "a": "Jah, hoiustamine maksab kolmkümmend eurot hooaja eest.", "info": "jah, 30 € hooaeg"},
+        {"cue": "Ootamine?", "q": "Kas ma saan kohapeal oodata?", "a": "Jah, meil on ooteruum, kus saab kohvi juua.", "info": "ooteruum, kohv"}
+      ]
+    },
+    {
+      "id": "loomaarst", "title": "Loomakliinik",
+      "call": "helistate loomakliinikusse", "work": "töötate loomakliinikus",
+      "greeting": "Tere, loomakliinik Käpp! Kuidas saan aidata?",
+      "items": [
+        {"cue": "Aeg täna?", "q": "Kas mu kassil on võimalik täna arsti juurde pääseda?", "a": "Jah, täna on vaba aeg kell pool viis.", "info": "täna kell 16.30"},
+        {"cue": "Visiidi hind?", "q": "Kui palju visiit maksab?", "a": "Visiit maksab kolmkümmend viis eurot, ravimid on eraldi.", "info": "35 €, ravimid eraldi"},
+        {"cue": "Kas süüa anda?", "q": "Kas ma tohin kassile enne visiiti süüa anda?", "a": "Ei, palun ärge andke talle kuus tundi enne visiiti süüa.", "info": "6 tundi enne visiiti mitte süüa"},
+        {"cue": "Dokumendid?", "q": "Milliseid dokumente on vaja?", "a": "Võtke kaasa kassi pass.", "info": "kassi pass"},
+        {"cue": "Öösel?", "q": "Kuhu ma saan öösel helistada?", "a": "Öösel helistage meie valvetelefonil, number on kodulehel.", "info": "valvetelefon, number kodulehel"}
+      ]
+    },
+    {
+      "id": "muuseum", "title": "Muuseum",
+      "call": "helistate muuseumi", "work": "töötate muuseumis",
+      "greeting": "Tere, Linnamuuseum! Kuidas saan aidata?",
+      "items": [
+        {"cue": "Lahtiolekuajad?", "q": "Mis päevadel muuseum avatud on?", "a": "Oleme avatud teisipäevast pühapäevani kella kümnest kella kuueni.", "info": "T–P 10.00–18.00"},
+        {"cue": "Perepilet?", "q": "Kui palju perepilet maksab?", "a": "Perepilet maksab kakskümmend eurot.", "info": "20 €"},
+        {"cue": "Giid?", "q": "Kas teil saab giidi tellida?", "a": "Jah, giid tuleb tellida vähemalt nädal aega varem.", "info": "tellida nädal varem"},
+        {"cue": "Uus näitus?", "q": "Milline näitus praegu avatud on?", "a": "Praegu on avatud näitus vanadest mänguasjadest.", "info": "„Vanad mänguasjad”"},
+        {"cue": "Pildistamine?", "q": "Kas muuseumis tohib pildistada?", "a": "Jah, pildistada tohib, aga ilma välguta.", "info": "lubatud, ilma välguta"}
+      ]
+    },
+    {
+      "id": "lasteaed", "title": "Lasteaed",
+      "call": "helistate lasteaeda", "work": "töötate lasteaias",
+      "greeting": "Tere, lasteaed Päike! Kuidas saan aidata?",
+      "items": [
+        {"cue": "Vabad kohad?", "q": "Kas teil on kolmeaastasele lapsele kohta?", "a": "Jah, üks koht vabaneb esimesest septembrist.", "info": "1 koht alates 1. septembrist"},
+        {"cue": "Kellaajad?", "q": "Mis kellast mis kellani lasteaed avatud on?", "a": "Lasteaed on avatud kella seitsmest hommikul kella poole seitsmeni õhtul.", "info": "7.00–18.30"},
+        {"cue": "Kuutasu?", "q": "Kui suur on kuutasu?", "a": "Kuutasu on kaheksakümmend eurot ja toit on eraldi.", "info": "80 €, toit eraldi"},
+        {"cue": "Laste arv rühmas?", "q": "Mitu last rühmas on?", "a": "Rühmas on kuni kakskümmend last ja kolm töötajat.", "info": "kuni 20 last, 3 töötajat"},
+        {"cue": "Vaatama tulla?", "q": "Millal me saame lasteaeda vaatama tulla?", "a": "Te võite tulla neljapäeval kell kümme.", "info": "N kell 10.00"}
+      ]
+    },
+    {
+      "id": "kaup", "title": "Kauba kojuvedu",
+      "call": "helistate mööblipoodi", "work": "töötate mööblipoes",
+      "greeting": "Tere, mööblipood Tool! Kuidas saan aidata?",
+      "items": [
+        {"cue": "Kapp olemas?", "q": "Kas valge riidekapp on praegu poes olemas?", "a": "Jah, valgeid riidekappe on kolm tükki.", "info": "3 tükki"},
+        {"cue": "Kojuvedu?", "q": "Kui palju kojuvedu maksab?", "a": "Kojuvedu maksab linna piires viisteist eurot.", "info": "linnas 15 €"},
+        {"cue": "Millal?", "q": "Millal te saate kapi ära tuua?", "a": "Me saame kapi tuua kolmapäeval kella viie ja kaheksa vahel.", "info": "K kell 17.00–20.00"},
+        {"cue": "Kokkupanek?", "q": "Kas te panete kapi ka kokku?", "a": "Jah, kokkupanek maksab kakskümmend viis eurot.", "info": "25 €"},
+        {"cue": "Tagastamine?", "q": "Kas kaupa saab tagastada?", "a": "Jah, kaupa saab tagastada neljateistkümne päeva jooksul.", "info": "14 päeva jooksul"}
       ]
     }
   ]

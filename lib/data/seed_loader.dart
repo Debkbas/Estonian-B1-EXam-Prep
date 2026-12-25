@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:flutter/services.dart' show rootBundle;
+import '../domain/official_words.dart';
 import 'db.dart';
 import 'repo.dart';
 
@@ -121,11 +122,20 @@ Future<void> seedSyllabus(RadaDb db) async {
 /// touched — on either device — is always newer than a freshly seeded one.
 final seedTimestamp = DateTime.fromMillisecondsSinceEpoch(0);
 
+/// Common words up to level A2, which belong to no chapter of the course.
+/// Sorts after the chapters (kk, kt).
+const commonWords = 'yl-a2';
+
 /// Adds starter-deck cards that are not there yet. Existing cards are never
 /// overwritten: they hold the learner's schedule, edits and deletions.
 Future<void> seedVocab(RadaDb db) async {
   final raw = await rootBundle.loadString('assets/seed/vocab.tsv');
-  final cards = parseVocabSeed(raw);
+  final cards = [
+    ...parseVocabSeed(raw),
+    ...parseVocabSeed(await rootBundle.loadString('assets/seed/common.tsv')),
+  ];
+  OfficialWords.list = OfficialWords.parse(
+      await rootBundle.loadString('assets/seed/levels.txt'));
   await db.batch((b) {
     b.insertAll(
       db.vocabItems,

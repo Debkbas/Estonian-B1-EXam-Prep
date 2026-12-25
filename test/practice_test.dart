@@ -227,7 +227,7 @@ void main() {
   group('listening', () {
     test('built-in exercises are complete', () {
       final all = parseListening(seedFile('listening.json'));
-      expect(all, hasLength(6));
+      expect(all, hasLength(12));
       for (final t in all) {
         expect(t.questions.length, greaterThanOrEqualTo(4), reason: t.id);
         for (final q in t.questions) {
@@ -241,7 +241,7 @@ void main() {
 
     test('built-in reading exercises are complete, answers not in one place', () {
       final all = parseListening(seedFile('reading.json'));
-      expect(all, hasLength(6));
+      expect(all, hasLength(12));
       expect({for (final t in all) t.kind}, readingKinds.toSet());
       final places = <int>{};
       for (final t in all) {
@@ -341,7 +341,7 @@ void main() {
       final e = await repo.write(llm, Skill.listening, 'home', random: r);
       expect(e.task.questions, hasLength(5));
       expect((await repo.exercises(Skill.listening)).first.task.title, 'Uus töö');
-      expect((await repo.exercises(Skill.listening)), hasLength(7));
+      expect((await repo.exercises(Skill.listening)), hasLength(13));
 
       await expectLater(repo.write(Script(['x', 'y']), Skill.listening, 'home'),
           throwsFormatException);
@@ -369,11 +369,11 @@ void main() {
       await repo.saveExercise(own, [null, 1, 2, 0, 0]);
       expect((await base.practiceSince(from))[PlanTask.listening], 2);
       final all = await repo.exercises(Skill.listening);
-      expect(all, hasLength(7));
+      expect(all, hasLength(13));
       expect(all.where((e) => e.task.id == first.task.id).single.right,
           first.task.questions.length);
       await repo.deleteExercise(own);
-      expect(await repo.exercises(Skill.listening), hasLength(6));
+      expect(await repo.exercises(Skill.listening), hasLength(12));
     });
   });
 

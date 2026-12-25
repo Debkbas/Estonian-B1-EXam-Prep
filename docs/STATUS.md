@@ -1,4 +1,4 @@
-# Rada — status, 25 Dec 2026 (v0.11.2)
+# Rada — status, 25 Dec 2026 (v0.12.0)
 
 Passes refer to `REVIEW-2026-11.md` §6.
 
@@ -26,14 +26,18 @@ Passes refer to `REVIEW-2026-11.md` §6.
 
 - **Offline voice**: Piper's Estonian voice with four speakers, downloaded in the app. Used everywhere Rada speaks; Tartu's online voice is the fallback.
 - **My mistakes**: all corrections in one place, sorted by kind, with daily drills. Older letters and exams are read in once.
-- **Listening practice**: six built-in exercises and new ones from the learner's own model.
+- **Listening practice**: twelve built-in exercises and new ones from the learner's own model.
 - **Missions**: ten situations plus the learner's own: phrases, rehearsal, a report, and a milestone for the first one done for real.
 
 - **Progress over time** (spec §8.3): mocks, words known, speaking clarity, fixed mistakes and study time by week.
 - **A speaking drill that learns** (spec §6.3): the learner's own sentences, missed ones come back, and sounds that keep being misheard.
-- **Reading practice**: six built-in texts and new ones from the learner's own model, with the same checks as listening.
+- **Reading practice**: twelve built-in texts and new ones from the learner's own model, with the same checks as listening.
 - **Word forms**: the main forms of 344 starter words on the cards, and a drill that brings them back.
 - **One plan for today**: words, two or three pieces of practice that fit the minutes, and the course. It replaces "Today's goal".
+
+- **All words up to A2** (v0.12.0): 1,647 common words from the official list, each with a translation and a sentence, after the course words.
+- **An honest Words bar** (v0.12.0): mastered words out of the official B1 list, with a line at A2. Before, it was out of Rada's own 373.
+- **Twice the exam practice** (v0.12.0): 16 speaking topics, 16 phone-call cards, 12 listening and 12 reading exercises.
 
 ### Found and fixed along the way
 
@@ -135,15 +139,21 @@ Earlier:
 - **Verbs said of things** (*toimuma*, *algama*) are drilled as *see toimub*, not *ma toimun*.
 - **Reading practice counts for the weekly plan, not for readiness**, like listening.
 
+- **Common words come after the course's**, in the order of frequency that the list gives, and share the same daily limit. A word the learner added is not offered again. A tapped word that is still waiting its turn can be added, and then comes next.
+- **The Words bar counts different words**: 4,338 up to B1 and 1,937 up to A2. The institute prints 4,455 and 2,005, because it lists some words more than once. Only mastered words count (FSRS expects them to hold for three weeks), including the learner's own if the list has them.
+- **Common words have no word forms yet.** The forms drill still covers 344 course words.
+
 ## Left to do
 
 | What | Why it waits |
 |---|---|
 | Cloud speech-to-text for the phone away from home (M5) | Left out on purpose: another account, and your voice goes to another company. Add it if live conversation away from home is missed. |
+| The other 2,400 words up to B1 | Second step, once the A2 words have been used for a while |
+| Forms for the common words | They need the same care as the first 344 |
 | 2028 exam dates | Harno publishes them around the end of 2027 |
 | Offline course copy (M4) | Parked: lowest value per hour |
 
 ## Needs a person
 
-- A native speaker's look at `vocab.tsv`, `forms.tsv`, `speaking.json`, `listening.json`, `reading.json` and `missions.json` in `assets/seed/`. The last three went through Tartu's grammar check only.
+- A native speaker's look at `vocab.tsv`, `common.tsv`, `forms.tsv`, `speaking.json`, `listening.json`, `reading.json` and `missions.json` in `assets/seed/`. All but `forms.tsv` went through Tartu's grammar check or a spelling check only.
 - On real devices: a notification sound during a recording on Android, the speaking drill with a real voice and Whisper, the offline voice (download, sound, memory on an older phone), the course page keeps its login, microphone + Whisper, Claude replies, a full spoken exam, a phone paired with the Mac over Wi-Fi, the daily reminder (also after a restart), the menu bar and closing the window, sharing a postcard, the pause on the real course pages, choosing a file to import or to listen to, the exam reminders, sync against a real Supabase project.

@@ -4,8 +4,8 @@ import 'package:rada/domain/readiness.dart';
 Readiness r(List<({String section, double pct})> mocks) => readiness(
     chaptersDone: 29,
     chaptersTotal: 29,
-    wordsMastered: 373,
-    wordsTotal: 373,
+    wordsMastered: 4338,
+    wordsTotal: 4338,
     mocks: mocks);
 
 void main() {

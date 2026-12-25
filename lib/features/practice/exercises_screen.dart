@@ -213,8 +213,8 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
                     ),
                   const SizedBox(height: 4),
                   Text(
-                      l.t('Your own model writes it (Claude or LM Studio). The exercises below need no model.',
-                          'Kirjutab sinu mudel. Allolevad ei vaja mudelit.'),
+                      l.t('Your own model writes it (Claude or LM Studio). The ones that come with Rada need no model: AI wrote them, a grammar check read them, a native speaker did not.',
+                          'Kirjutab sinu mudel. Rada enda ülesanded ei vaja mudelit: need kirjutas tehisintellekt ja neid on kontrollinud grammatikaprogramm, mitte emakeelne kõneleja.'),
                       style: small),
                   const SizedBox(height: 12),
                   if (widget.skill == Skill.listening) ...[
