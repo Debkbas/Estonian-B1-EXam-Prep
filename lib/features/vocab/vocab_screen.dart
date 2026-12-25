@@ -3,11 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/db.dart';
 import '../../data/forms_repo.dart';
 import '../../data/vocab_repo.dart';
+import '../../domain/exam_dates.dart';
 import '../../domain/l10n.dart';
 import '../../domain/srs.dart';
 import '../../domain/word_forms.dart';
+import '../../domain/word_pace.dart';
 import '../../theme/tokens.dart';
 import '../shared/leave_guard.dart';
+import '../shared/tap_text.dart' show KnownWord;
 import '../speech/speech_config.dart';
 import 'review_screen.dart';
 
@@ -43,6 +46,7 @@ class _VocabScreenState extends State<VocabScreen> {
   Map<String, WordForms> _forms = const {};
   int _newPerDay = VocabRepo.defaultNewPerDay;
   bool _englishFirst = false;
+  DateTime? _exam;
   _Filter _filter = _Filter.all;
 
   @override
@@ -65,8 +69,10 @@ class _VocabScreenState extends State<VocabScreen> {
     final forms = await _formsRepo.all();
     final perDay = await widget.vocab.newPerDay();
     final englishFirst = await repo.getSetting('vocab_english_first') == '1';
+    final exam = (await repo.examPlan())?.examDate;
     if (!mounted) return;
     setState(() {
+      _exam = exam;
       _cards = cards;
       _stats = stats;
       _forms = forms;
@@ -150,7 +156,14 @@ class _VocabScreenState extends State<VocabScreen> {
       context: context,
       builder: (_) => _CardDialog(
         l: widget.l,
+        tokens: widget.tokens,
         card: card,
+        known: card == null ? (et) => VocabRepo.cardFor(et, _cards) : null,
+        onNext: (known) async {
+          await widget.vocab.learnNext(known);
+          _snack(widget.l.t('“${known.et}” comes next',
+              'Järgmisena tuleb: ${known.et}'));
+        },
         onSave: (et, en, exEt, exEn) => widget.vocab.save(
             existing: card, et: et, en: en, exampleEt: exEt, exampleEn: exEn),
         onDelete: card == null ? null : () => _delete(card),
@@ -169,6 +182,8 @@ class _VocabScreenState extends State<VocabScreen> {
         content: Text([
           l.t('New words come from your course chapter first, then the most common ones: first up to level A2, then up to B1.',
               'Uued sõnad tulevad kõigepealt kursuse peatükist, siis sagedasemad sõnad: kõigepealt A2-, siis B1-taseme omad.'),
+          l.t('The dates count on you learning new words every day. They say when each word has come up once; knowing it takes a few more weeks of reviews.',
+              'Kuupäevad kehtivad, kui õpid uusi sõnu iga päev. Selleks ajaks on iga sõna korra ette tulnud; selgeks saab see mõne nädala kordamisega.'),
           l.t('The translations and sentences were written by AI for Rada. An automatic grammar check read them, a native speaker did not. Tap a word to correct it.',
               'Tõlked ja näitelaused kirjutas tehisintellekt. Neid on kontrollinud grammatikaprogramm, mitte emakeelne kõneleja. Vea parandamiseks puuduta sõna.'),
           'Eesti keele A1-, A2- ja B1-taseme sõnavara loend © Eesti Keele Instituut 2018 (CC BY 4.0). '
@@ -229,7 +244,13 @@ class _VocabScreenState extends State<VocabScreen> {
           : Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 760),
-                child: Column(children: [
+                // The summary scrolls away with the words: with large text it
+                // would leave no room for them.
+                child: CustomScrollView(slivers: [
+                  SliverToBoxAdapter(
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                     child: _summary(t, l, stats),
@@ -268,17 +289,22 @@ class _VocabScreenState extends State<VocabScreen> {
                         ),
                     ]),
                   ),
-                  Expanded(
-                    child: visible.isEmpty
-                        ? Center(
+                  ])),
+                  if (visible.isEmpty)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: Center(
                             child: Text(
                                 l.t('No words here yet', 'Siin pole veel sõnu'),
-                                style: TextStyle(color: t.textSecondary)))
-                        : ListView.builder(
-                            itemCount: visible.length,
-                            itemBuilder: (_, i) => _row(t, l, visible[i]),
-                          ),
-                  ),
+                                style: TextStyle(color: t.textSecondary))),
+                      ),
+                    )
+                  else
+                    SliverList.builder(
+                      itemCount: visible.length,
+                      itemBuilder: (_, i) => _row(t, l, visible[i]),
+                    ),
                 ]),
               ),
             ),
@@ -349,16 +375,89 @@ class _VocabScreenState extends State<VocabScreen> {
               ]),
             ),
           ]),
+          ..._pace(t, l, s.left),
         ]),
       ),
     );
+  }
+
+  /// When all words will have come up, and what the exam date asks for.
+  List<Widget> _pace(RadaTokens t, L10n l, WordsLeft left) {
+    final now = DateTime.now();
+    final et = l.mode == 'et';
+    final style = TextStyle(fontSize: 13, color: t.textSecondary);
+    if (left.b1 == 0) return const [];
+    final a2 = allSeen(left.a2,
+        today: left.today, perDay: _newPerDay, now: now);
+    final b1 = allSeen(left.b1,
+        today: left.today, perDay: _newPerDay, now: now);
+    String at(DateTime d) => monthText(d, estonian: et);
+    final seen = b1 == null || a2 == null
+        ? l.one('No new words are coming. Choose a number above 0.',
+            'Uusi sõnu ei tule. Vali nullist suurem arv.')
+        : l.one(
+            'All words seen: A2 ${left.a2 == 0 ? '✓' : at(a2)} · B1 ${at(b1)}',
+            'Kõik sõnad nähtud: A2 ${left.a2 == 0 ? '✓' : at(a2)} · B1 ${at(b1)}');
+    final exam = _exam;
+    final advice = exam == null
+        ? null
+        : paceAdvice(left, perDay: _newPerDay, now: now, exam: exam);
+    final day = exam == null ? '' : dayText(exam);
+    String? text;
+    if (advice != null) {
+      final need = advice.need, needA2 = advice.needA2;
+      text = switch (advice.kind) {
+        PaceKind.onPace => l.one(
+            'On pace: all of them a month before your exam ($day)',
+            'Jõuad kõik läbi kuu aega enne eksamit ($day)'),
+        PaceKind.faster => l.one(
+            'All of them a month before your exam ($day): $need a day',
+            'Kõik sõnad kuu aega enne eksamit ($day): $need uut sõna päevas'),
+        PaceKind.tooLate => l.one(
+            'Your exam is close ($day): reviewing now helps more than new words',
+            'Eksam on lähedal ($day): kordamine aitab nüüd rohkem kui uued sõnad'),
+        PaceKind.tooMany => [
+            l.one(
+                'All of them a month before your exam ($day) would take $need a day. That is too many, and you can pass without every word.',
+                'Kõik sõnad kuu aega enne eksamit ($day) tähendaks $need uut sõna päevas. Seda on liiga palju ja eksami saab teha ka kõiki sõnu teadmata.'),
+            if (left.a2 > 0)
+              needA2 <= _newPerDay
+                  ? l.one('Up to A2 you are on pace.', 'A2-taseme sõnad jõuad läbi.')
+                  : l.one('Up to A2: $needA2 a day.', 'A2-ni: $needA2 päevas.'),
+          ].join(' '),
+      };
+    }
+    final use = advice?.use;
+    return [
+      Align(
+          alignment: Alignment.centerLeft, child: Text(seen, style: style)),
+      if (text != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            children: [
+              Text(text, style: style),
+              if (use != null)
+                TextButton(
+                  onPressed: () => _setPerDay(use),
+                  child: Text(
+                      l.one('Switch to $use a day', 'Vali $use päevas')),
+                ),
+            ],
+          ),
+        ),
+    ];
   }
 
   Widget _row(RadaTokens t, L10n l, VocabItem c) {
     final now = DateTime.now();
     final srs = c.srs;
     final (label, color) = srs.isNew
-        ? (l.mode == 'et' ? 'uus' : 'new', t.textSecondary)
+        ? c.isNext
+            ? (l.mode == 'et' ? 'järgmine' : 'next', t.accent)
+            : (l.mode == 'et' ? 'uus' : 'new', t.textSecondary)
         : isDue(srs, now)
             ? (l.mode == 'et' ? 'korrata' : 'due', t.warning)
             : (
@@ -390,12 +489,23 @@ class _VocabScreenState extends State<VocabScreen> {
 
 class _CardDialog extends StatefulWidget {
   final L10n l;
+  final RadaTokens tokens;
   final VocabItem? card;
+
+  /// For a new word: the card that has it already.
+  final VocabItem? Function(String et)? known;
+  final Future<void> Function(VocabItem known) onNext;
   final Future<void> Function(String et, String en, String exEt, String exEn)
       onSave;
   final Future<void> Function()? onDelete;
   const _CardDialog(
-      {required this.l, this.card, required this.onSave, this.onDelete});
+      {required this.l,
+      required this.tokens,
+      this.card,
+      this.known,
+      required this.onNext,
+      required this.onSave,
+      this.onDelete});
 
   @override
   State<_CardDialog> createState() => _CardDialogState();
@@ -423,11 +533,14 @@ class _CardDialogState extends State<_CardDialog> {
       _exEt.text != (widget.card?.exampleEt ?? '') ||
       _exEn.text != (widget.card?.exampleEn ?? '');
 
-  Future<void> _save() async {
+  Future<void> _save() => _close(
+      () => widget.onSave(_et.text, _en.text, _exEt.text, _exEn.text));
+
+  Future<void> _close(Future<void> Function() save) async {
     if (_saving) return;
     _saving = true;
     try {
-      await widget.onSave(_et.text, _en.text, _exEt.text, _exEn.text);
+      await save();
       if (mounted) Navigator.pop(context);
     } finally {
       _saving = false;
@@ -442,6 +555,7 @@ class _CardDialogState extends State<_CardDialog> {
   @override
   Widget build(BuildContext context) {
     final l = widget.l;
+    final known = widget.known?.call(_et.text);
     Widget field(TextEditingController c, String label, {bool focus = false}) =>
         Padding(
           padding: const EdgeInsets.only(top: 10),
@@ -469,6 +583,15 @@ class _CardDialogState extends State<_CardDialog> {
           child: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               field(_et, 'Eesti', focus: widget.card == null),
+              if (known != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: KnownWord(
+                      card: known,
+                      tokens: widget.tokens,
+                      l: l,
+                      onNext: () => _close(() => widget.onNext(known))),
+                ),
               field(
                   _en,
                   widget.card?.isCorrection ?? false
@@ -493,7 +616,9 @@ class _CardDialogState extends State<_CardDialog> {
               child: Text(l.short('Cancel', 'Loobu'))),
           FilledButton(
             onPressed: _valid ? _save : null,
-            child: Text(l.short('Save', 'Salvesta')),
+            child: Text(known == null
+                ? l.short('Save', 'Salvesta')
+                : l.short('Save my own', 'Salvesta oma')),
           ),
         ],
       ),

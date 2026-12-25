@@ -15,6 +15,11 @@ class OfficialWords {
     return _has(w) || _has(w.toLowerCase());
   }
 
+  bool isA2(String word) {
+    final w = word.trim();
+    return _a2.contains(w) || _a2.contains(w.toLowerCase());
+  }
+
   bool _has(String w) => _a2.contains(w) || _b1.contains(w);
 
   /// "= A1" opens a level, then one word per line.

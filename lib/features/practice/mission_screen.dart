@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/db.dart' show VocabItem;
 import '../../data/practice_repo.dart';
 import '../../data/vocab_repo.dart';
 import '../../domain/l10n.dart';
@@ -7,6 +8,7 @@ import '../../domain/missions.dart';
 import '../../services/tartu_nlp.dart';
 import '../../theme/tokens.dart';
 import '../shared/leave_guard.dart';
+import '../shared/tap_text.dart' show KnownWord;
 import '../speech/converse_tab.dart';
 import '../speech/speech_config.dart';
 
@@ -44,6 +46,7 @@ class _MissionScreenState extends State<MissionScreen> {
 
   /// Estonian sides of cards the learner already has.
   Set<String> _known = {};
+  List<VocabItem> _cards = [];
   bool _reporting = false;
   String? _error;
 
@@ -83,12 +86,14 @@ class _MissionScreenState extends State<MissionScreen> {
     final state = (await widget.repo.missions())
         .where((s) => s.mission.id == _m.id)
         .firstOrNull;
-    final known = {for (final v in await _vocab.all()) v.et};
+    final cards = await _vocab.all();
+    final known = {for (final v in cards) v.et};
     if (!mounted) return;
     setState(() {
       _config = config;
       _state = state;
       _known = known;
+      _cards = cards;
     });
   }
 
@@ -159,8 +164,13 @@ class _MissionScreenState extends State<MissionScreen> {
 
   Future<void> _addMissing() => _once(() async {
         if (!_translated) return;
-        await _vocab.save(
-            et: _estonian.text.trim(), en: _missing.text.trim());
+        final card = VocabRepo.cardFor(_estonian.text, _cards);
+        if (card == null) {
+          await _vocab.save(
+              et: _estonian.text.trim(), en: _missing.text.trim());
+        } else {
+          await _vocab.learnNext(card);
+        }
         if (!mounted) return;
         _missing.clear();
         _estonian.clear();
@@ -384,14 +394,21 @@ class _MissionScreenState extends State<MissionScreen> {
                 border: OutlineInputBorder(),
                 isDense: true),
           ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              icon: const Icon(Icons.playlist_add, size: 18),
-              label: Text(l.short('Add to my words', 'Lisa sõnadesse')),
-              onPressed: _estonian.text.trim().isEmpty ? null : _addMissing,
+          if (VocabRepo.cardFor(_estonian.text, _cards) case final known?)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child:
+                  KnownWord(card: known, tokens: t, l: l, onNext: _addMissing),
+            )
+          else
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                icon: const Icon(Icons.playlist_add, size: 18),
+                label: Text(l.short('Add to my words', 'Lisa sõnadesse')),
+                onPressed: _estonian.text.trim().isEmpty ? null : _addMissing,
+              ),
             ),
-          ),
         ],
         Text(
             l.t('Translated by the University of Tartu, which receives this text.',

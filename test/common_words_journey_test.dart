@@ -8,6 +8,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rada/data/db.dart';
 import 'package:rada/data/repo.dart';
+import 'package:rada/domain/dates.dart';
 import 'package:rada/domain/l10n.dart';
 import 'package:rada/features/shared/tap_text.dart';
 import 'package:rada/features/vocab/vocab_screen.dart';
@@ -101,14 +102,17 @@ void main() {
                   repo: repo, tokens: vaikus, l: l, nlp: nlp)))));
       await tester.tap(find.byType(TapText));
       await settle(tester);
-      await settleUntil(tester, find.text('watermelon'));
-      expect(find.text('watermelon'), findsOneWidget);
+      await settleUntil(tester, find.text('arbuus: watermelon'));
+      expect(find.text('arbuus: watermelon'), findsOneWidget);
       await shot(tester, 'cw-$lang-4-tap');
       await tester.tap(find.byIcon(Icons.playlist_add));
-      await settle(tester);
+      await settleUntil(tester, find.byIcon(Icons.check_circle));
+      expect(find.byIcon(Icons.playlist_add), findsNothing);
+      await shot(tester, 'cw-$lang-5-next');
       final next = (await tester.runAsync(vocab.session))!;
       expect(next.first.et, 'arbuus');
-      expect(next.where((c) => c.et == 'arbuus'), hasLength(1));
+      final all = (await tester.runAsync(vocab.all))!;
+      expect(all.where((c) => c.et == 'arbuus'), hasLength(1));
 
       // A B1 word is far off as well, so it can be added too.
       await tester.pumpWidget(const SizedBox());
@@ -120,6 +124,63 @@ void main() {
       await settle(tester);
       await settleUntil(tester, find.byIcon(Icons.playlist_add));
       expect(find.byIcon(Icons.playlist_add), findsOneWidget);
+    });
+
+    testWidgets('a pace for the exam, and a word Rada has already ($lang)',
+        (tester) async {
+      await start(tester, lang);
+      final l = L10n(lang), vocab = vocabOf(db);
+      final et = lang == 'et';
+      final exam = addDays(dayOf(DateTime.now()), 180);
+      await tester.runAsync(() async {
+        await repo.setExamDate(exam);
+      });
+      await tester.pumpWidget(page(VocabScreen(
+          vocab: vocab, tokens: vaikus, l: l, speak: (_) async {})));
+      final seen = find.textContaining(et ? 'Kõik sõnad nähtud' : 'All words seen');
+      await settleUntil(tester, seen);
+      expect(seen, findsOneWidget);
+      // 4,360 words in 150 days are 30 a day.
+      final change = find.text(et ? 'Vali 30 päevas' : 'Switch to 30 a day');
+      expect(change, findsOneWidget);
+      await shot(tester, 'pace-$lang-1');
+      await tester.tap(change);
+      await settleUntil(tester,
+          find.textContaining(et ? 'Jõuad kõik läbi' : 'On pace'));
+      expect(await tester.runAsync(vocab.newPerDay), 30);
+      expect(change, findsNothing);
+      await shot(tester, 'pace-$lang-2-on');
+
+      await tester.tap(find.byIcon(Icons.add));
+      await settle(tester);
+      final word = find.widgetWithText(TextField, 'Eesti');
+      await tester.enterText(word, 'omet');
+      await settle(tester);
+      expect(find.byIcon(Icons.playlist_add), findsNothing);
+      await tester.enterText(word, 'Ometi');
+      await settle(tester);
+      expect(find.textContaining('ometi: yet'), findsOneWidget);
+      await shot(tester, 'pace-$lang-3-known');
+      await tester.tap(find.byIcon(Icons.playlist_add));
+      await settleUntil(tester, find.byType(SnackBar));
+      expect(find.byType(AlertDialog), findsNothing);
+      await shot(tester, 'pace-$lang-4-next');
+      final cards = (await tester.runAsync(vocab.all))!;
+      expect(cards.where((c) => c.et.toLowerCase() == 'ometi'), hasLength(1));
+      expect((await tester.runAsync(vocab.session))!.first.et, 'ometi');
+
+      // The exam in half that time: too many, and it says so.
+      await tester.runAsync(() async {
+        await repo.setExamDate(addDays(dayOf(DateTime.now()), 72));
+        await repo.setSetting('vocab_new_per_day', '10');
+      });
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(page(VocabScreen(
+          vocab: vocab, tokens: vaikus, l: l, speak: (_) async {})));
+      await settleUntil(tester, seen);
+      expect(find.textContaining('104'), findsOneWidget);
+      expect(find.byType(TextButton), findsNothing);
+      await shot(tester, 'pace-$lang-5-many');
     });
   }
 }

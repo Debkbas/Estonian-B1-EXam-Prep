@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/db.dart';
 import '../../data/repo.dart';
-import '../../data/seed_loader.dart' show commonWords;
 import '../../data/vocab_repo.dart';
 import '../../domain/l10n.dart';
 import '../../domain/words.dart';
@@ -186,18 +185,10 @@ class _TranslationSheetState extends State<_TranslationSheet> {
     final word = widget.word;
     if (word == null) return;
     final cards = await widget.vocab.all();
-    final known = cards
-        .where((c) =>
-            !c.isCorrection && c.et.toLowerCase() == word.toLowerCase())
-        .firstOrNull;
+    final known = VocabRepo.cardFor(word, cards);
     if (!mounted) return;
     if (known != null) {
-      // A common word whose turn may be months away can be added to come next.
-      if (commonWords.contains(known.chapterId) && known.srs.isNew) {
-        if (_en.text.isEmpty) setState(() => _en.text = known.en);
-      } else {
-        setState(() => _known = known);
-      }
+      setState(() => _known = known);
       return;
     }
     if (word == widget.sentence) return; // the sentence is the translation
@@ -209,6 +200,19 @@ class _TranslationSheetState extends State<_TranslationSheet> {
             english.replaceAll(RegExp(r'[.!]$'), ''));
       }
     } catch (_) {} // the sentence says that the service cannot be reached
+  }
+
+  Future<void> _next() async {
+    final card = _known;
+    if (card == null || _saving) return;
+    _saving = true;
+    try {
+      await widget.vocab.learnNext(card);
+      final after = await widget.vocab.byId(card.id);
+      if (mounted) setState(() => _known = after);
+    } finally {
+      _saving = false;
+    }
   }
 
   Future<void> _save() async {
@@ -267,12 +271,7 @@ class _TranslationSheetState extends State<_TranslationSheet> {
             if (widget.word != null) ...[
               const Divider(height: 28),
               if (known != null)
-                Row(children: [
-                  Icon(Icons.check_circle, size: 20, color: t.success),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text('${known.et}: ${known.en}')),
-                  Text(l.short('In your words', 'Sinu sõnades'), style: small),
-                ])
+                KnownWord(card: known, tokens: t, l: l, onNext: _next)
               else if (_saved)
                 Row(children: [
                   Icon(Icons.check_circle, size: 20, color: t.success),
@@ -340,5 +339,51 @@ class _TranslationSheetState extends State<_TranslationSheet> {
         ),
       ),
     );
+  }
+}
+
+/// A word that has a card already. One whose turn is still to come can be
+/// asked for, instead of being added a second time.
+class KnownWord extends StatelessWidget {
+  final VocabItem card;
+  final RadaTokens tokens;
+  final L10n l;
+  final VoidCallback onNext;
+  const KnownWord(
+      {super.key,
+      required this.card,
+      required this.tokens,
+      required this.l,
+      required this.onNext});
+
+  @override
+  Widget build(BuildContext context) {
+    final waiting = card.isWaiting;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Icon(waiting ? Icons.schedule : Icons.check_circle,
+            size: 20, color: waiting ? tokens.textSecondary : tokens.success),
+        const SizedBox(width: 8),
+        Expanded(child: Text('${card.et}: ${card.en}')),
+      ]),
+      const SizedBox(height: 4),
+      Text(
+          waiting
+              ? l.t('Rada has this word. Its turn is still to come.',
+                  'See sõna on Radas olemas, aga tuleb hiljem.')
+              : card.isNext
+                  ? l.t('Comes next among the new words',
+                      'Tuleb uutest sõnadest järgmisena')
+                  : l.t('In your words', 'Sinu sõnades'),
+          style: TextStyle(color: tokens.textSecondary, fontSize: 12)),
+      if (waiting) ...[
+        const SizedBox(height: 8),
+        FilledButton.icon(
+          icon: const Icon(Icons.playlist_add, size: 18),
+          label: Text(l.short('Learn it next', 'Õpi järgmisena')),
+          onPressed: onNext,
+        ),
+      ],
+    ]);
   }
 }

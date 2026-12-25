@@ -1,4 +1,4 @@
-# Rada — status, 25 Dec 2026 (v0.13.0)
+# Rada — status, 25 Dec 2026 (v0.14.0)
 
 Passes refer to `REVIEW-2026-11.md` §6.
 
@@ -41,6 +41,9 @@ Passes refer to `REVIEW-2026-11.md` §6.
 
 - **The whole official list up to B1** (v0.13.0): 2,340 more words with a translation and a sentence, after those up to A2. Every word that the Words bar counts can now be learned in Rada.
 - **Word forms for the common words** (v0.13.0): 3,417 more, on the cards and in the drill.
+
+- **A word pace for the exam** (v0.14.0): the Words screen says when all words up to A2 and up to B1 will have come up, and how many new ones a day it takes to be done a month before the exam. One tap switches to that number.
+- **No more double words** (v0.14.0): adding a word that Rada has already (with +, in a text or in a mission) shows its card and offers it as the next new one. Before, that made a second card. An own card is still possible, for another meaning.
 
 ### Found and fixed along the way
 
@@ -145,7 +148,8 @@ Earlier:
 
 - **Common words come after the course's**, in the order of frequency that the list gives, and share the same daily limit. A word the learner added is not offered again. A tapped word that is still waiting its turn can be added, and then comes next.
 - **The Words bar counts different words**: 4,338 up to B1 and 1,937 up to A2. The institute prints 4,455 and 2,005, because it lists some words more than once. Only mastered words count (FSRS expects them to hold for three weeks), including the learner's own if the list has them.
-- **B1 words wait for those up to A2.** One that is needed earlier can be added by tapping it in a text.
+- **B1 words wait for those up to A2.** One that is needed earlier can be asked for with + or by tapping it in a text. The card is marked `next` in `source`, which syncs already, so the database stays as it is.
+- **Rada never suggests more than 30 new words a day**, since each one brings several reviews. If the exam date asks for more, it says so, and that the exam can be passed without every word.
 - **Rada only adds the words that are missing** when it opens, instead of trying all of them again.
 
 ## Left to do

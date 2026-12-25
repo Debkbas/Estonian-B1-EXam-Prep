@@ -611,6 +611,42 @@ void main() {
     expect(cards.first.en, 'Can I return this one?');
   });
 
+  testWidgets('a word Rada has already is asked for, not added again',
+      (tester) async {
+    await start(tester, 'both');
+    final nlp = TartuNlp(() => MockClient(
+        (r) async => http.Response('{"result": "Ometi"}', 200)));
+    final own =
+        (await tester.runAsync(() => practice.addOwnMission('Kingapoes')))!;
+    await tester.pumpWidget(page(MissionScreen(
+        repo: practice,
+        mission: own,
+        tokens: vaikus,
+        l: const L10n('both'),
+        config: FakeConfig(Script([])),
+        speaker: speaker,
+        nlp: nlp)));
+    await settle(tester, 10);
+    await tester.tap(find.byIcon(Icons.flag_outlined));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField).last, 'yet');
+    await tester.pump();
+    await tester.ensureVisible(find.byIcon(Icons.translate));
+    await tester.tap(find.byIcon(Icons.translate));
+    await settle(tester, 10);
+    expect(find.textContaining('ometi: yet'), findsOneWidget);
+    expect(find.textContaining('Add to my words'), findsNothing);
+    await tester.ensureVisible(find.textContaining('Learn it next'));
+    await tester.pump();
+    await shot(tester, 'm-phone-known');
+    await tester.tap(find.textContaining('Learn it next'));
+    await settle(tester, 10);
+    expect(find.textContaining('ometi: yet'), findsNothing);
+    final cards = (await tester.runAsync(vocabOf(db).all))!;
+    expect(cards.where((c) => c.et.toLowerCase() == 'ometi'), hasLength(1));
+    expect((await tester.runAsync(vocabOf(db).session))!.first.et, 'ometi');
+  });
+
   testWidgets('the offline voice: download, failure, removal', (tester) async {
     await start(tester, 'both');
     final voice = _FakeVoice();

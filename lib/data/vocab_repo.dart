@@ -7,9 +7,12 @@ import '../domain/corrections.dart';
 import '../domain/dates.dart';
 import '../domain/official_words.dart';
 import '../domain/srs.dart';
+import '../domain/word_pace.dart';
 import 'db.dart';
 import 'repo.dart';
 import 'seed_loader.dart' show commonWords;
+
+const nextSource = 'next';
 
 extension VocabItemSrs on VocabItem {
   SrsState get srs => SrsState(
@@ -23,6 +26,13 @@ extension VocabItemSrs on VocabItem {
 
   bool get isCorrection => prompt != null;
   bool get isOwn => chapterId == null;
+
+  /// One of Rada's words that the learner asked for before its turn. Kept in
+  /// `source`, which syncs with the text.
+  bool get isNext => source == nextSource && srs.isNew;
+
+  /// One of Rada's words that has not come up yet and may not for months.
+  bool get isWaiting => !isOwn && srs.isNew && !isNext;
 }
 
 class DeckStats {
@@ -33,6 +43,7 @@ class DeckStats {
   /// Mastered words of the official list up to B1.
   final int official;
   final int reviewedToday;
+  final WordsLeft left;
   const DeckStats({
     required this.due,
     required this.fresh,
@@ -40,6 +51,7 @@ class DeckStats {
     required this.mastered,
     required this.official,
     required this.reviewedToday,
+    required this.left,
   });
 
   int get waiting => due + fresh;
@@ -100,7 +112,7 @@ class VocabRepo {
     return first.values.where((d) => !d.isBefore(today)).length;
   }
 
-  Future<({List<VocabItem> due, List<VocabItem> fresh})> _pick(
+  Future<({List<VocabItem> due, List<VocabItem> fresh, WordsLeft left})> _pick(
       List<VocabItem> cards, List<ReviewLogData> logs, DateTime now) async {
     final due = cards.where((c) => isDue(c.srs, now)).toList()
       ..sort((a, b) => a.fsrsDue!.compareTo(b.fsrsDue!));
@@ -110,15 +122,35 @@ class VocabRepo {
       for (final c in cards)
         if (c.isOwn && !c.isCorrection) c.et.trim().toLowerCase()
     };
-    final fresh = cards
-        .where((c) => c.srs.isNew && (c.isOwn || open.contains(c.chapterId)))
-        // Added by the learner before Rada had it.
-        .where((c) =>
-            !commonWords.contains(c.chapterId) ||
-            !own.contains(c.et.toLowerCase()))
-        .take(room < 0 ? 0 : room)
-        .toList();
-    return (due: due, fresh: fresh);
+    final coming = [
+      for (final c in cards)
+        if (c.srs.isNew &&
+            // Added by the learner before Rada had it.
+            (!commonWords.contains(c.chapterId) ||
+                !own.contains(c.et.toLowerCase())))
+          c
+    ];
+    final asked = coming.where((c) => c.isNext).toList()
+      ..sort((a, b) => a.updatedAt.compareTo(b.updatedAt));
+    final today = room < 0 ? 0 : room;
+    final fresh = [
+      ...asked,
+      ...coming.where((c) =>
+          !c.isNext && (c.isOwn || open.contains(c.chapterId))),
+    ].take(today).toList();
+    final left = WordsLeft(
+      // Keeleklikk's words come before the common ones, whatever their level.
+      a2: coming
+          .where((c) =>
+              c.isOwn ||
+              c.isNext ||
+              c.chapterId!.startsWith('kk') ||
+              OfficialWords.list.isA2(c.et))
+          .length,
+      b1: coming.length,
+      today: today,
+    );
+    return (due: due, fresh: fresh, left: left);
   }
 
   /// Today's cards: everything due, then a limited number of new ones.
@@ -144,6 +176,7 @@ class VocabRepo {
             c.et.trim().toLowerCase()
       }.length,
       reviewedToday: logs.where((r) => !r.reviewedAt.isBefore(today)).length,
+      left: p.left,
     );
   }
 
@@ -242,6 +275,25 @@ class VocabRepo {
           editedAt: Value(now),
           updatedAt: Value(now),
         ));
+  }
+
+  /// The card for a word, if there is one: the learner's own before Rada's.
+  static VocabItem? cardFor(String word, List<VocabItem> cards) {
+    final w = word.trim().toLowerCase();
+    if (w.isEmpty) return null;
+    return cards
+        .where((c) => !c.isCorrection && c.et.trim().toLowerCase() == w)
+        .firstOrNull;
+  }
+
+  /// Offers one of Rada's words before all other new ones.
+  Future<void> learnNext(VocabItem card, {DateTime? now}) async {
+    final at = _after(await byId(card.id), now ?? DateTime.now());
+    await (_db.update(_db.vocabItems)..where((v) => v.id.equals(card.id)))
+        .write(VocabItemsCompanion(
+            source: const Value(nextSource),
+            editedAt: Value(at),
+            updatedAt: Value(at)));
   }
 
   Future<void> setDeleted(VocabItem card, bool deleted, {DateTime? now}) async {
