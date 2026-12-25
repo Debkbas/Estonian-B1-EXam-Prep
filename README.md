@@ -19,6 +19,8 @@ Everything the app needs is entered in-app — there is no `.env`:
 
 **After updating from 0.1:** if you use sync, run `supabase/schema.sql` again in the SQL editor (it only adds what is missing). Until then the new word tables are skipped and the app says so.
 
+**After updating from 0.10.1 or earlier:** update Rada on every device and run `supabase/schema.sql` again. Then an edited or removed word stays that way when you review it on another device that has not synced yet, and the review counts too. Until then words sync as before: the later change to a word replaces the whole word.
+
 ### Words
 
 A starter deck of 373 words follows the 29 course chapters: a chapter's words open when you reach it, ten new ones a day (adjustable). Reviews are scheduled with FSRS. In the speech studio, tap the list icon next to a correction to turn it into a "fix this sentence" card.
@@ -86,6 +88,8 @@ Your Mac does the listening. With Whisper and Rada running on the Mac:
 
 1. Mac: **Speech studio → voice settings → Let my phone use this Mac**. A 6-digit code appears.
 2. Phone, on the same Wi-Fi: **Speech studio → voice settings → Pair with a Mac**, and type the code.
+
+Paired before 0.11? Update Rada on both devices, then pair once more.
 
 The Mac must stay awake with Rada running; with the streak in the menu bar you can close its window. If the phone does not find it, type the address shown under the code; guest networks often keep devices apart. Sound is not encrypted on the way, so use it at home, not on public Wi-Fi. Away from home the speaking exam still records, and **Turn into text** in its report catches up later.
 

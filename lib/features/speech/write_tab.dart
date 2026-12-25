@@ -124,6 +124,20 @@ class _WriteTabState extends State<WriteTab>
     });
   }
 
+  TabController? _tabs;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _tabs?.removeListener(_turn);
+    _tabs = DefaultTabController.maybeOf(context)?..addListener(_turn);
+  }
+
+  /// Time on another tab is not writing time. Typing goes on counting.
+  void _turn() {
+    if (_tabs?.index != 2) _clock.rest();
+  }
+
   /// Coming back only counts if a letter is under way.
   void _shown() {
     _clock.show();
@@ -144,6 +158,7 @@ class _WriteTabState extends State<WriteTab>
   void dispose() {
     _left = _text.text;
     _keepDraft().ignore();
+    _tabs?.removeListener(_turn);
     _life.dispose();
     _ticker?.cancel();
     _text.dispose();

@@ -7,6 +7,7 @@ import 'package:rada/data/repo.dart';
 import 'package:rada/data/seed_loader.dart';
 import 'package:rada/data/vocab_repo.dart';
 import 'package:rada/services/sync_service.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 /// In-memory database seeded exactly like the app does on first launch.
 Future<RadaDb> seededDb() async {
@@ -24,10 +25,17 @@ VocabRepo vocabOf(RadaDb db) => VocabRepo(Repo(db));
 
 String seedFile(String name) => File('assets/seed/$name').readAsStringSync();
 
-/// Server stand-in that stores rows the way Supabase would.
+/// The dates of a word's two parts; Rada up to 0.10.1 does not know them.
+const wordDates = ['edited_at', 'fsrs_updated_at'];
+
+/// Server stand-in that stores rows the way Supabase would: an upsert leaves
+/// columns alone that it does not mention, and unknown ones are an error.
 class FakeRemote implements RemoteStore {
   final Map<String, Map<String, SyncRow>> tables = {};
   final Map<String, Object> failing = {};
+
+  /// False: the learner has not run the latest schema.sql.
+  bool hasWordDates = true;
 
   /// Runs once while rows of that table are on their way.
   final Map<String, Future<void> Function()> duringUpsert = {};
@@ -36,14 +44,50 @@ class FakeRemote implements RemoteStore {
   Future<List<SyncRow>> fetchAll(String table) async {
     final error = failing[table];
     if (error != null) throw error;
-    return [...?tables[table]?.values.map(Map.of)];
+    return [
+      for (final r in tables[table]?.values ?? const <SyncRow>[])
+        {
+          if (table == 'vocab_items' && hasWordDates)
+            for (final c in wordDates) c: null,
+          ...r,
+        }
+    ];
   }
 
   @override
   Future<void> upsert(String table, List<SyncRow> rows) async {
     await duringUpsert.remove(table)?.call();
+    for (final c in wordDates) {
+      if (!hasWordDates && rows.any((r) => r.containsKey(c))) {
+        throw PostgrestException(
+            message: "Could not find the '$c' column of '$table' in the schema cache",
+            code: 'PGRST204');
+      }
+    }
     for (final r in rows) {
-      (tables[table] ??= {})[r['id'] as String] = Map.of(r);
+      ((tables[table] ??= {})[r['id'] as String] ??= {}).addAll(r);
     }
   }
+}
+
+/// The same server as Rada 0.10.1 uses it: whole rows, no dates per part.
+class OldRada implements RemoteStore {
+  final RemoteStore server;
+  OldRada(this.server);
+
+  List<SyncRow> _undated(List<SyncRow> rows) => [
+        for (final r in rows)
+          {
+            for (final e in r.entries)
+              if (!wordDates.contains(e.key)) e.key: e.value
+          }
+      ];
+
+  @override
+  Future<List<SyncRow>> fetchAll(String table) async =>
+      _undated(await server.fetchAll(table));
+
+  @override
+  Future<void> upsert(String table, List<SyncRow> rows) =>
+      server.upsert(table, _undated(rows));
 }

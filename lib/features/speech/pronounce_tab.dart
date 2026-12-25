@@ -7,10 +7,13 @@ import '../../data/speaking_repo.dart';
 import '../../domain/dates.dart';
 import '../../domain/l10n.dart';
 import '../../domain/speaking_drill.dart';
+import '../../domain/study_clock.dart';
 import '../../domain/words.dart';
 import '../../services/tts_service.dart';
 import '../../theme/tokens.dart';
+import '../shared/study_watch.dart';
 import '../shared/tap_text.dart';
+import 'hub_client.dart';
 import 'speech_config.dart';
 
 /// The microphone, replaceable in tests.
@@ -35,6 +38,7 @@ class PronounceTab extends StatefulWidget {
   final Speaker speaker;
   final SpeakingRepo? speaking;
   final DrillRecorder? recorder;
+  final StudyClock? clock;
 
   const PronounceTab({
     super.key,
@@ -45,6 +49,7 @@ class PronounceTab extends StatefulWidget {
     required this.speaker,
     this.speaking,
     this.recorder,
+    this.clock,
   });
 
   @override
@@ -54,6 +59,17 @@ class PronounceTab extends StatefulWidget {
 class _PronounceTabState extends State<PronounceTab> {
   late final _rec = widget.recorder ?? DrillRecorder();
   late final _repo = widget.speaking ?? SpeakingRepo(widget.repo);
+
+  /// Time in the drill, without the waiting; minutes already logged.
+  late final _clock = widget.clock ?? StudyClock();
+  int _logged = 0;
+  static const _tab = 0;
+
+  /// The wait is over, unless the learner has gone to another tab meanwhile.
+  void _goOn() {
+    if (StudyWatch.inFront(context, _tab)) _clock.touch();
+  }
+
   List<SpeakItem> _items = const [];
   List<SpeakAttempt> _attempts = [];
 
@@ -161,6 +177,7 @@ class _PronounceTabState extends State<PronounceTab> {
       _recording = false;
       _busy = true;
     });
+    _clock.rest();
     try {
       final path = await _rec.stop();
       if (path == null) return;
@@ -169,7 +186,11 @@ class _PronounceTabState extends State<PronounceTab> {
       // Nothing recognised is a microphone problem, not an attempt.
       final attempt =
           SpeakAttempt(DateTime.now(), item, compareSpeech(item.et, heard));
-      if (heard.isNotEmpty) await _repo.save(attempt);
+      if (heard.isNotEmpty) {
+        final minutes = (_clock.seconds / 60).round() - _logged;
+        _logged += minutes;
+        await _repo.save(attempt, minutes: minutes);
+      }
       if (!mounted) return;
       setState(() {
         _heard = heard;
@@ -178,9 +199,12 @@ class _PronounceTabState extends State<PronounceTab> {
         _attempts.add(attempt);
       });
     } catch (e) {
-      if (mounted) setState(() => _error = '$e');
+      if (mounted) setState(() => _error = hubMessage(e, widget.l));
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        _goOn();
+        setState(() => _busy = false);
+      }
     }
   }
 
@@ -232,6 +256,10 @@ class _PronounceTabState extends State<PronounceTab> {
   Widget build(BuildContext context) {
     final t = widget.tokens;
     final l = widget.l;
+    return StudyWatch(clock: _clock, tab: _tab, child: _page(t, l));
+  }
+
+  Widget _page(RadaTokens t, L10n l) {
     final small = TextStyle(color: t.textSecondary, fontSize: 12);
     if (_queue.isEmpty) {
       return _items.isEmpty

@@ -10,6 +10,7 @@ import '../../services/tartu_nlp.dart';
 import '../../theme/tokens.dart';
 import '../shared/tap_text.dart';
 import 'correction_list.dart';
+import 'hub_client.dart';
 import 'speech_config.dart';
 
 const _writeSystem = '''
@@ -83,7 +84,7 @@ class _LetterCheckState extends State<LetterCheck> {
       final (backend, result) = await check();
       await done?.call(backend, result);
     } catch (e) {
-      _error = '$e';
+      _error = hubMessage(e, widget.l);
     }
     if (mounted) setState(() => _busy = false);
   }

@@ -139,6 +139,19 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
   Future<void> _delete(ListenEntry e) async {
     await widget.repo.deleteExercise(e);
     await _load();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(widget.l.t('Removed “${e.task.title}”', 'Eemaldatud: ${e.task.title}')),
+        action: SnackBarAction(
+          label: widget.l.short('Undo', 'Tagasi'),
+          onPressed: () async {
+            await widget.repo.deleteExercise(e, undo: true);
+            await _load();
+          },
+        ),
+      ));
   }
 
   @override

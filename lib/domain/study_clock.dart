@@ -52,6 +52,14 @@ class StudyClock {
     return (from == null ? _counted : _counted + _span(from, now)).inSeconds;
   }
 
+  /// Something else is on screen, or the learner has to wait. The next touch
+  /// goes on counting.
+  void rest() {
+    final now = _now();
+    _check(now);
+    _stop(now);
+  }
+
   void reset() {
     _counted = Duration.zero;
     _from = null;

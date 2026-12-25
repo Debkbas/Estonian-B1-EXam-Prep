@@ -118,8 +118,13 @@ create table if not exists vocab_items (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   device_id text not null default 'unknown',
-  deleted boolean not null default false
+  deleted boolean not null default false,
+  edited_at timestamptz,
+  fsrs_updated_at timestamptz
 );
+-- After v0.10.1: a word's text and its review state are merged separately.
+alter table vocab_items add column if not exists edited_at timestamptz;
+alter table vocab_items add column if not exists fsrs_updated_at timestamptz;
 
 create table if not exists review_log (
   id text primary key,

@@ -1,14 +1,25 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:http/http.dart' as http;
 
 import '../../domain/hub.dart';
+import '../../domain/l10n.dart';
 import '../../services/llm_service.dart';
 import '../../services/stt_service.dart';
 
-enum HubTrouble { unreachable, notPaired, wrongCode, noCode, failed }
+enum HubTrouble {
+  unreachable,
+  notPaired,
+  wrongCode,
+  noCode,
+  failed,
+  oldPairing,
+  oldMac,
+  unproven
+}
 
 class HubException implements Exception {
   final HubTrouble trouble;
@@ -25,7 +36,27 @@ class HubException implements Exception {
         HubTrouble.noCode =>
           'The code is no longer valid. Make a new one on the Mac.',
         HubTrouble.failed => 'Your Mac reports: $detail',
+        HubTrouble.oldPairing =>
+          'Rada now protects the link to your Mac better. Update Rada on the Mac too, then pair again in Speech settings.',
+        HubTrouble.oldMac =>
+          'Your Mac has an older Rada. Update Rada on the Mac, then pair again.',
+        HubTrouble.unproven =>
+          'Rada ignored an answer that did not come from your Mac. Try again on your own Wi-Fi.',
       };
+}
+
+/// What went wrong, for the learner.
+String hubMessage(Object e, L10n l) {
+  final et = switch (e is HubException ? e.trouble : null) {
+    HubTrouble.oldPairing =>
+      'Rada kaitseb ühendust Maciga nüüd paremini. Uuenda Rada ka Macis ja seo siis kõne seadetes uuesti.',
+    HubTrouble.oldMac =>
+      'Macis on vanem Rada. Uuenda Rada Macis ja seo siis uuesti.',
+    HubTrouble.unproven =>
+      'Rada jättis kõrvale vastuse, mis ei tulnud sinu Macist. Proovi uuesti oma koduvõrgus.',
+    _ => null,
+  };
+  return et == null ? '$e' : l.t('$e', et);
 }
 
 typedef Discover = Future<List<FoundHub>> Function();
@@ -87,11 +118,21 @@ Future<HubLink> pairWithHub({
 }) async {
   final http.Response r;
   try {
+    // An older Mac would use up the code for a key that is no use here.
+    if ((await _hello(host, port))['v'] != hubVersion) {
+      throw const HubException(HubTrouble.oldMac);
+    }
     r = await http
         .post(Uri.http('$host:$port', '/pair'),
-            body: jsonEncode(
-                {'code': code, 'device': device, 'name': deviceName}))
+            body: jsonEncode({
+              'v': hubVersion,
+              'code': code,
+              'device': device,
+              'name': deviceName
+            }))
         .timeout(const Duration(seconds: 8));
+  } on HubException {
+    rethrow;
   } catch (_) {
     throw const HubException(HubTrouble.unreachable);
   }
@@ -115,6 +156,16 @@ Future<HubLink> pairWithHub({
       key: j['key'] as String);
 }
 
+Future<Map<String, dynamic>> _hello(String host, int port,
+    [Map<String, String>? query]) async {
+  final r = await http
+      .get(Uri.http('$host:$port', '/hello', query))
+      .timeout(const Duration(seconds: 3));
+  final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+  if (j['id'] is! String) throw const FormatException('not a Rada Mac');
+  return j;
+}
+
 /// The phone's connection to a paired Mac. Finds the Mac again by itself
 /// when the router has given it a new address.
 class HubClient {
@@ -122,10 +173,14 @@ class HubClient {
   final Future<void> Function(HubLink)? onMoved;
   final Discover discover;
 
+  /// Answers are short texts.
+  static const _maxAnswer = 4 * 1024 * 1024;
+
   HubClient(this.link, {this.onMoved, this.discover = discoverHubs});
 
   Future<({bool stt, bool llm})> status() async {
-    final j = await _call('GET', '/status', null, const Duration(seconds: 10));
+    final j =
+        await _call('GET', '/status', const [], const Duration(seconds: 10));
     return (stt: j['stt'] == true, llm: j['llm'] == true);
   }
 
@@ -153,19 +208,39 @@ class HubClient {
       _call('POST', '/unpair', const [], const Duration(seconds: 5));
 
   Future<Map<String, dynamic>> _call(
-      String method, String path, List<int>? body, Duration wait) async {
+      String method, String path, List<int> body, Duration wait) async {
+    if (link.version != hubVersion) {
+      throw const HubException(HubTrouble.oldPairing);
+    }
+    final bodyHash = (await readHashed(_pieces(body), body.length))!.hash;
     for (var attempt = 0;; attempt++) {
       // Asked each time: a quick check now beats minutes of silence later.
-      await _find();
-      final http.Response r;
+      final challenge = await _find();
+      final seal = requestSeal(
+          link.key, method, path, link.device, challenge, bodyHash);
+      final int status;
+      final String? sealed;
+      final ({List<int> bytes, String hash})? answer;
       try {
         final request = http.Request(
             method, Uri.http('${link.host}:${link.port}', path))
-          ..headers['Authorization'] = 'Bearer ${link.key}';
-        if (body != null) request.bodyBytes = body;
+          ..followRedirects = false
+          ..headers.addAll({
+            deviceHeader: link.device,
+            challengeHeader: challenge,
+            bodyHeader: bodyHash,
+            sealHeader: seal,
+          });
+        if (body.isNotEmpty) request.bodyBytes = body;
         // A sleeping Mac does not refuse, it just never answers.
-        final sent = request.send().then(http.Response.fromStream);
-        r = await sent.timeout(wait);
+        (status, sealed, answer) = await request
+            .send()
+            .then((r) async => (
+                  r.statusCode,
+                  r.headers[sealHeader],
+                  await readHashed(r.stream, _maxAnswer)
+                ))
+            .timeout(wait);
       } on TimeoutException {
         throw const HubException(HubTrouble.failed, 'it took too long');
       } catch (_) {
@@ -173,17 +248,34 @@ class HubClient {
         if (attempt == 0) continue;
         throw const HubException(HubTrouble.unreachable);
       }
-      if (r.statusCode == 401) throw const HubException(HubTrouble.notPaired);
-      final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
-      if (r.statusCode != 200) {
+      if (answer == null ||
+          sealed == null ||
+          !sameSeal(sealed, answerSeal(link.key, seal, status, answer.hash))) {
+        // The Mac restarted since its hello, or this is not the Mac. Either
+        // way it says nothing about the pairing: the next hello will.
+        if (attempt == 0) continue;
+        throw const HubException(HubTrouble.unproven);
+      }
+      final j = jsonDecode(utf8.decode(answer.bytes)) as Map<String, dynamic>;
+      if (status != 200) {
         throw HubException(HubTrouble.failed, '${j['error']}');
       }
       return j;
     }
   }
 
-  Future<void> _find() async {
-    if (await _isMyMac(link.host, link.port)) return;
+  static Stream<List<int>> _pieces(List<int> bytes) async* {
+    const size = 64 * 1024;
+    for (var i = 0; i < bytes.length; i += size) {
+      yield bytes.sublist(i, min(i + size, bytes.length));
+      await Future<void>.delayed(Duration.zero); // let the screen draw
+    }
+  }
+
+  /// Finds the Mac and returns its challenge for the next request.
+  Future<String> _find() async {
+    final here = await _challengeFrom(link.host, link.port);
+    if (here != null) return here;
     List<FoundHub> found;
     try {
       found = await discover();
@@ -191,31 +283,37 @@ class HubClient {
       found = const [];
     }
     for (final f in found) {
-      if (f.id == link.id && await _isMyMac(f.host, f.port)) {
-        link = link.movedTo(f.host, f.port);
-        await onMoved?.call(link);
-        return;
-      }
+      if (f.id != link.id) continue;
+      final challenge = await _challengeFrom(f.host, f.port);
+      if (challenge == null) continue;
+      link = link.movedTo(f.host, f.port);
+      await onMoved?.call(link);
+      return challenge;
     }
     throw const HubException(HubTrouble.unreachable);
   }
 
-  /// The key is only ever sent to a Mac that passes this.
-  Future<bool> _isMyMac(String host, int port) async {
+  /// Null if this is not my Mac. Speech only ever goes to one that passes.
+  Future<String?> _challengeFrom(String host, int port) async {
     final nonce = randomKey();
     final Map<String, dynamic> j;
     try {
-      final r = await http
-          .get(Uri.http('$host:$port', '/hello',
-              {'device': link.device, 'nonce': nonce}))
-          .timeout(const Duration(seconds: 3));
-      j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+      j = await _hello(host, port, {'device': link.device, 'nonce': nonce});
     } catch (_) {
-      return false;
+      return null;
     }
-    if (j['id'] != link.id) return false;
-    if (j['proof'] == null) throw const HubException(HubTrouble.notPaired);
-    return j['proof'] == hubProof(keyHash(link.key), nonce);
+    if (j['id'] != link.id) return null;
+    if (j['v'] != hubVersion) throw const HubException(HubTrouble.oldMac);
+    final challenge = j['challenge'], seal = j['seal'];
+    // Nobody can prove this one: a Mac that forgot the phone has no key. So
+    // it is only ever shown, and the pairing stays until the learner acts.
+    if (seal == null) throw const HubException(HubTrouble.notPaired);
+    return challenge is String &&
+            seal is String &&
+            sameSeal(seal,
+                helloSeal(link.key, link.id, link.device, nonce, challenge))
+        ? challenge
+        : null;
   }
 }
 

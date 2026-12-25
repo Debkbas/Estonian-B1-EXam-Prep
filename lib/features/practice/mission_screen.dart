@@ -181,7 +181,7 @@ class _MissionScreenState extends State<MissionScreen> {
 
   Future<void> _delete() => _once(() async {
         await widget.repo.deleteOwnMission(_m);
-        if (mounted) Navigator.pop(context);
+        if (mounted) Navigator.pop(context, true);
       });
 
   String _outcomeName(Outcome o) => switch (o) {

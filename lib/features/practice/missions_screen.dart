@@ -62,7 +62,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
   }
 
   Future<void> _open(Mission m) async {
-    await Navigator.of(context).push(MaterialPageRoute<void>(
+    final deleted = await Navigator.of(context).push(MaterialPageRoute<bool>(
         builder: (_) => MissionScreen(
             repo: widget.repo,
             mission: m,
@@ -71,6 +71,19 @@ class _MissionsScreenState extends State<MissionsScreen> {
             config: widget.config,
             speaker: widget.speaker)));
     await _load();
+    if (deleted != true || !mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(widget.l.t('Removed “${m.title}”', 'Eemaldatud: ${m.title}')),
+        action: SnackBarAction(
+          label: widget.l.short('Undo', 'Tagasi'),
+          onPressed: () async {
+            await widget.repo.deleteOwnMission(m, undo: true);
+            await _load();
+          },
+        ),
+      ));
   }
 
   Future<void> _addOwn() async {

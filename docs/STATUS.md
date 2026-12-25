@@ -1,4 +1,4 @@
-# Rada — status, 25 Dec 2026 (v0.10.1)
+# Rada — status, 25 Dec 2026 (v0.11.0)
 
 Passes refer to `REVIEW-2026-11.md` §6.
 
@@ -37,7 +37,14 @@ Passes refer to `REVIEW-2026-11.md` §6.
 
 ### Found and fixed along the way
 
-v0.10.1 is a check of the whole app, with a test for each bug:
+v0.11.0:
+
+- **A word edited or removed on one device** came back unchanged when another device reviewed it before syncing. Text and review progress are now merged separately. Needs `supabase/schema.sql` run again.
+- **The phone sent its key with every request**, so a device on the same network could copy it and use the Mac. The key now travels only once, when pairing. Phones have to be paired again.
+- **Deleting a mission or exercise** can be undone, and closing the word window asks before typed text is lost.
+- **Every sentence read aloud and every conversation reply counted as a minute.** Now the real time counts, without waiting for the model or time on another tab. Earlier days keep their old numbers.
+
+v0.10.1 was a check of the whole app, with a test for each bug:
 
 - **Work that got lost**: a spoken exam was saved only at its end, a mock section or its letters only when handed in, and an unchecked letter not at all. All are now kept as they go. An answer given during a sync could be overwritten, and a removed mistake could come back.
 - **Things that were not true**: streaks stopped at 120 days; one time zone further west every day moved back by one; "7" heard as *seitse* counted as a mistake; 44.8 % was shown as 45 % beside "Below 45 %"; a speaking exam stopped early was ticked as done; time with the app hidden or left open overnight counted as study.
@@ -76,8 +83,9 @@ Earlier:
 - **Speaking exam times** are the upper ends of Harno's 6–7 and 4–5 minutes, which two candidates share. The clock stops while the app loads, transcribes or waits for the model. At zero there are 10 seconds to finish a sentence. Halfway through each task the exam moves to its second part.
 - **It works without Whisper or a model**, with less: answers are only recorded, the planning is done alone, and the phone call follows the card. Recordings stay on the device (last 3 exams); transcripts sync.
 - Topics and cards in `assets/seed/speaking.json` are our own, in the official format.
-- **Phones reach the Mac through Rada, not Whisper directly.** Whisper has no password. Rada's switch is off by default, a code pairs one phone, and the Mac stores only a hash of its key. The traffic is not encrypted, so it is meant for a home network. The phone finds the Mac by UDP broadcast (port 8787) instead of mDNS, which needs no extra plugin; typing the address is the fallback.
+- **Phones reach the Mac through Rada, not Whisper directly.** Whisper has no password. Rada's switch is off by default, a code pairs one phone, and afterwards both sides sign every request and answer with a shared key that is not sent again. The Mac has to keep that key in its database, so whoever can read the database can pose as the phone until it is removed there. The traffic is not encrypted, and someone listening during the pairing itself could copy the key, so it is meant for a home network. The phone finds the Mac by UDP broadcast (port 8787) instead of mDNS, which needs no extra plugin; typing the address is the fallback.
 - **Reminders are planned two weeks ahead, one by one**, each time Rada opens or closes. That way today's can be dropped once the goal is met, and they stop by themselves if Rada is not opened. The phone only knows about study on the Mac after a sync. Android may deliver them some minutes late.
+- **Words are merged in two parts**, text (with removal) and review progress, each from the device that changed it last. Two edits of the same word on two devices still leave only the later one. A server without the two new columns gets whole rows, as before.
 - **Milestones are worked out from the synced logs**, so past achievements count and all devices agree. A conversation means five replies in one day; a speaking exam counts when its last part was reached. "Exam registered" is kept when a later exam is chosen.
 - **The Mac keeps its keys in the database.** Without an Apple developer signature, macOS sees every update as a different app: in a test, the updated app was refused its own keychain entry, so it would mean entering the login password after each update. Revisit if Rada is ever signed. If a phone's secure storage fails, the key stays in the database rather than being lost.
 - **Android's backup leaves out app preferences** (sign-ins, encrypted keys), the offline voice, cached speech and exam recordings. Above 25 MB Android would back up nothing at all. After moving to a new phone, enter the Claude key and pair with the Mac again.

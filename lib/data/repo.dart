@@ -85,9 +85,10 @@ class Repo {
 
   // ---- activity / streak ---------------------------------------------------
 
+  /// [always]: also under a minute, for entries that count as something done.
   Future<void> logActivity(int minutes, String kind,
-      {Map<String, Object?>? detail}) async {
-    if (minutes <= 0) return;
+      {Map<String, Object?>? detail, bool always = false}) async {
+    if (minutes <= 0 && !always) return;
     final now = DateTime.now();
     await db.into(db.activityLog).insert(ActivityLogCompanion.insert(
           id: 'act-${now.microsecondsSinceEpoch}',

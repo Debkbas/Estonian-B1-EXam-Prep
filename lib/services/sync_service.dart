@@ -5,6 +5,7 @@ import '../data/db.dart';
 import '../data/mistake_repo.dart';
 import '../data/repo.dart';
 import '../data/seed_loader.dart' show seedTimestamp;
+import '../data/word_merge.dart';
 
 /// Initializes Supabase from in-app settings (settings_kv) — B1 fix: the
 /// user consumes CI binaries, so configuration must live in the app.
@@ -89,11 +90,25 @@ class _SyncTable {
   final String name;
   final Future<List<SyncRow>> Function() read;
   final Future<void> Function(SyncRow) write;
-  const _SyncTable(this.name, this.read, this.write);
+
+  /// What `into` becomes once it has seen `from`; null if nothing changes.
+  final SyncRow? Function(SyncRow from, SyncRow into) merge;
+
+  /// Columns [merge] needs. A server without them gets whole rows instead.
+  final List<String> dates;
+  const _SyncTable(this.name, this.read, this.write,
+      {this.merge = _laterRow, this.dates = const []});
 }
+
+SyncRow? _laterRow(SyncRow from, SyncRow into) =>
+    _local(from['updated_at'] as String)
+            .isAfter(_local(into['updated_at'] as String))
+        ? from
+        : null;
 
 /// Spec §9 — Supabase courier, local-first, last write wins per row on
 /// updated_at. Log tables never change a row, so the same rule covers them.
+/// A word is two parts, its text and its review state, with a date each.
 class SyncService {
   final RemoteStore _remote;
   final RadaDb _db;
@@ -121,33 +136,28 @@ class SyncService {
   Future<(int, int)> _sync(_SyncTable table) async {
     final remote = await _remote.fetchAll(table.name);
     final local = await table.read();
-    final remoteAt = {
-      for (final r in remote) r['id']: _local(r['updated_at'] as String)
-    };
-    final localAt = {
-      for (final r in local) r['id']: _local(r['updated_at'] as String)
-    };
+    // The learner may not have run the latest schema.sql. An empty table does
+    // not tell; then the upload does.
+    final whole = remote.isNotEmpty &&
+        !table.dates.every((c) => remote.any((r) => r.containsKey(c)));
+    List<SyncRow> news(List<SyncRow> from, List<SyncRow> into) {
+      final there = {for (final r in into) r['id']: r};
+      final merge = whole ? _laterRow : table.merge;
+      return [
+        for (final r in from)
+          there.containsKey(r['id']) ? merge(r, there[r['id']]!) : r,
+      ].nonNulls.toList();
+    }
 
-    final push = [
-      for (final r in local)
-        if (remoteAt[r['id']]?.isBefore(localAt[r['id']]!) ?? true) r,
-    ];
-    final pull = [
-      for (final r in remote)
-        if (localAt[r['id']]?.isBefore(remoteAt[r['id']]!) ?? true) r,
-    ];
+    final push = news(local, remote);
+    final pull = news(remote, local);
 
-    if (push.isNotEmpty) await _remote.upsert(table.name, push);
+    if (push.isNotEmpty) await _upload(table, push, whole: whole);
     var pulled = 0;
     if (pull.isNotEmpty) {
       await _db.transaction(() async {
         // The learner may have gone on working while rows were on their way.
-        final nowAt = {
-          for (final r in await table.read())
-            r['id']: _local(r['updated_at'] as String)
-        };
-        for (final r in pull) {
-          if (!(nowAt[r['id']]?.isBefore(remoteAt[r['id']]!) ?? true)) continue;
+        for (final r in news(remote, await table.read())) {
           await table.write(r);
           pulled++;
         }
@@ -159,6 +169,29 @@ class SyncService {
       });
     }
     return (push.length, pulled);
+  }
+
+  Future<void> _upload(_SyncTable table, List<SyncRow> rows,
+      {required bool whole}) async {
+    if (!whole) {
+      try {
+        return await _remote.upsert(table.name, rows);
+      } on PostgrestException catch (e) {
+        // PostgREST and Postgres for "no such column", which they name.
+        final missing = e.code == 'PGRST204' || e.code == '42703';
+        if (table.dates.isEmpty ||
+            !(missing || table.dates.any(e.message.contains))) {
+          rethrow;
+        }
+      }
+    }
+    await _remote.upsert(table.name, [
+      for (final r in rows)
+        {
+          for (final e in r.entries)
+            if (!table.dates.contains(e.key)) e.key: e.value
+        }
+    ]);
   }
 
   /// Letters, exams and correction cards; an older Rada sends no mistakes.
@@ -187,6 +220,61 @@ class SyncService {
   Future<void> _put<T extends Table, D>(
           TableInfo<T, D> table, Insertable<D> row) =>
       _db.into(table).insert(row, mode: InsertMode.insertOrReplace);
+
+  static SyncRow _wordRow(VocabItem v) => {
+        'id': v.id,
+        'created_at': _utc(v.createdAt),
+        'updated_at': _utc(v.updatedAt),
+        'device_id': v.deviceId,
+        'deleted': v.deleted,
+        'et': v.et,
+        'en': v.en,
+        'example_et': v.exampleEt,
+        'example_en': v.exampleEn,
+        'source': v.source,
+        'chapter_id': v.chapterId,
+        'prompt': v.prompt,
+        'fsrs_due': _utcOrNull(v.fsrsDue),
+        'fsrs_last_review': _utcOrNull(v.fsrsLastReview),
+        'fsrs_stability': v.fsrsStability,
+        'fsrs_difficulty': v.fsrsDifficulty,
+        'fsrs_state': v.fsrsState,
+        'fsrs_step': v.fsrsStep,
+        'edited_at': _utcOrNull(v.editedAt),
+        'fsrs_updated_at': _utcOrNull(v.fsrsUpdatedAt),
+      };
+
+  static VocabItem _word(SyncRow r) {
+    // In whole seconds, as the database stores them.
+    DateTime? time(String column) {
+      final at = _localOrNull(r[column]);
+      return at?.copyWith(millisecond: 0, microsecond: 0);
+    }
+
+    final updated = time('updated_at')!;
+    return VocabItem(
+      id: r['id'] as String,
+      createdAt: time('created_at') ?? updated,
+      updatedAt: updated,
+      deviceId: r['device_id'] as String? ?? 'remote',
+      deleted: r['deleted'] as bool? ?? false,
+      et: r['et'] as String,
+      en: r['en'] as String,
+      exampleEt: r['example_et'] as String?,
+      exampleEn: r['example_en'] as String?,
+      source: r['source'] as String?,
+      chapterId: r['chapter_id'] as String?,
+      prompt: r['prompt'] as String?,
+      fsrsDue: time('fsrs_due'),
+      fsrsLastReview: time('fsrs_last_review'),
+      fsrsStability: (r['fsrs_stability'] as num).toDouble(),
+      fsrsDifficulty: (r['fsrs_difficulty'] as num).toDouble(),
+      fsrsState: r['fsrs_state'] as String,
+      fsrsStep: r['fsrs_step'] as int?,
+      editedAt: time('edited_at'),
+      fsrsUpdatedAt: time('fsrs_updated_at'),
+    );
+  }
 
   late final List<_SyncTable> _tables = [
     _SyncTable(
@@ -327,45 +415,14 @@ class SyncService {
         for (final r in await _db.select(_db.vocabItems).get())
           // Untouched starter cards exist on every device already.
           if (r.updatedAt.isAfter(seedTimestamp))
-            {
-              ..._meta(r.id, r.createdAt, r.updatedAt, r.deleted),
-              'et': r.et,
-              'en': r.en,
-              'example_et': r.exampleEt,
-              'example_en': r.exampleEn,
-              'source': r.source,
-              'chapter_id': r.chapterId,
-              'prompt': r.prompt,
-              'fsrs_due': _utcOrNull(r.fsrsDue),
-              'fsrs_last_review': _utcOrNull(r.fsrsLastReview),
-              'fsrs_stability': r.fsrsStability,
-              'fsrs_difficulty': r.fsrsDifficulty,
-              'fsrs_state': r.fsrsState,
-              'fsrs_step': r.fsrsStep,
-            }
+            _wordRow(r.copyWith(deviceId: deviceId)),
       ],
-      (r) => _put(
-          _db.vocabItems,
-          VocabItemsCompanion.insert(
-            id: r['id'] as String,
-            et: r['et'] as String,
-            en: r['en'] as String,
-            exampleEt: Value(r['example_et'] as String?),
-            exampleEn: Value(r['example_en'] as String?),
-            source: Value(r['source'] as String?),
-            chapterId: Value(r['chapter_id'] as String?),
-            prompt: Value(r['prompt'] as String?),
-            fsrsDue: Value(_localOrNull(r['fsrs_due'])),
-            fsrsLastReview: Value(_localOrNull(r['fsrs_last_review'])),
-            fsrsStability: Value((r['fsrs_stability'] as num).toDouble()),
-            fsrsDifficulty: Value((r['fsrs_difficulty'] as num).toDouble()),
-            fsrsState: Value(r['fsrs_state'] as String),
-            fsrsStep: Value(r['fsrs_step'] as int?),
-            createdAt: _created(r),
-            updatedAt: _updated(r),
-            deviceId: _device(r),
-            deleted: _deleted(r),
-          )),
+      (r) => _put(_db.vocabItems, _word(r).dated),
+      dates: const ['edited_at', 'fsrs_updated_at'],
+      merge: (from, into) {
+        final word = mergeWord(_word(from), _word(into));
+        return word == null ? null : _wordRow(word);
+      },
     ),
     _SyncTable(
       'review_log',

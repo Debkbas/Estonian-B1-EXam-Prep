@@ -155,6 +155,50 @@ void main() {
     });
   }
 
+  for (final mode in ['en', 'et']) {
+    testWidgets('an old pairing says what to do ("$mode")', (tester) async {
+      final l = L10n(mode);
+      final db = (await tester.runAsync(seededDb))!;
+      final repo = Repo(db);
+      addTearDown(() => tester.runAsync(db.close));
+      await tester.runAsync(() => repo.setSetting(
+          'hub_link',
+          '{"id":"m","name":"Kodu-Mac","host":"127.0.0.1","port":1,'
+              '"device":"0123456789abcdef","key":"k"}'));
+      final config = (await tester.runAsync(() => SpeechConfig.load(repo)))!;
+      await show(
+          tester,
+          HubClientPanel(repo: repo, config: config, tokens: vaikus, l: l));
+      await waitFor(
+          tester,
+          find.text(l.t(
+              'Rada now protects the link to your Mac better. Update Rada on the Mac too, then pair again in Speech settings.',
+              'Rada kaitseb ühendust Maciga nüüd paremini. Uuenda Rada ka Macis ja seo siis kõne seadetes uuesti.')));
+      expect(find.text(l.short('Pair again', 'Seo uuesti')), findsOneWidget);
+      await shot(tester, 'hub-$mode-old-phone');
+
+      await tester.runAsync(() => repo.setSetting('hub_on', '1'));
+      await tester.runAsync(() => repo.setSetting('hub_devices',
+          '[{"id":"0123456789abcdef","name":"Rada phone","hash":"h","paired_at":"2026-12-03T10:00:00.000"}]'));
+      final on = HubServer(repo, () async => FakeBrain(),
+          port: 0, bind: InternetAddress.loopbackIPv4);
+      addTearDown(() => tester.runAsync(on.stop));
+      await tester.runAsync(on.restore);
+      on.outdatedPhone = true;
+      await show(tester, HubServerPanel(hub: on, tokens: vaikus, l: l));
+      expect(
+          find.text(
+              'Rada phone · 3.12.2026 · ${l.t('pair again', 'seo uuesti')}'),
+          findsOneWidget);
+      expect(
+          find.text(l.t(
+              'That phone has an older Rada. Update Rada on the phone, then pair it again.',
+              'Selles telefonis on vanem Rada. Uuenda Rada telefonis ja seo siis uuesti.')),
+          findsOneWidget);
+      await shot(tester, 'hub-$mode-old-mac');
+    });
+  }
+
   testWidgets('an exam recorded away from home becomes text later',
       (tester) async {
     final db = (await tester.runAsync(seededDb))!;

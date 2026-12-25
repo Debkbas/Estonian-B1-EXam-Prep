@@ -59,13 +59,18 @@ class HubServerPanel extends StatelessWidget {
                 onPressed: hub.newCode,
                 child: Text(l.short('Pair a phone', 'Seo telefon')),
               ),
+            if (hub.outdatedPhone)
+              Text(
+                  l.t('That phone has an older Rada. Update Rada on the phone, then pair it again.',
+                      'Selles telefonis on vanem Rada. Uuenda Rada telefonis ja seo siis uuesti.'),
+                  style: small.copyWith(color: tokens.warning)),
             for (final d in hub.devices)
               Row(children: [
                 const Icon(Icons.smartphone, size: 18),
                 const SizedBox(width: 8),
                 Expanded(
                     child: Text(
-                        '${d.name} · ${d.pairedAt.day}.${d.pairedAt.month}.${d.pairedAt.year}')),
+                        '${d.name} · ${d.pairedAt.day}.${d.pairedAt.month}.${d.pairedAt.year}${d.key == null ? ' · ${l.t('pair again', 'seo uuesti')}' : ''}')),
                 IconButton(
                   tooltip: l.t('Remove', 'Eemalda'),
                   icon: const Icon(Icons.close, size: 18),
@@ -118,7 +123,7 @@ class _HubClientPanelState extends State<HubClientPanel> {
       final s = await hub.status();
       if (mounted) setState(() => _status = s);
     } catch (e) {
-      if (mounted) setState(() => _error = '$e');
+      if (mounted) setState(() => _error = hubMessage(e, widget.l));
     }
   }
 
@@ -285,7 +290,7 @@ class _PairDialogState extends State<PairDialog> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = '$e';
+        _error = hubMessage(e, widget.l);
       });
     }
   }

@@ -82,6 +82,11 @@ class VocabItems extends Table with SyncColumns {
   TextColumn get chapterId => text().nullable()();
   // v4: front of a correction card (what the learner originally wrote)
   TextColumn get prompt => text().nullable()();
+  // v5: when the text or its removal, and when the review state last changed.
+  // Sync merges the two separately; updatedAt is always the later one.
+  // fsrsLastReview cannot date the second: undoing an answer turns it back.
+  DateTimeColumn get editedAt => dateTime().nullable()();
+  DateTimeColumn get fsrsUpdatedAt => dateTime().nullable()();
 }
 
 class ReviewLog extends Table with SyncColumns {
@@ -161,7 +166,7 @@ class RadaDb extends _$RadaDb {
   SecretStore? secrets;
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -177,6 +182,15 @@ class RadaDb extends _$RadaDb {
             await m.addColumn(vocabItems, vocabItems.fsrsLastReview);
             await m.addColumn(vocabItems, vocabItems.chapterId);
             await m.addColumn(vocabItems, vocabItems.prompt);
+          }
+          if (from < 5) {
+            await m.addColumn(vocabItems, vocabItems.editedAt);
+            await m.addColumn(vocabItems, vocabItems.fsrsUpdatedAt);
+            // A review may have hidden an earlier edit. Dating that edit too
+            // early could lose it, so both parts get the date of the row.
+            await customStatement('UPDATE vocab_items SET '
+                'edited_at = updated_at, fsrs_updated_at = updated_at '
+                'WHERE updated_at > 0');
           }
         },
       );

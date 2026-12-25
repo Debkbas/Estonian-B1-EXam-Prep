@@ -88,14 +88,6 @@ void main() {
     expect(brain.lastChat.single.content, 'Tšau, äkki?');
   });
 
-  test('the Mac keeps no key, only its hash', () async {
-    await mac.setOn(true);
-    final link = await pair();
-    final stored = (await repo.getSetting('hub_devices'))!;
-    expect(stored, isNot(contains(link.key)));
-    expect(stored, contains(keyHash(link.key)));
-  });
-
   test('a code works once, for ten minutes, with five tries', () async {
     await mac.setOn(true);
     final used = mac.code!;
@@ -126,7 +118,7 @@ void main() {
       ('POST', '/chat'),
       ('POST', '/unpair'),
     ]) {
-      for (final key in [null, 'guess', mac.devices.single.hash]) {
+      for (final key in [null, 'guess', mac.devices.single.key]) {
         final r = http.Request(method, url(path));
         if (key != null) r.headers['Authorization'] = 'Bearer $key';
         expect((await r.send()).statusCode, 401, reason: '$path $key');
@@ -203,7 +195,7 @@ void main() {
     expect((await phone.status()).stt, isTrue);
   });
 
-  test('an impostor never receives the key', () async {
+  test('an impostor is not even asked', () async {
     await mac.setOn(true);
     final link = await pair();
     await mac.stop();
@@ -212,8 +204,14 @@ void main() {
     addTearDown(() => fake.close(force: true));
     fake.listen((r) async {
       seen.add('${r.uri.path} ${r.headers.value('authorization')}');
-      r.response.write(jsonEncode(
-          {'id': link.id, 'name': 'Mac', 'proof': 'f' * 64, 'text': 'x'}));
+      r.response.write(jsonEncode({
+        'v': hubVersion,
+        'id': link.id,
+        'name': 'Mac',
+        'challenge': '0.0.x',
+        'seal': 'f' * 64,
+        'text': 'x'
+      }));
       await r.response.close();
     });
     final phone = HubClient(link.movedTo('127.0.0.1', fake.port),

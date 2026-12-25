@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import '../data/db.dart';
 import '../data/mistake_repo.dart';
+import '../data/word_merge.dart';
 import 'export_service.dart';
 
 enum ImportTrouble { notRada, newerVersion, damaged }
@@ -59,7 +60,8 @@ class ImportPlan {
 }
 
 /// Reads an export and works out what it would change. Newer wins per entry,
-/// as in sync; an entry the file lacks is left alone.
+/// as in sync, and for a word separately for its text and its review state;
+/// an entry the file lacks is left alone.
 Future<ImportPlan> planImport(RadaDb db, String text) async {
   final Map<String, dynamic> file;
   try {
@@ -82,25 +84,34 @@ Future<ImportPlan> planImport(RadaDb db, String text) async {
     String name,
     TableInfo<T, D> table,
     D Function(Map<String, dynamic>) read,
-    ({String id, DateTime at}) Function(D) key,
-  ) async {
-    final here = {
-      for (final r in await db.select(table).get()) key(r).id: key(r).at
-    };
+    ({String id, DateTime at}) Function(D) key, [
+    D? Function(D from, D into)? merge,
+  ]) async {
+    final here = {for (final r in await db.select(table).get()) key(r).id: r};
     for (final j in (file[name] as List? ?? const [])) {
       final row = read(j as Map<String, dynamic>);
       final k = key(row);
-      final mine = here[k.id];
-      if (mine != null && !k.at.isAfter(mine)) continue;
+      final own = here[k.id];
+      final mine = own == null ? null : key(own).at;
       // An untouched starter word is not something of the learner's. Its 1970
       // date is a local time and shifts between time zones.
       if (mine != null && k.at.year < 1971) continue;
       final untouched =
           name == 'vocab_items' && mine?.millisecondsSinceEpoch == 0;
-      mine == null || untouched ? added++ : newer++;
+      final D? next;
+      if (own == null || untouched) {
+        next = row;
+      } else if (merge != null) {
+        next = merge(row, own);
+      } else {
+        next = k.at.isAfter(mine!) ? row : null;
+      }
+      if (next == null) continue;
+      final write = next as Insertable<D>;
+      own == null || untouched ? added++ : newer++;
       writes.add(() => db
           .into(table)
-          .insert(row as Insertable<D>, mode: InsertMode.insertOrReplace));
+          .insert(write, mode: InsertMode.insertOrReplace));
     }
     return here.length;
   }
@@ -114,8 +125,9 @@ Future<ImportPlan> planImport(RadaDb db, String text) async {
         (j) => ProgressEntry.fromJson(j, serializer: s),
         (r) => (id: r.id, at: r.updatedAt));
     await compare('vocab_items', db.vocabItems,
-        (j) => VocabItem.fromJson(j, serializer: s),
-        (r) => (id: r.id, at: r.updatedAt));
+        (j) => VocabItem.fromJson(j, serializer: s).dated,
+        (r) => (id: r.id, at: r.updatedAt),
+        mergeWord);
     final reviews = await compare('review_log', db.reviewLog,
         (j) => ReviewLogData.fromJson(j, serializer: s),
         (r) => (id: r.id, at: r.updatedAt));

@@ -13,6 +13,7 @@ import '../shared/tap_text.dart';
 import 'correction_list.dart';
 import 'exam_io.dart';
 import 'exam_tab.dart' show clockText, examTitle;
+import 'hub_client.dart';
 
 /// One speaking exam afterwards: times, feedback, corrections, and every
 /// answer to read and hear again. No score, because the official split of
@@ -96,7 +97,7 @@ class _ExamReportScreenState extends State<ExamReportScreen> {
           source: 'exam',
           verified: _r.backend == 'cloud');
     } catch (e) {
-      _error = '$e';
+      _error = hubMessage(e, widget.l);
     }
     if (mounted) setState(() => _busy = false);
   }
@@ -122,7 +123,7 @@ class _ExamReportScreenState extends State<ExamReportScreen> {
         setState(() => _written = _written! + 1);
       }
     } catch (e) {
-      _error = '$e';
+      _error = hubMessage(e, widget.l);
     }
     if (mounted) setState(() => _written = null);
   }

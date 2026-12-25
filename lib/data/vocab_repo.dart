@@ -133,21 +133,34 @@ class VocabRepo {
   static bool isMastered(VocabItem c) =>
       c.srs.isKnown && c.fsrsStability >= 21;
 
+  /// A moment later than the card's last change, in the whole seconds that are
+  /// stored: a change must win over the one it was made on.
+  static DateTime _after(VocabItem? card, DateTime now) {
+    final next = card?.updatedAt.add(const Duration(seconds: 1));
+    return next == null || now.isAfter(next) ? now : next;
+  }
+
+  Future<void> _setReview(String id, SrsState s, DateTime now) async {
+    final at = _after(await byId(id), now);
+    await (_db.update(_db.vocabItems)..where((v) => v.id.equals(id)))
+        .write(VocabItemsCompanion(
+      fsrsState: Value(s.state),
+      fsrsStep: Value(s.step),
+      fsrsStability: Value(s.stability),
+      fsrsDifficulty: Value(s.difficulty),
+      fsrsDue: Value(s.due),
+      fsrsLastReview: Value(s.lastReview),
+      fsrsUpdatedAt: Value(at),
+      updatedAt: Value(at),
+    ));
+  }
+
   /// Stores [next] (one of `outcomes(card.srs, now)`) and logs the answer.
   Future<GradedCard> grade(VocabItem card, Grade grade, SrsState next) async {
     final now = next.lastReview!;
     final logId = 'rev-${now.microsecondsSinceEpoch}-${card.id}';
     await _db.transaction(() async {
-      await (_db.update(_db.vocabItems)..where((v) => v.id.equals(card.id)))
-          .write(VocabItemsCompanion(
-        fsrsState: Value(next.state),
-        fsrsStep: Value(next.step),
-        fsrsStability: Value(next.stability),
-        fsrsDifficulty: Value(next.difficulty),
-        fsrsDue: Value(next.due),
-        fsrsLastReview: Value(next.lastReview),
-        updatedAt: Value(now),
-      ));
+      await _setReview(card.id, next, now);
       await _db.into(_db.reviewLog).insert(ReviewLogCompanion.insert(
             id: logId,
             vocabItemId: card.id,
@@ -165,10 +178,7 @@ class VocabRepo {
     // must win over the answer if that was already synced.
     final now = DateTime.now().add(const Duration(seconds: 1));
     await _db.transaction(() async {
-      // replace() also clears fields that were empty before the answer.
-      await _db
-          .update(_db.vocabItems)
-          .replace(g.before.copyWith(updatedAt: now));
+      await _setReview(g.before.id, g.before.srs, now);
       await (_db.update(_db.reviewLog)..where((r) => r.id.equals(g.logId)))
           .write(ReviewLogCompanion(
               deleted: const Value(true), updatedAt: Value(now)));
@@ -185,11 +195,13 @@ class VocabRepo {
     required String en,
     String? exampleEt,
     String? exampleEn,
+    DateTime? now,
   }) async {
-    final now = DateTime.now();
+    now ??= DateTime.now();
     String? blank(String? s) =>
         s == null || s.trim().isEmpty ? null : s.trim();
     if (existing != null) {
+      final at = _after(await byId(existing.id), now);
       await (_db.update(_db.vocabItems)
             ..where((v) => v.id.equals(existing.id)))
           .write(VocabItemsCompanion(
@@ -197,7 +209,8 @@ class VocabRepo {
         en: Value(en.trim()),
         exampleEt: Value(blank(exampleEt)),
         exampleEn: Value(blank(exampleEn)),
-        updatedAt: Value(now),
+        editedAt: Value(at),
+        updatedAt: Value(at),
       ));
       return;
     }
@@ -209,14 +222,19 @@ class VocabRepo {
           exampleEn: Value(blank(exampleEn)),
           source: const Value('manual'),
           createdAt: Value(now),
+          editedAt: Value(now),
           updatedAt: Value(now),
         ));
   }
 
-  Future<void> setDeleted(VocabItem card, bool deleted) =>
-      (_db.update(_db.vocabItems)..where((v) => v.id.equals(card.id))).write(
-          VocabItemsCompanion(
-              deleted: Value(deleted), updatedAt: Value(DateTime.now())));
+  Future<void> setDeleted(VocabItem card, bool deleted, {DateTime? now}) async {
+    final at = _after(await byId(card.id), now ?? DateTime.now());
+    await (_db.update(_db.vocabItems)..where((v) => v.id.equals(card.id)))
+        .write(VocabItemsCompanion(
+            deleted: Value(deleted),
+            editedAt: Value(at),
+            updatedAt: Value(at)));
+  }
 
   /// Same mistake → same id, so adding it twice (or on two devices) is one card.
   static String correctionId(Correction c) {
@@ -230,8 +248,9 @@ class VocabRepo {
   }
 
   Future<void> addCorrection(Correction c, {required bool verified}) async {
-    if (await hasCorrection(c)) return;
-    final now = DateTime.now();
+    final removed = await byId(correctionId(c));
+    if (removed != null && !removed.deleted) return;
+    final now = _after(removed, DateTime.now());
     await _db.into(_db.vocabItems).insert(
           VocabItemsCompanion.insert(
             id: correctionId(c),
@@ -240,6 +259,9 @@ class VocabRepo {
             prompt: Value(c.original),
             source: Value(verified ? 'correction' : 'correction-local'),
             createdAt: Value(now),
+            editedAt: Value(now),
+            // Starts afresh; a first card must not outdo reviews elsewhere.
+            fsrsUpdatedAt: Value(removed == null ? null : now),
             updatedAt: Value(now),
           ),
           mode: InsertMode.insertOrReplace,

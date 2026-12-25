@@ -7,10 +7,13 @@ import '../../data/repo.dart';
 import '../../data/vocab_repo.dart';
 import '../../domain/corrections.dart';
 import '../../domain/l10n.dart';
+import '../../domain/study_clock.dart';
 import '../../services/llm_service.dart';
 import '../../theme/tokens.dart';
+import '../shared/study_watch.dart';
 import '../shared/tap_text.dart';
 import 'correction_list.dart';
+import 'hub_client.dart';
 import 'speech_config.dart';
 
 const tutorSystem = '''
@@ -44,6 +47,7 @@ class ConverseTab extends StatefulWidget {
 
   /// Hears how many times the learner has spoken.
   final ValueChanged<int>? onReply;
+  final StudyClock? clock;
 
   const ConverseTab({
     super.key,
@@ -57,6 +61,7 @@ class ConverseTab extends StatefulWidget {
     this.hint,
     this.source = 'talk',
     this.onReply,
+    this.clock,
   });
 
   @override
@@ -73,6 +78,17 @@ class _ConverseTabState extends State<ConverseTab>
   final _input = TextEditingController();
   final _scroll = ScrollController();
   final List<ChatMsg> _history = [];
+
+  /// Time in the conversation, without the waiting; minutes already logged.
+  late final _clock = widget.clock ?? StudyClock();
+  int _logged = 0;
+  static const _tab = 1;
+
+  /// The wait is over, unless the learner has gone to another tab meanwhile.
+  void _goOn() {
+    if (StudyWatch.inFront(context, _tab)) _clock.touch();
+  }
+
 
   /// Answers of a local model, whose corrections are unverified even if the
   /// settings have changed since.
@@ -122,6 +138,7 @@ class _ConverseTabState extends State<ConverseTab>
       _error = null;
       _input.clear();
     });
+    _clock.rest();
     try {
       // B11: cap context to the last 20 turns
       final window = _history.length > 20
@@ -146,7 +163,11 @@ class _ConverseTabState extends State<ConverseTab>
         if (llm.backendLabel != 'cloud') _unverified.add(msg);
         _busy = false;
       });
-      await widget.repo.logActivity(1, 'speech',
+      final minutes = (_clock.seconds / 60).round() - _logged;
+      _logged += minutes;
+      _goOn();
+      await widget.repo.logActivity(minutes, 'speech',
+          always: true,
           detail: {'mode': 'converse', 'backend': llm.backendLabel});
       widget.onReply?.call(_history.where((m) => m.role == 'user').length);
       // speak only the Estonian part (before ---)
@@ -154,9 +175,10 @@ class _ConverseTabState extends State<ConverseTab>
       if (spoken.isNotEmpty && mounted && !_recording) await _say(spoken);
     } catch (e) {
       if (!mounted) return;
+      _goOn();
       setState(() {
         _busy = false;
-        _error = '$e';
+        _error = hubMessage(e, widget.l);
       });
     }
     if (_scroll.hasClients) {
@@ -173,6 +195,7 @@ class _ConverseTabState extends State<ConverseTab>
         _recording = false;
         _busy = true;
       });
+      _clock.rest();
       if (path == null) {
         setState(() => _busy = false);
         return;
@@ -181,12 +204,13 @@ class _ConverseTabState extends State<ConverseTab>
         final transcript = await widget.config.stt.transcribe(path);
         if (!mounted) return;
         setState(() => _busy = false);
-        if (transcript.isNotEmpty) await _send(transcript);
+        transcript.isEmpty ? _goOn() : await _send(transcript);
       } catch (e) {
         if (!mounted) return;
+        _goOn();
         setState(() {
           _busy = false;
-          _error = 'STT: $e';
+          _error = 'STT: ${hubMessage(e, widget.l)}';
         });
       }
     } else {
@@ -219,6 +243,10 @@ class _ConverseTabState extends State<ConverseTab>
     super.build(context);
     final t = widget.tokens;
     final l = widget.l;
+    return StudyWatch(clock: _clock, tab: _tab, child: _page(t, l));
+  }
+
+  Widget _page(RadaTokens t, L10n l) {
     final isCloud = widget.config.llm.backendLabel == 'cloud';
 
     return Column(
@@ -283,6 +311,7 @@ class _ConverseTabState extends State<ConverseTab>
                 Expanded(
                   child: TextField(
                     controller: _input,
+                    onChanged: (_) => _goOn(),
                     decoration: InputDecoration(
                       hintText: l.t('…or type in Estonian', '…või kirjuta'),
                       border: const OutlineInputBorder(),

@@ -7,6 +7,7 @@ import '../../domain/l10n.dart';
 import '../../domain/srs.dart';
 import '../../domain/word_forms.dart';
 import '../../theme/tokens.dart';
+import '../shared/leave_guard.dart';
 import '../speech/speech_config.dart';
 import 'review_screen.dart';
 
@@ -94,7 +95,8 @@ class _VocabScreenState extends State<VocabScreen> {
     try {
       await _speak(text);
     } catch (_) {
-      _snack(widget.l.t('No sound: this word needs the internet the first time.',
+      _snack(widget.l.t(
+          'No sound: this word needs the internet the first time.',
           'Heli puudub: esimesel korral on vaja internetti.'));
     }
   }
@@ -282,8 +284,8 @@ class _VocabScreenState extends State<VocabScreen> {
               icon: const Icon(Icons.style),
               label: Text(s.waiting == 0
                   ? l.t('All done for today', 'Tänaseks kõik')
-                  : l.t('Review ${s.waiting} words',
-                      'Korda ${s.waiting} sõna')),
+                  : l.t(
+                      'Review ${s.waiting} words', 'Korda ${s.waiting} sõna')),
               onPressed: s.waiting == 0 ? null : _review,
             ),
           ),
@@ -300,8 +302,9 @@ class _VocabScreenState extends State<VocabScreen> {
                     value: _newPerDay,
                     underline: const SizedBox(),
                     items: [
-                      for (final n in {0, 5, 10, 15, 20, 30, _newPerDay}.toList()
-                        ..sort())
+                      for (final n
+                          in {0, 5, 10, 15, 20, 30, _newPerDay}.toList()
+                            ..sort())
                         DropdownMenuItem(value: n, child: Text('$n')),
                     ],
                     onChanged: (n) => n == null ? null : _setPerDay(n),
@@ -342,9 +345,7 @@ class _VocabScreenState extends State<VocabScreen> {
       ),
       title: Text(c.et,
           style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: t.textPrimary)),
+              fontSize: 16, fontWeight: FontWeight.w600, color: t.textPrimary)),
       subtitle: Text(
           c.isCorrection
               ? '× ${c.prompt}${c.en.isEmpty ? '' : ' · ${c.en}'}'
@@ -385,6 +386,25 @@ class _CardDialogState extends State<_CardDialog> {
     super.dispose();
   }
 
+  bool _saving = false;
+
+  bool get _changed =>
+      _et.text != (widget.card?.et ?? '') ||
+      _en.text != (widget.card?.en ?? '') ||
+      _exEt.text != (widget.card?.exampleEt ?? '') ||
+      _exEn.text != (widget.card?.exampleEn ?? '');
+
+  Future<void> _save() async {
+    if (_saving) return;
+    _saving = true;
+    try {
+      await widget.onSave(_et.text, _en.text, _exEt.text, _exEn.text);
+      if (mounted) Navigator.pop(context);
+    } finally {
+      _saving = false;
+    }
+  }
+
   // A correction may come without a reason; a word needs its meaning.
   bool get _valid =>
       _et.text.trim().isNotEmpty &&
@@ -406,48 +426,48 @@ class _CardDialogState extends State<_CardDialog> {
                 isDense: true),
           ),
         );
-    return AlertDialog(
-      title: Text(widget.card == null
-          ? l.t('Add a word', 'Lisa sõna')
-          : l.t('Edit word', 'Muuda sõna')),
-      content: SizedBox(
-        width: 400,
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            field(_et, 'Eesti', focus: widget.card == null),
-            field(
-                _en,
-                widget.card?.isCorrection ?? false
-                    ? l.t('Why', 'Miks')
-                    : 'English'),
-            field(_exEt, l.t('Example (Estonian)', 'Näide (eesti)')),
-            field(_exEn, l.t('Example (English)', 'Näide (inglise)')),
-          ]),
-        ),
-      ),
-      actions: [
-        if (widget.onDelete != null)
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              widget.onDelete!();
-            },
-            child: Text(l.short('Remove', 'Eemalda')),
+    // A tap beside the window must not throw the text away.
+    return LeaveGuard(
+      unsaved: _changed,
+      text: true,
+      l: l,
+      child: AlertDialog(
+        title: Text(widget.card == null
+            ? l.t('Add a word', 'Lisa sõna')
+            : l.t('Edit word', 'Muuda sõna')),
+        content: SizedBox(
+          width: 400,
+          child: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              field(_et, 'Eesti', focus: widget.card == null),
+              field(
+                  _en,
+                  widget.card?.isCorrection ?? false
+                      ? l.t('Why', 'Miks')
+                      : 'English'),
+              field(_exEt, l.t('Example (Estonian)', 'Näide (eesti)')),
+              field(_exEn, l.t('Example (English)', 'Näide (inglise)')),
+            ]),
           ),
-        TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l.short('Cancel', 'Loobu'))),
-        FilledButton(
-          onPressed: !_valid
-              ? null
-              : () async {
-                  await widget.onSave(
-                      _et.text, _en.text, _exEt.text, _exEn.text);
-                  if (context.mounted) Navigator.pop(context);
-                },
-          child: Text(l.short('Save', 'Salvesta')),
         ),
-      ],
+        actions: [
+          if (widget.onDelete != null)
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+                widget.onDelete!();
+              },
+              child: Text(l.short('Remove', 'Eemalda')),
+            ),
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l.short('Cancel', 'Loobu'))),
+          FilledButton(
+            onPressed: _valid ? _save : null,
+            child: Text(l.short('Save', 'Salvesta')),
+          ),
+        ],
+      ),
     );
   }
 }

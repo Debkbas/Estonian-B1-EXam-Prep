@@ -62,7 +62,7 @@ class SpeakingRepo {
     ];
   }
 
-  Future<void> save(SpeakAttempt a) async {
+  Future<void> save(SpeakAttempt a, {int minutes = 0}) async {
     await repo.db.into(repo.db.practiceSessions).insert(
         PracticeSessionsCompanion.insert(
             id: 'speak-${a.at.microsecondsSinceEpoch}',
@@ -71,7 +71,7 @@ class SpeakingRepo {
             payloadJson: Value(a.encode()),
             createdAt: Value(a.at),
             updatedAt: Value(a.at)));
-    await repo.logActivity(1, 'speech',
-        detail: {'mode': 'pronounce', 'score': a.score});
+    await repo.logActivity(minutes, 'speech',
+        always: true, detail: {'mode': 'pronounce', 'score': a.score});
   }
 }

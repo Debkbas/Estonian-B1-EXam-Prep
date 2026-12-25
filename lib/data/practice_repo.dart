@@ -99,11 +99,11 @@ class PracticeRepo {
     }
   }
 
-  Future<void> deleteExercise(ListenEntry e) =>
+  Future<void> deleteExercise(ListenEntry e, {bool undo = false}) =>
       (_db.update(_db.practiceSessions)
             ..where((p) => p.id.equals('${modeOf(e.skill)}-${e.task.id}')))
           .write(PracticeSessionsCompanion(
-              deleted: const Value(true), updatedAt: Value(DateTime.now())));
+              deleted: Value(!undo), updatedAt: Value(DateTime.now())));
 
   /// A new exercise from the learner's model. A second try when the first
   /// reply is unusable; a dead connection is reported at once.
@@ -198,11 +198,11 @@ class PracticeRepo {
       {..._mission(m, 'done'), 'outcome': outcome.name, 'note': note.trim()});
 
   /// All rows of a mission of the learner's own.
-  Future<void> deleteOwnMission(Mission m) =>
+  Future<void> deleteOwnMission(Mission m, {bool undo = false}) =>
       (_db.update(_db.practiceSessions)
             ..where((p) =>
                 p.id.equals('mission-${m.id}') |
                 p.id.like('mission-${m.id}-%')))
           .write(PracticeSessionsCompanion(
-              deleted: const Value(true), updatedAt: Value(DateTime.now())));
+              deleted: Value(!undo), updatedAt: Value(DateTime.now())));
 }

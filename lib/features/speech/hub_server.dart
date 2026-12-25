@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../data/repo.dart';
@@ -31,11 +31,28 @@ class HubServer extends ChangeNotifier {
   final InternetAddress _bind;
   final DateTime Function() _now;
 
+  /// Only ever moves forward: setting the clock back must not make an old
+  /// challenge valid again.
+  final Duration Function() _uptime;
+
+  /// How long a caller may stay silent in the middle of a request.
+  final Duration patience;
+
   HubServer(this.repo, this.brain,
-      {int port = hubPort, InternetAddress? bind, DateTime Function()? now})
+      {int port = hubPort,
+      InternetAddress? bind,
+      DateTime Function()? now,
+      Duration Function()? uptime,
+      this.patience = const Duration(seconds: 30)})
       : _wantedPort = port,
         _bind = bind ?? InternetAddress.anyIPv4,
-        _now = now ?? DateTime.now;
+        _now = now ?? DateTime.now,
+        _uptime = uptime ?? _stopwatch();
+
+  static Duration Function() _stopwatch() {
+    final w = Stopwatch()..start();
+    return () => w.elapsed;
+  }
 
   HttpServer? _http;
   RawDatagramSocket? _udp;
@@ -50,6 +67,20 @@ class HubServer extends ChangeNotifier {
   DateTime? _codeUntil;
   Timer? _codeEnd;
   int _triesLeft = 0;
+
+  /// A phone with 0.10.1 or older had the right code. It cannot show why it
+  /// was refused, so the Mac does.
+  bool outdatedPhone = false;
+
+  /// Marks the challenges of this run of Rada, so that none has to be kept
+  /// until it is used, and none outlives a restart.
+  final _ownKey = randomKey();
+  int _challenges = 0;
+
+  /// Used challenges with their age, until they expire. Only sealed requests
+  /// get in here, so strangers cannot fill it.
+  final _used = <String, int>{};
+  static const _maxUsed = 1000;
 
   bool get running => _http != null;
   int get port => _http?.port ?? _wantedPort;
@@ -80,6 +111,7 @@ class HubServer extends ChangeNotifier {
     _code = randomCode();
     _codeUntil = _now().add(codeLifetime);
     _triesLeft = codeAttempts;
+    outdatedPhone = false;
     // The panel must not go on showing a code that no longer works.
     _codeEnd?.cancel();
     _codeEnd = Timer(codeLifetime, () {
@@ -168,6 +200,13 @@ class HubServer extends ChangeNotifier {
   // ---- requests ----------------------------------------------------------------
 
   Future<void> _handle(HttpRequest r) async {
+    _Sealed? from; // known: the answer gets a seal, also a refusal
+    var read = false;
+    Future<void> reply(int status, Map<String, Object?> answer) async {
+      if (from == null && !read) await _skip(r);
+      await _send(r, status, answer, from);
+    }
+
     try {
       // Phones send no Origin; web pages in a browser do.
       if (r.headers.value('origin') != null) throw const _Refused(403, 'origin');
@@ -176,79 +215,153 @@ class HubServer extends ChangeNotifier {
         case 'GET /hello':
           answer = _hello(r.uri.queryParameters);
         case 'POST /pair':
-          answer = await _pair(await _json(r, 2 * 1024));
+          read = true;
+          // Anyone may call this one, so there is a limit to the whole of it.
+          answer = await _pair(_json(await _body(r, 2 * 1024)
+              .timeout(patience, onTimeout: () => throw _tooSlow)));
         case 'GET /status':
-          _device(r);
+          from = _sealed(r);
+          await _body(r, 0, from);
           final b = await brain();
           final ready = await Future.wait([b.sttReady(), b.llmReady()]);
           answer = {'stt': ready[0], 'llm': ready[1]};
         case 'POST /transcribe':
-          _device(r);
-          answer = {'text': await _transcribe(await _body(r, maxAudioBytes))};
+          from = _sealed(r);
+          answer = {
+            'text': await _transcribe(await _body(r, maxAudioBytes, from))
+          };
         case 'POST /chat':
-          _device(r);
-          answer = {'text': await _chat(await _json(r, 512 * 1024))};
+          from = _sealed(r);
+          answer = {
+            'text': await _chat(_json(await _body(r, 512 * 1024, from)))
+          };
         case 'POST /unpair':
-          await remove(_device(r));
+          from = _sealed(r);
+          await _body(r, 0, from);
+          await remove(from.device);
           answer = {};
         default:
           throw const _Refused(404, 'unknown request');
       }
-      await _send(r, 200, answer);
+      await reply(200, answer);
     } on _Refused catch (e) {
-      await _send(r, e.status, {'error': e.reason});
+      await reply(e.status, {'error': e.reason});
     } catch (e) {
       // Whisper or LM Studio failed; the phone shows why.
-      await _send(r, 502, {'error': '$e'});
+      await reply(502, {'error': '$e'});
     }
   }
 
-  Future<void> _send(HttpRequest r, int status, Map<String, Object?> body) async {
+  Future<void> _send(HttpRequest r, int status, Map<String, Object?> body,
+      _Sealed? to) async {
     try {
+      final bytes = utf8.encode(jsonEncode(body));
+      if (to != null) {
+        r.response.headers.set(sealHeader,
+            answerSeal(to.device.key!, to.seal, status, '${sha256.convert(bytes)}'));
+      }
       r.response
         ..statusCode = status
         ..headers.contentType = ContentType.json
-        ..write(jsonEncode(body));
+        ..add(bytes);
       await r.response.close();
     } catch (_) {} // the phone has gone
   }
 
-  Future<List<int>> _body(HttpRequest r, int max) async {
-    if (r.contentLength > max) throw const _Refused(413, 'too large');
-    final out = BytesBuilder(copy: false);
-    await for (final chunk in r) {
-      out.add(chunk);
-      if (out.length > max) throw const _Refused(413, 'too large');
-    }
-    return out.takeBytes();
+  /// dart:io reads an unread body to its end before it answers, however long
+  /// or slow it is. For a stranger that ends early.
+  Future<void> _skip(HttpRequest r) async {
+    try {
+      await _body(r, 64 * 1024).timeout(patience);
+    } catch (_) {} // too long or too slow
   }
 
-  Future<Map<String, dynamic>> _json(HttpRequest r, int max) async {
+  static const _tooSlow = _Refused(408, 'too slow');
+
+  Future<List<int>> _body(HttpRequest r, int max, [_Sealed? from]) async {
+    if (r.contentLength > max) {
+      // Paused, not cancelled: that would drop the connection unanswered.
+      if (from == null) r.listen(null).pause();
+      throw const _Refused(413, 'too large');
+    }
+    // Between two pieces, not in all: Wi-Fi may be slow with a long answer.
+    final body = await readHashed(
+        r.timeout(patience,
+            onTimeout: (sink) => sink
+              ..addError(_tooSlow)
+              ..close()),
+        max);
+    if (body == null) throw const _Refused(413, 'too large');
+    if (from != null && !sameSeal(body.hash, from.bodyHash)) {
+      throw const _Refused(401, 'the request was changed on the way');
+    }
+    return body.bytes;
+  }
+
+  Map<String, dynamic> _json(List<int> body) {
     try {
-      return jsonDecode(utf8.decode(await _body(r, max)))
-          as Map<String, dynamic>;
-    } on _Refused {
-      rethrow;
+      return jsonDecode(utf8.decode(body)) as Map<String, dynamic>;
     } catch (_) {
       throw const _Refused(400, 'not understood');
     }
   }
 
-  HubDevice _device(HttpRequest r) {
-    final auth = r.headers.value('authorization') ?? '';
-    final hash = keyHash(auth.replaceFirst('Bearer ', ''));
-    return devices.firstWhere((d) => d.hash == hash,
-        orElse: () => throw const _Refused(401, 'not paired'));
+  /// Decides by the headers alone, before any of the body is read.
+  _Sealed _sealed(HttpRequest r) {
+    String header(String name) => r.headers[name]?.join(',') ?? '';
+    final id = header(deviceHeader), challenge = header(challengeHeader);
+    final bodyHash = header(bodyHeader), seal = header(sealHeader);
+    final device = devices.where((d) => d.id == id).firstOrNull;
+    final key = device?.key;
+    if (device == null ||
+        key == null ||
+        !sameSeal(seal,
+            requestSeal(key, r.method, '${r.uri}', id, challenge, bodyHash)) ||
+        !_useUp(challenge)) {
+      throw const _Refused(401, 'not paired');
+    }
+    return _Sealed(device, seal, bodyHash);
+  }
+
+  String _challenge() {
+    final c = '${_uptime().inMilliseconds}.${_challenges++}';
+    return '$c.${hubSeal(_ownKey, ['challenge', c])}';
+  }
+
+  /// Whether [challenge] is ours, recent and new; it is not new afterwards.
+  bool _useUp(String challenge) {
+    final cut = challenge.lastIndexOf('.');
+    if (cut < 0) return false;
+    final c = challenge.substring(0, cut);
+    if (!sameSeal(
+        challenge.substring(cut + 1), hubSeal(_ownKey, ['challenge', c]))) {
+      return false;
+    }
+    final oldest = _uptime().inMilliseconds - challengeLifetime.inMilliseconds;
+    _used.removeWhere((_, given) => given <= oldest);
+    final given = int.parse(c.substring(0, c.indexOf('.')));
+    if (given <= oldest ||
+        _used.length >= _maxUsed ||
+        _used.containsKey(challenge)) {
+      return false;
+    }
+    _used[challenge] = given;
+    return true;
   }
 
   Map<String, Object?> _hello(Map<String, String> q) {
     final device = devices.where((d) => d.id == q['device']).firstOrNull;
     final nonce = q['nonce'] ?? '';
+    final key = device?.key;
+    final answer = {'v': hubVersion, 'id': _id, 'name': name};
+    if (key == null || nonce.length < 16) return answer;
+    final challenge = _challenge();
     return {
-      'id': _id,
-      'name': name,
-      if (device != null && nonce.length >= 16)
-        'proof': hubProof(device.hash, nonce),
+      ...answer,
+      'challenge': challenge,
+      // Not called "proof" as in version 1: an older phone that misses that
+      // word asks to be paired again.
+      'seal': helloSeal(key, _id, device!.id, nonce, challenge),
     };
   }
 
@@ -262,6 +375,14 @@ class HubServer extends ChangeNotifier {
       }
       throw const _Refused(403, 'wrong code');
     }
+    if (j['v'] != hubVersion) {
+      // Its key would travel with every request. This status makes an older
+      // phone say "Make a new one on the Mac", where the reason is shown.
+      _dropCode();
+      outdatedPhone = true;
+      notifyListeners();
+      throw const _Refused(410, 'no code');
+    }
     final id = j['device'], label = j['name'];
     if (id is! String || id.length < 16 || id.length > 64 || label is! String) {
       throw const _Refused(400, 'not understood');
@@ -271,7 +392,7 @@ class HubServer extends ChangeNotifier {
     devices = [
       ...devices.where((d) => d.id != id),
       HubDevice(id, label.length > 40 ? label.substring(0, 40) : label,
-          keyHash(key), _now()),
+          key, _now()),
     ];
     await _saveDevices();
     return {'id': _id, 'name': name, 'key': key};
@@ -302,6 +423,13 @@ class HubServer extends ChangeNotifier {
     }
     return (await brain()).chat(system, messages);
   }
+}
+
+/// A request whose seal was right.
+class _Sealed {
+  final HubDevice device;
+  final String seal, bodyHash;
+  const _Sealed(this.device, this.seal, this.bodyHash);
 }
 
 class _Refused implements Exception {
