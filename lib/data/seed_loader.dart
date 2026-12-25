@@ -122,9 +122,9 @@ Future<void> seedSyllabus(RadaDb db) async {
 /// touched — on either device — is always newer than a freshly seeded one.
 final seedTimestamp = DateTime.fromMillisecondsSinceEpoch(0);
 
-/// Common words up to level A2, which belong to no chapter of the course.
-/// Sorts after the chapters (kk, kt).
-const commonWords = 'yl-a2';
+/// Common words up to level A2, then up to B1, which belong to no chapter of
+/// the course. Sorts after the chapters (kk, kt), and A2 before B1.
+const commonWords = {'yl-a2', 'yl-b1'};
 
 /// Adds starter-deck cards that are not there yet. Existing cards are never
 /// overwritten: they hold the learner's schedule, edits and deletions.
@@ -136,11 +136,23 @@ Future<void> seedVocab(RadaDb db) async {
   ];
   OfficialWords.list = OfficialWords.parse(
       await rootBundle.loadString('assets/seed/levels.txt'));
+  // Only what is missing: with thousands of words, trying them all again would
+  // slow every start.
+  final id = db.vocabItems.id;
+  final there = {
+    for (final r in await (db.selectOnly(db.vocabItems)..addColumns([id])).get())
+      r.read(id)
+  };
+  final missing = [
+    for (final c in cards)
+      if (!there.contains(c.id)) c
+  ];
+  if (missing.isEmpty) return;
   await db.batch((b) {
     b.insertAll(
       db.vocabItems,
       [
-        for (final c in cards)
+        for (final c in missing)
           VocabItemsCompanion.insert(
             id: c.id,
             et: c.et,

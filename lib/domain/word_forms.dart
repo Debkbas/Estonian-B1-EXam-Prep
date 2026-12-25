@@ -63,8 +63,10 @@ WordForms _parse(String line) {
   return WordForms(f[0], kind, [for (final x in f.skip(2)) x.split('/')]);
 }
 
-bool formRight(String given, List<String> right) => right.contains(
-    given.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' '));
+bool formRight(String given, List<String> right) {
+  final g = given.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+  return right.any((r) => r.toLowerCase() == g);
+}
 
 /// Days until the next time, after 1, 2, 3 … right answers in a row.
 const formSteps = [1, 3, 7, 16, 35, 90];

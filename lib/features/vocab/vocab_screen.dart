@@ -167,8 +167,8 @@ class _VocabScreenState extends State<VocabScreen> {
         scrollable: true,
         title: Text(l.t('About these words', 'Nendest sõnadest')),
         content: Text([
-          l.t('New words come from your course chapter first, then the most common ones up to level A2.',
-              'Uued sõnad tulevad kõigepealt kursuse peatükist, siis sagedasemad A2-taseme sõnad.'),
+          l.t('New words come from your course chapter first, then the most common ones: first up to level A2, then up to B1.',
+              'Uued sõnad tulevad kõigepealt kursuse peatükist, siis sagedasemad sõnad: kõigepealt A2-, siis B1-taseme omad.'),
           l.t('The translations and sentences were written by AI for Rada. An automatic grammar check read them, a native speaker did not. Tap a word to correct it.',
               'Tõlked ja näitelaused kirjutas tehisintellekt. Neid on kontrollinud grammatikaprogramm, mitte emakeelne kõneleja. Vea parandamiseks puuduta sõna.'),
           'Eesti keele A1-, A2- ja B1-taseme sõnavara loend © Eesti Keele Instituut 2018 (CC BY 4.0). '

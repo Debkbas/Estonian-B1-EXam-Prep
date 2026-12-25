@@ -12,6 +12,14 @@ Future<void> settle(WidgetTester tester) async {
   }
 }
 
+/// Waits for something that has to load first, like the whole word list, which
+/// takes longer on a busy computer. At most about 10 seconds.
+Future<void> settleUntil(WidgetTester tester, Finder what) async {
+  for (var i = 0; i < 80 && what.evaluate().isEmpty; i++) {
+    await settle(tester);
+  }
+}
+
 /// Real fonts, so text is as wide in tests as on a device.
 Future<void> loadFonts() async {
   final root = Platform.environment['FLUTTER_ROOT'];

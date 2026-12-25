@@ -193,7 +193,7 @@ class _TranslationSheetState extends State<_TranslationSheet> {
     if (!mounted) return;
     if (known != null) {
       // A common word whose turn may be months away can be added to come next.
-      if (known.chapterId == commonWords && known.srs.isNew) {
+      if (commonWords.contains(known.chapterId) && known.srs.isNew) {
         if (_en.text.isEmpty) setState(() => _en.text = known.en);
       } else {
         setState(() => _known = known);

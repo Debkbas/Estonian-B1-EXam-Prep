@@ -183,21 +183,21 @@ void main() {
     expect(find.byType(AlertDialog), findsNothing);
 
     await tap(tester, find.byIcon(Icons.add));
-    await tester.enterText(find.widgetWithText(TextField, 'Eesti'), 'ometi');
+    await tester.enterText(find.widgetWithText(TextField, 'Eesti'), 'kassikuld');
     await tester.pump();
     await tester.tapAt(beside);
     await settle(tester);
     expect(find.text('Leave without saving?'), findsOneWidget);
     await tap(tester, find.text('Keep going'));
-    expect(find.text('ometi'), findsOneWidget);
-    await tester.enterText(find.widgetWithText(TextField, 'English'), 'yet');
+    expect(find.text('kassikuld'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, 'English'), 'pyrite');
     await tester.pump();
     await tester.tap(find.text('Save'));
     await tester.tap(find.text('Save'), warnIfMissed: false);
     await settle(tester);
     expect(find.byType(AlertDialog), findsNothing);
     final cards = (await tester.runAsync(VocabRepo(repo).all))!;
-    expect(cards.where((c) => c.et == 'ometi'), hasLength(1));
+    expect(cards.where((c) => c.et == 'kassikuld'), hasLength(1));
   });
 
   group('study time', () {

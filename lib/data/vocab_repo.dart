@@ -80,7 +80,7 @@ class VocabRepo {
     return {
       ...trail.doneChapterIds,
       if (trail.currentChapter != null) trail.currentChapter!.id,
-      commonWords,
+      ...commonWords,
     };
   }
 
@@ -114,7 +114,8 @@ class VocabRepo {
         .where((c) => c.srs.isNew && (c.isOwn || open.contains(c.chapterId)))
         // Added by the learner before Rada had it.
         .where((c) =>
-            c.chapterId != commonWords || !own.contains(c.et.toLowerCase()))
+            !commonWords.contains(c.chapterId) ||
+            !own.contains(c.et.toLowerCase()))
         .take(room < 0 ? 0 : room)
         .toList();
     return (due: due, fresh: fresh);

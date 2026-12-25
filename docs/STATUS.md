@@ -1,4 +1,4 @@
-# Rada — status, 25 Dec 2026 (v0.12.0)
+# Rada — status, 25 Dec 2026 (v0.13.0)
 
 Passes refer to `REVIEW-2026-11.md` §6.
 
@@ -38,6 +38,9 @@ Passes refer to `REVIEW-2026-11.md` §6.
 - **All words up to A2** (v0.12.0): 1,647 common words from the official list, each with a translation and a sentence, after the course words.
 - **An honest Words bar** (v0.12.0): mastered words out of the official B1 list, with a line at A2. Before, it was out of Rada's own 373.
 - **Twice the exam practice** (v0.12.0): 16 speaking topics, 16 phone-call cards, 12 listening and 12 reading exercises.
+
+- **The whole official list up to B1** (v0.13.0): 2,340 more words with a translation and a sentence, after those up to A2. Every word that the Words bar counts can now be learned in Rada.
+- **Word forms for the common words** (v0.13.0): 3,417 more, on the cards and in the drill.
 
 ### Found and fixed along the way
 
@@ -135,25 +138,25 @@ Earlier:
 - **Misheard sounds need two occurrences and similar words.** A word heard as something quite different says nothing about one sound.
 - **No training of the three sound lengths.** The offline voice says the second and third length alike (*linna* "of the town" and "into the town"), so it would teach something wrong. It needs recordings of people.
 - **The plan depends on this morning, not on the last tap.** Practice done today only ticks things off; it does not change what was picked. Reading aloud appears once it has been used, since it needs Whisper.
-- **Word forms are built in for the starter deck only.** They were written by hand and compared with Vabamorf. Words the learner adds get none: guessing them on the device would sometimes teach a wrong form.
+- **Word forms are built in, not worked out on the device.** The 344 of the course were written by hand and compared with Vabamorf. The 3,417 for the common words come from Vabamorf, were read through, and corrected where it took the wrong one of two words that look alike (*palk*, *koor*) or where a word does not change (*valmis*). Words the learner adds get none: guessing would sometimes teach a wrong form.
+- **No forms for** participles used as adjectives (*tuntud*) and long numbers (*kakskümmend*), which have up to four right forms each.
 - **Verbs said of things** (*toimuma*, *algama*) are drilled as *see toimub*, not *ma toimun*.
 - **Reading practice counts for the weekly plan, not for readiness**, like listening.
 
 - **Common words come after the course's**, in the order of frequency that the list gives, and share the same daily limit. A word the learner added is not offered again. A tapped word that is still waiting its turn can be added, and then comes next.
 - **The Words bar counts different words**: 4,338 up to B1 and 1,937 up to A2. The institute prints 4,455 and 2,005, because it lists some words more than once. Only mastered words count (FSRS expects them to hold for three weeks), including the learner's own if the list has them.
-- **Common words have no word forms yet.** The forms drill still covers 344 course words.
+- **B1 words wait for those up to A2.** One that is needed earlier can be added by tapping it in a text.
+- **Rada only adds the words that are missing** when it opens, instead of trying all of them again.
 
 ## Left to do
 
 | What | Why it waits |
 |---|---|
 | Cloud speech-to-text for the phone away from home (M5) | Left out on purpose: another account, and your voice goes to another company. Add it if live conversation away from home is missed. |
-| The other 2,400 words up to B1 | Second step, once the A2 words have been used for a while |
-| Forms for the common words | They need the same care as the first 344 |
 | 2028 exam dates | Harno publishes them around the end of 2027 |
 | Offline course copy (M4) | Parked: lowest value per hour |
 
 ## Needs a person
 
-- A native speaker's look at `vocab.tsv`, `common.tsv`, `forms.tsv`, `speaking.json`, `listening.json`, `reading.json` and `missions.json` in `assets/seed/`. All but `forms.tsv` went through Tartu's grammar check or a spelling check only.
+- A native speaker's look at `vocab.tsv`, `common.tsv`, `forms.tsv`, `speaking.json`, `listening.json`, `reading.json` and `missions.json` in `assets/seed/`. All but `forms.tsv`, which was compared with Vabamorf, went through Tartu's grammar check or a spelling check only.
 - On real devices: a notification sound during a recording on Android, the speaking drill with a real voice and Whisper, the offline voice (download, sound, memory on an older phone), the course page keeps its login, microphone + Whisper, Claude replies, a full spoken exam, a phone paired with the Mac over Wi-Fi, the daily reminder (also after a restart), the menu bar and closing the window, sharing a postcard, the pause on the real course pages, choosing a file to import or to listen to, the exam reminders, sync against a real Supabase project.

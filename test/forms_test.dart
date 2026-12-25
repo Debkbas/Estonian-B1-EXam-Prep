@@ -27,16 +27,36 @@ void main() {
   setUpAll(loadFonts);
   final forms = parseForms(seedFile('forms.tsv'));
 
-  test('every inflected starter word has its forms', () {
-    final deck = {for (final c in parseVocabSeed(seedFile('vocab.tsv'))) c.et};
-    expect(forms.keys.toSet().difference(deck), isEmpty);
-    expect(deck.difference(forms.keys.toSet()), hasLength(lessThan(35)));
+  test('inflected words have their forms', () {
+    Set<String> words(String file) =>
+        {for (final c in parseVocabSeed(seedFile(file))) c.et};
+    final course = words('vocab.tsv'), common = words('common.tsv');
+    final having = forms.keys.toSet();
+    expect(having.difference({...course, ...common}), isEmpty);
+    expect(course.difference(having), hasLength(lessThan(35)));
+    // Adverbs and the like have none, nor do long numbers and participles.
+    final verbs = {for (final w in common) if (w.endsWith('ma') && w.length > 4) w};
+    expect(verbs.difference(having).difference({
+      'tema', 'teema', 'firma', 'summa', 'draama', 'pidžaama', 'kliima',
+      'ilma', 'niisama', 'iiveldama', 'müristama', //
+    }), isEmpty);
+    expect(having.intersection(common), hasLength(greaterThan(3300)));
+    // Two words that look alike, and what the tool got wrong.
+    expect(forms['laup']!.line, 'lauba, laupa');
+    expect(forms['vastu pidama']!.line,
+        'vastu pidada, pean vastu, pidasin vastu');
+    expect(forms['pidama']!.line, 'pidada, pean, pidin / pidasin');
+    expect(forms['juhtuma']!.line, 'juhtuda, juhtub, juhtus');
+    expect(formRight('id-kaardi', forms['ID-kaart']!.forms.first), isTrue);
+    for (final w in ['valmis', 'rikkis', 'tuntud', 'kakskümmend']) {
+      expect(forms[w], isNull, reason: w);
+    }
     expect(forms['raamat']!.line, 'raamatu, raamatut');
     expect(forms['lugema']!.line, 'lugeda, loen, lugesin');
     for (final f in forms.values) {
       expect(f.asks(const L10n('both')), hasLength(f.forms.length));
       for (final x in f.forms.expand((x) => x)) {
-        expect(x, matches(RegExp(r'^[a-zõäöüšž]+( [a-zõäöü]+)?$')),
+        expect(x, matches(RegExp(r'^[A-Za-zõäöüšž-]+( [a-zõäöü]+)?$')),
             reason: f.word);
         expect(formRight(' ${x.toUpperCase()} ', [x]), isTrue);
       }

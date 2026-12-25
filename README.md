@@ -23,7 +23,7 @@ Everything the app needs is entered in-app — there is no `.env`:
 
 ### Words
 
-The deck has 2,020 words. 373 of them follow the 29 course chapters: a chapter's words open when you reach it. The other 1,647 are the rest of the official list up to level A2, the most frequent first; they fill what is left of the day's ten new words (adjustable). Reviews are scheduled with FSRS. In the speech studio, tap the list icon next to a correction to turn it into a "fix this sentence" card.
+The deck has 4,360 words. 373 of them follow the 29 course chapters: a chapter's words open when you reach it. The others are the rest of the official list up to level B1: first the 1,647 up to A2, then 2,340 more, each group with the most frequent first. They fill what is left of the day's ten new words (adjustable). Reviews are scheduled with FSRS. In the speech studio, tap the list icon next to a correction to turn it into a "fix this sentence" card.
 
 The deck is `vocab.tsv` (course) and `common.tsv` (common words) in `assets/seed`, one tab-separated line per word. Translations and sentences were written by AI for this app and went through automatic checks, but no native speaker has proofread them; any card can be edited in the app.
 
@@ -59,7 +59,7 @@ A card on the home screen leads to three kinds of practice.
 - **My mistakes** collects every correction from your letters, grammar checks, conversations, rehearsals and speaking exams, sorted by kind (after a number, word order, -ma or -da…). Up to ten short drills a day come from your own sentences. A right answer comes back after 1, 3, 7, 16 and 35 days. If a correction was wrong, remove it with one tap.
 - **Listening** has twelve built-in exercises, and your own model (Claude or LM Studio) writes as many new ones as you like. As in the exam, you read the questions, hear the text twice and answer; then you can read it, tap words and replay single lines.
 - **Reading** works the same way: twelve built-in texts (notices, emails, adverts, articles) and new ones from your own model. You can tap words once you have checked your answers.
-- **Word forms** asks for *raamatu, raamatut* or *lugeda, loen, lugesin*, for words you have met in your deck. What you get right comes back later and later. The forms are also on the back of each card.
+- **Word forms** asks for *raamatu, raamatut* or *lugeda, loen, lugesin*, for words you have met in your deck; 3,761 of them have forms. What you get right comes back later and later. The forms are also on the back of each card.
 - **Missions** are things to do in Estonian outside the app, such as a pharmacy visit or a call to the doctor. Learn the phrases, rehearse with your model in the other role, do it for real, and note how it went. What you could not say is translated and goes into your deck. You can add a situation of your own.
 
 ### Today's plan

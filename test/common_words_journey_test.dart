@@ -79,8 +79,14 @@ void main() {
       await settle(tester);
       await tester.enterText(find.byType(TextField), 'arbuus');
       await settle(tester);
-      expect(find.text('watermelon'), findsOneWidget);
+      await settleUntil(tester, find.text('watermelon · arbuusi, arbuusi'));
+      expect(find.text('watermelon · arbuusi, arbuusi'), findsOneWidget);
       await shot(tester, 'cw-$lang-2-list');
+      // A B1 word with its forms.
+      await tester.enterText(find.byType(TextField), 'nõukogu');
+      await settle(tester);
+      expect(find.textContaining('nõukogu, nõukogu'), findsOneWidget);
+      await shot(tester, 'cw-$lang-2-b1');
       await tester.tap(find.byIcon(Icons.info_outline));
       await settle(tester);
       expect(find.textContaining('CC BY 4.0'), findsOneWidget);
@@ -95,6 +101,7 @@ void main() {
                   repo: repo, tokens: vaikus, l: l, nlp: nlp)))));
       await tester.tap(find.byType(TapText));
       await settle(tester);
+      await settleUntil(tester, find.text('watermelon'));
       expect(find.text('watermelon'), findsOneWidget);
       await shot(tester, 'cw-$lang-4-tap');
       await tester.tap(find.byIcon(Icons.playlist_add));
@@ -102,6 +109,17 @@ void main() {
       final next = (await tester.runAsync(vocab.session))!;
       expect(next.first.et, 'arbuus');
       expect(next.where((c) => c.et == 'arbuus'), hasLength(1));
+
+      // A B1 word is far off as well, so it can be added too.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(page(Scaffold(
+          body: Center(
+              child: TapText('nõukogu',
+                  repo: repo, tokens: vaikus, l: l, nlp: nlp)))));
+      await tester.tap(find.byType(TapText));
+      await settle(tester);
+      await settleUntil(tester, find.byIcon(Icons.playlist_add));
+      expect(find.byIcon(Icons.playlist_add), findsOneWidget);
     });
   }
 }
