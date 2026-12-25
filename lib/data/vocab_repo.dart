@@ -1,8 +1,10 @@
 import 'dart:convert';
+import 'dart:math' show max;
 
 import 'package:crypto/crypto.dart' show sha256;
 import 'package:drift/drift.dart';
 
+import '../domain/catch_up.dart';
 import '../domain/corrections.dart';
 import '../domain/dates.dart';
 import '../domain/official_words.dart';
@@ -13,6 +15,10 @@ import 'repo.dart';
 import 'seed_loader.dart' show commonWords;
 
 const nextSource = 'next';
+
+/// Like [nextSource], for a word that the quick check has asked about.
+const learnSource = 'learn';
+
 
 extension VocabItemSrs on VocabItem {
   SrsState get srs => SrsState(
@@ -31,15 +37,28 @@ extension VocabItemSrs on VocabItem {
   /// `source`, which syncs with the text.
   bool get isNext => source == nextSource && srs.isNew;
 
+  /// Not asked about in the quick check yet.
+  bool get isUnchecked => isWaiting && source != learnSource;
+
   /// One of Rada's words that has not come up yet and may not for months.
   bool get isWaiting => !isOwn && srs.isNew && !isNext;
 }
 
 class DeckStats {
-  final int due;
+  final int due; // today's, without [catchUp]'s later ones
   final int fresh; // new cards still offered today
   final int learned; // seen at least once
   final int mastered;
+
+  /// Said to be known, and not checked yet.
+  final int claimed;
+
+  /// Words the quick check can still ask about.
+  final int unchecked;
+
+  /// Set while reviews from a break are spread over several days.
+  final CatchUp? catchUp;
+
   /// Mastered words of the official list up to B1.
   final int official;
   final int reviewedToday;
@@ -49,6 +68,9 @@ class DeckStats {
     required this.fresh,
     required this.learned,
     required this.mastered,
+    required this.claimed,
+    required this.unchecked,
+    required this.catchUp,
     required this.official,
     required this.reviewedToday,
     required this.left,
@@ -100,24 +122,103 @@ class VocabRepo {
         ..where((r) => r.deleted.equals(false)))
       .get();
 
-  int _introducedToday(List<ReviewLogData> logs, DateTime now) {
+  Set<String> _introducedToday(List<ReviewLogData> logs, DateTime now) {
     final first = <String, DateTime>{};
+    final claimed = {
+      for (final r in logs)
+        if (r.rating == claimRating) r.vocabItemId
+    };
     for (final r in logs) {
+      if (claimed.contains(r.vocabItemId)) continue;
       final seen = first[r.vocabItemId];
       if (seen == null || r.reviewedAt.isBefore(seen)) {
         first[r.vocabItemId] = r.reviewedAt;
       }
     }
     final today = dayOf(now);
-    return first.values.where((d) => !d.isBefore(today)).length;
+    return {
+      for (final e in first.entries)
+        if (!e.value.isBefore(today)) e.key
+    };
   }
 
-  Future<({List<VocabItem> due, List<VocabItem> fresh, WordsLeft left})> _pick(
+  /// Words answered on each day.
+  Map<DateTime, Set<String>> _reviewed(List<ReviewLogData> logs) {
+    final days = <DateTime, Set<String>>{};
+    for (final r in logs) {
+      if (r.rating == claimRating) continue;
+      (days[dayOf(r.reviewedAt)] ??= {}).add(r.vocabItemId);
+    }
+    return days;
+  }
+
+  /// Splits [due] when far more has piled up than on a normal day. The count
+  /// starts from this morning's pile, so it stays the same during the day.
+  ({List<VocabItem> due, List<VocabItem> later, CatchUp? catchUp}) _portion(
+      List<VocabItem> cards,
+      List<VocabItem> due,
+      List<ReviewLogData> logs,
+      Set<String> introduced,
+      int perDay,
+      DateTime now) {
+    final days = _reviewed(logs);
+    final today = dayOf(now);
+    final done = {...?days.remove(today)}..removeAll(introduced);
+    final before = days.keys.where((d) => d.isBefore(today)).toList()..sort();
+    final portion = dailyPortion(perDay: perDay, usual: [
+      for (final d in before.reversed.take(10)) days[d]!.length
+    ]);
+    final settled = due
+        .where((c) => c.srs.isKnown && !done.contains(c.id))
+        .toList();
+    if (!isPile(settled.length + done.length, portion)) {
+      return (due: due, later: const [], catchUp: null);
+    }
+    final chance = {for (final c in settled) c.id: recall(c.srs, now)};
+    settled.sort((a, b) => chance[a.id]!.compareTo(chance[b.id]!));
+    final room = max(0, portion - done.length);
+    final later = settled.skip(room).toList();
+    final held = {for (final c in later) c.id};
+    final coming = List.filled(maxCatchUpDays, 0);
+    for (final c in cards) {
+      if (c.fsrsDue == null || held.contains(c.id)) continue;
+      final day = daysBetween(now, c.fsrsDue!);
+      if (day >= 1 && day <= coming.length) coming[day - 1]++;
+    }
+    return (
+      due: [
+        // In the middle of being learned: these come back within minutes.
+        ...due.where((c) => !c.srs.isKnown || done.contains(c.id)),
+        ...settled.take(room),
+      ],
+      later: later,
+      catchUp: CatchUp(
+          later: later.length,
+          portion: portion,
+          days: daysToCatchUp(later.length, portion, coming)),
+    );
+  }
+
+  Future<
+      ({
+        List<VocabItem> due,
+        List<VocabItem> later,
+        List<VocabItem> fresh,
+        WordsLeft left,
+        CatchUp? catchUp
+      })> _pick(
       List<VocabItem> cards, List<ReviewLogData> logs, DateTime now) async {
-    final due = cards.where((c) => isDue(c.srs, now)).toList()
-      ..sort((a, b) => a.fsrsDue!.compareTo(b.fsrsDue!));
+    final perDay = await newPerDay();
+    final introduced = _introducedToday(logs, now);
+    final part = _portion(
+        cards,
+        cards.where((c) => isDue(c.srs, now)).toList()
+          ..sort((a, b) => a.fsrsDue!.compareTo(b.fsrsDue!)),
+        logs,
+        introduced,
+        perDay,
+        now);
     final open = await _openChapters();
-    final room = (await newPerDay()) - _introducedToday(logs, now);
     final own = {
       for (final c in cards)
         if (c.isOwn && !c.isCorrection) c.et.trim().toLowerCase()
@@ -132,7 +233,9 @@ class VocabRepo {
     ];
     final asked = coming.where((c) => c.isNext).toList()
       ..sort((a, b) => a.updatedAt.compareTo(b.updatedAt));
-    final today = room < 0 ? 0 : room;
+    // New words would only add to the pile.
+    final today =
+        part.catchUp != null ? 0 : max(0, perDay - introduced.length);
     final fresh = [
       ...asked,
       ...coming.where((c) =>
@@ -150,13 +253,21 @@ class VocabRepo {
       b1: coming.length,
       today: today,
     );
-    return (due: due, fresh: fresh, left: left);
+    return (
+      due: part.due,
+      later: part.later,
+      fresh: fresh,
+      left: left,
+      catchUp: part.catchUp
+    );
   }
 
-  /// Today's cards: everything due, then a limited number of new ones.
-  Future<List<VocabItem>> session({DateTime? now}) async {
+  /// Today's cards: the ones due, then a limited number of new ones. After a
+  /// break, [everything] adds the reviews meant for the next days.
+  Future<List<VocabItem>> session(
+      {DateTime? now, bool everything = false}) async {
     final p = await _pick(await all(), await _logs(), now ?? DateTime.now());
-    return [...p.due, ...p.fresh];
+    return [...p.due, if (everything) ...p.later, ...p.fresh];
   }
 
   Future<DeckStats> stats({DateTime? now}) async {
@@ -170,12 +281,18 @@ class VocabRepo {
       fresh: p.fresh.length,
       learned: cards.where((c) => !c.srs.isNew).length,
       mastered: cards.where(isMastered).length,
+      claimed: cards.where((c) => c.srs.isClaimed).length,
+      unchecked: cards.where((c) => c.isUnchecked).length,
+      catchUp: p.catchUp,
       official: {
         for (final c in cards)
           if (isMastered(c) && !c.isCorrection && OfficialWords.list.contains(c.et))
             c.et.trim().toLowerCase()
       }.length,
-      reviewedToday: logs.where((r) => !r.reviewedAt.isBefore(today)).length,
+      reviewedToday: logs
+          .where((r) =>
+              r.rating != claimRating && !r.reviewedAt.isBefore(today))
+          .length,
       left: p.left,
     );
   }
@@ -206,7 +323,42 @@ class VocabRepo {
   }
 
   /// Stores [next] (one of `outcomes(card.srs, now)`) and logs the answer.
-  Future<GradedCard> grade(VocabItem card, Grade grade, SrsState next) async {
+  Future<GradedCard> grade(VocabItem card, Grade grade, SrsState next) =>
+      _answer(card, grade.name, next);
+
+  /// The learner knows this new word already: it takes no place among the
+  /// day's new ones and comes back once, weeks later, to be checked.
+  Future<GradedCard> claim(VocabItem card, {DateTime? now}) async {
+    now ??= DateTime.now();
+    final planned = await (_db.select(_db.vocabItems)
+          ..where((v) =>
+              v.deleted.equals(false) &
+              v.fsrsState.equals('review') &
+              v.fsrsDue.isBiggerThanValue(now!)))
+        .get();
+    final day = checkDay([
+      for (final c in planned)
+        if (c.srs.isClaimed) c.fsrsDue!
+    ], now);
+    return _answer(card, claimRating, SrsState.claimed(now, day));
+  }
+
+  /// Takes back [claim], at any time before the check.
+  Future<void> learnAfterAll(VocabItem card, {DateTime? now}) async {
+    final at = _after(await byId(card.id), now ?? DateTime.now());
+    await _db.transaction(() async {
+      await _setReview(card.id, const SrsState(), at);
+      await (_db.update(_db.reviewLog)
+            ..where((r) =>
+                r.vocabItemId.equals(card.id) & r.rating.equals(claimRating)))
+          .write(ReviewLogCompanion(
+              deleted: const Value(true), updatedAt: Value(at)));
+      if (!card.isOwn) await learnNext(card, now: at);
+    });
+  }
+
+  Future<GradedCard> _answer(
+      VocabItem card, String rating, SrsState next) async {
     final now = next.lastReview!;
     final logId = 'rev-${now.microsecondsSinceEpoch}-${card.id}';
     await _db.transaction(() async {
@@ -215,7 +367,7 @@ class VocabRepo {
             id: logId,
             vocabItemId: card.id,
             reviewedAt: now,
-            rating: grade.name,
+            rating: rating,
             createdAt: Value(now),
             updatedAt: Value(now),
           ));
@@ -286,12 +438,20 @@ class VocabRepo {
         .firstOrNull;
   }
 
+  /// The words of the quick check, in the order in which they would come up.
+  Future<List<VocabItem>> unchecked() async =>
+      [for (final c in await all()) if (c.isUnchecked) c];
+
   /// Offers one of Rada's words before all other new ones.
-  Future<void> learnNext(VocabItem card, {DateTime? now}) async {
+  Future<void> learnNext(VocabItem card, {DateTime? now}) =>
+      mark(card, nextSource, now: now);
+
+  /// [source] says how the learner wants a word of Rada's to come up.
+  Future<void> mark(VocabItem card, String? source, {DateTime? now}) async {
     final at = _after(await byId(card.id), now ?? DateTime.now());
     await (_db.update(_db.vocabItems)..where((v) => v.id.equals(card.id)))
         .write(VocabItemsCompanion(
-            source: const Value(nextSource),
+            source: Value(source),
             editedAt: Value(at),
             updatedAt: Value(at)));
   }

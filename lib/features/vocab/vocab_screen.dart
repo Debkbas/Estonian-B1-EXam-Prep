@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/db.dart';
 import '../../data/forms_repo.dart';
 import '../../data/vocab_repo.dart';
+import '../../domain/catch_up.dart';
+import '../../domain/dates.dart';
 import '../../domain/exam_dates.dart';
 import '../../domain/l10n.dart';
 import '../../domain/srs.dart';
@@ -12,9 +14,10 @@ import '../../theme/tokens.dart';
 import '../shared/leave_guard.dart';
 import '../shared/tap_text.dart' show KnownWord;
 import '../speech/speech_config.dart';
+import 'known_check_screen.dart';
 import 'review_screen.dart';
 
-enum _Filter { all, due, learning, mastered, own }
+enum _Filter { all, due, learning, mastered, claimed, own }
 
 /// The deck at a glance: what is waiting, how far along, every word.
 class VocabScreen extends StatefulWidget {
@@ -114,7 +117,19 @@ class _VocabScreenState extends State<VocabScreen> {
       ..showSnackBar(SnackBar(content: Text(text), action: action));
   }
 
-  Future<void> _review() async {
+  Future<void> _check() async {
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => KnownCheckScreen(
+        vocab: widget.vocab,
+        tokens: widget.tokens,
+        l: widget.l,
+        speak: _speak,
+      ),
+    ));
+    _load();
+  }
+
+  Future<void> _review({bool everything = false}) async {
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => ReviewScreen(
         vocab: widget.vocab,
@@ -123,6 +138,7 @@ class _VocabScreenState extends State<VocabScreen> {
         speak: _speak,
         prepare: _prepare,
         englishFirst: _englishFirst,
+        everything: everything,
       ),
     ));
     _load();
@@ -167,6 +183,13 @@ class _VocabScreenState extends State<VocabScreen> {
         onSave: (et, en, exEt, exEn) => widget.vocab.save(
             existing: card, et: et, en: en, exampleEt: exEt, exampleEn: exEn),
         onDelete: card == null ? null : () => _delete(card),
+        onKnown: card == null || card.isCorrection
+            ? null
+            : card.srs.isNew
+                ? () => widget.vocab.claim(card)
+                : card.srs.isClaimed
+                    ? () => widget.vocab.learnAfterAll(card)
+                    : null,
       ),
     );
     _load();
@@ -184,6 +207,10 @@ class _VocabScreenState extends State<VocabScreen> {
               'Uued sõnad tulevad kõigepealt kursuse peatükist, siis sagedasemad sõnad: kõigepealt A2-, siis B1-taseme omad.'),
           l.t('The dates count on you learning new words every day. They say when each word has come up once; knowing it takes a few more weeks of reviews.',
               'Kuupäevad kehtivad, kui õpid uusi sõnu iga päev. Selleks ajaks on iga sõna korra ette tulnud; selgeks saab see mõne nädala kordamisega.'),
+          l.t('A word you mark as known takes no place among the new ones. It comes back once, three weeks later or more, and counts as mastered if you remember it then.',
+              'Sõna, mille märgid tuttavaks, ei võta uue sõna kohta. Seda kontrollitakse üks kord, kolme nädala pärast või hiljem. Kui see on siis meeles, loetakse see selgeks.'),
+          l.t('After a break, the waiting reviews are spread over several days. The words you are closest to forgetting come first.',
+              'Pärast pausi jagatakse ootavad kordamised mitme päeva peale. Kõigepealt tulevad sõnad, mis hakkavad ununema.'),
           l.t('The translations and sentences were written by AI for Rada. An automatic grammar check read them, a native speaker did not. Tap a word to correct it.',
               'Tõlked ja näitelaused kirjutas tehisintellekt. Neid on kontrollinud grammatikaprogramm, mitte emakeelne kõneleja. Vea parandamiseks puuduta sõna.'),
           'Eesti keele A1-, A2- ja B1-taseme sõnavara loend © Eesti Keele Instituut 2018 (CC BY 4.0). '
@@ -205,7 +232,10 @@ class _VocabScreenState extends State<VocabScreen> {
       final keep = switch (_filter) {
         _Filter.all => true,
         _Filter.due => isDue(c.srs, now),
-        _Filter.learning => !c.srs.isNew && !VocabRepo.isMastered(c),
+        _Filter.learning => !c.srs.isNew &&
+            !c.srs.isClaimed &&
+            !VocabRepo.isMastered(c),
+        _Filter.claimed => c.srs.isClaimed,
         _Filter.mastered => VocabRepo.isMastered(c),
         _Filter.own => c.isOwn,
       };
@@ -277,6 +307,7 @@ class _VocabScreenState extends State<VocabScreen> {
                         (_Filter.due, 'Due', 'Korrata'),
                         (_Filter.learning, 'Learning', 'Õpin'),
                         (_Filter.mastered, 'Mastered', 'Selged'),
+                        (_Filter.claimed, 'Known before', 'Tuttavad'),
                         (_Filter.own, 'Mine', 'Minu'),
                       ])
                         Padding(
@@ -329,7 +360,7 @@ class _VocabScreenState extends State<VocabScreen> {
           Row(children: [
             number(s.due, 'due', 'korrata', s.due > 0 ? t.warning : t.success),
             number(s.fresh, 'new today', 'uut täna', t.accent),
-            number(s.learned - s.mastered, 'learning', 'õpin', t.textPrimary),
+            number(s.learned - s.mastered - s.claimed, 'learning', 'õpin', t.textPrimary),
             number(s.mastered, 'mastered', 'selged', t.success),
           ]),
           const SizedBox(height: 10),
@@ -344,6 +375,7 @@ class _VocabScreenState extends State<VocabScreen> {
               onPressed: s.waiting == 0 ? null : _review,
             ),
           ),
+          if (s.catchUp case final c?) _catchUp(t, l, c),
           Row(children: [
             Expanded(
               child: MergeSemantics(
@@ -375,15 +407,80 @@ class _VocabScreenState extends State<VocabScreen> {
               ]),
             ),
           ]),
-          ..._pace(t, l, s.left),
+          ..._pace(t, l, s.left, s.catchUp?.days ?? 0),
+          if (s.unchecked > 0)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                icon: const Icon(Icons.done_all, size: 20),
+                label: Text(l.one('Mark words you know already',
+                    'Märgi sõnad, mida juba tead')),
+                onPressed: _check,
+              ),
+            ),
+          if (s.claimed > 0)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                  l.one(
+                      s.claimed == 1
+                          ? '1 word marked as known. It comes back once, to check.'
+                          : '${s.claimed} words marked as known. Each comes back once, to check.',
+                      s.claimed == 1
+                          ? '1 sõna on märgitud tuttavaks. Seda kontrollitakse hiljem üks kord.'
+                          : '${s.claimed} sõna on märgitud tuttavaks. Igaüht kontrollitakse hiljem üks kord.'),
+                  style: TextStyle(fontSize: 13, color: t.textSecondary)),
+            ),
         ]),
       ),
     );
   }
 
+  /// After a break: how the pile is spread, and the way around it.
+  Widget _catchUp(RadaTokens t, L10n l, CatchUp c) {
+    final n = c.later, tomorrow = c.days == 1;
+    final many = c.days >= maxCatchUpDays;
+    final paused = _newPerDay > 0;
+    final words = [
+      if (n == 0)
+        l.one('You have caught up.', 'Kõik on korratud.')
+      else
+        l.one(
+            '${n == 1 ? '1 more review waits' : '$n more reviews wait'} for the next days, about ${c.portion} a day.',
+            'Järgmisteks päevadeks jääb veel $n sõna, umbes ${c.portion} päevas.'),
+      if (paused)
+        tomorrow
+            ? l.one('New words come again tomorrow.',
+                'Uued sõnad tulevad jälle homme.')
+            : many
+                ? l.one(
+                    'New words wait until then.', 'Uued sõnad ootavad seni.')
+                : l.one('New words come again in about ${c.days} days.',
+                    'Uued sõnad tulevad jälle umbes ${c.days} päeva pärast.'),
+    ].join(' ');
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        children: [
+          Text(words, style: TextStyle(fontSize: 13, color: t.textPrimary)),
+          if (n > 0)
+            TextButton(
+              onPressed: () => _review(everything: true),
+              child: Text(l.one('Do them all now', 'Korda kõik kohe')),
+            ),
+        ],
+      ),
+    );
+  }
+
   /// When all words will have come up, and what the exam date asks for.
-  List<Widget> _pace(RadaTokens t, L10n l, WordsLeft left) {
-    final now = DateTime.now();
+  /// New words start again in [pause] days.
+  List<Widget> _pace(RadaTokens t, L10n l, WordsLeft left, int pause) {
+    final today = DateTime.now();
+    // allSeen counts from the day before the first new words.
+    final now = pause == 0 ? today : addDays(today, pause - 1);
     final et = l.mode == 'et';
     final style = TextStyle(fontSize: 13, color: t.textSecondary);
     if (left.b1 == 0) return const [];
@@ -461,7 +558,10 @@ class _VocabScreenState extends State<VocabScreen> {
         : isDue(srs, now)
             ? (l.mode == 'et' ? 'korrata' : 'due', t.warning)
             : (
-                intervalLabel(now, srs.due!, estonian: l.mode == 'et'),
+                [
+                  if (srs.isClaimed) l.one('known', 'tuttav'),
+                  intervalLabel(now, srs.due!, estonian: l.mode == 'et'),
+                ].join(' · '),
                 VocabRepo.isMastered(c) ? t.success : t.accent
               );
     return ListTile(
@@ -498,6 +598,9 @@ class _CardDialog extends StatefulWidget {
   final Future<void> Function(String et, String en, String exEt, String exEn)
       onSave;
   final Future<void> Function()? onDelete;
+
+  /// Marks a new word as known, or takes that back.
+  final Future<void> Function()? onKnown;
   const _CardDialog(
       {required this.l,
       required this.tokens,
@@ -505,7 +608,8 @@ class _CardDialog extends StatefulWidget {
       this.known,
       required this.onNext,
       required this.onSave,
-      this.onDelete});
+      this.onDelete,
+      this.onKnown});
 
   @override
   State<_CardDialog> createState() => _CardDialogState();
@@ -533,8 +637,10 @@ class _CardDialogState extends State<_CardDialog> {
       _exEt.text != (widget.card?.exampleEt ?? '') ||
       _exEn.text != (widget.card?.exampleEn ?? '');
 
-  Future<void> _save() => _close(
-      () => widget.onSave(_et.text, _en.text, _exEt.text, _exEn.text));
+  Future<void> _store() =>
+      widget.onSave(_et.text, _en.text, _exEt.text, _exEn.text);
+
+  Future<void> _save() => _close(_store);
 
   Future<void> _close(Future<void> Function() save) async {
     if (_saving) return;
@@ -599,6 +705,21 @@ class _CardDialogState extends State<_CardDialog> {
                       : 'English'),
               field(_exEt, l.t('Example (Estonian)', 'Näide (eesti)')),
               field(_exEn, l.t('Example (English)', 'Näide (inglise)')),
+              if (widget.onKnown != null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: _changed && !_valid
+                        ? null
+                        : () => _close(() async {
+                              if (_changed) await _store();
+                              await widget.onKnown!();
+                            }),
+                    child: Text(widget.card!.srs.isNew
+                        ? l.t('I know this word already', 'Tean seda sõna juba')
+                        : l.t('Learn it after all', 'Õpin seda siiski')),
+                  ),
+                ),
             ]),
           ),
         ),

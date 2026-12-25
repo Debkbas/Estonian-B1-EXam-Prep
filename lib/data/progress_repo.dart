@@ -22,12 +22,15 @@ class ProgressRepo {
         .get();
 
     final cards = {for (final v in await VocabRepo(repo).all()) v.id: v};
-    final reviews = <String, List<({DateTime at, Grade grade})>>{};
+    final reviews = <String, List<({DateTime at, Grade? grade})>>{};
     for (final r in await (db.select(db.reviewLog)
           ..where((r) => r.deleted.equals(false)))
         .get()) {
       final grade = Grade.values.asNameMap()[r.rating];
-      if (grade == null || !cards.containsKey(r.vocabItemId)) continue;
+      if (grade == null && r.rating != claimRating ||
+          !cards.containsKey(r.vocabItemId)) {
+        continue;
+      }
       (reviews[r.vocabItemId] ??= []).add((at: r.reviewedAt, grade: grade));
     }
 

@@ -7,6 +7,9 @@ import 'dates.dart';
 
 enum Grade { again, hard, good, easy }
 
+/// In the review log, where a grade would be: the learner knew the word.
+const claimRating = 'known';
+
 /// A card's memory state, independent of the database row.
 class SrsState {
   final String state; // new | learning | review | relearning
@@ -27,11 +30,43 @@ class SrsState {
 
   bool get isNew => state == 'new';
 
+  /// A word the learner says they know. One right answer, weeks later, makes
+  /// it count as mastered; until then it stays just below that.
+  SrsState.claimed(DateTime now, DateTime this.due)
+      : state = 'review',
+        step = null,
+        stability = _claimedStability,
+        difficulty = outcomes(const SrsState(), now)[Grade.easy]!.difficulty,
+        lastReview = now;
+
+  /// Not checked yet. No answer leads to exactly this stability.
+  bool get isClaimed => isKnown && stability == _claimedStability;
+
   /// Graduated from the learning steps: spaced in days, not minutes.
   bool get isKnown => state == 'review';
 }
 
+const _claimedStability = 20.0;
+
 final _scheduler = fsrs.Scheduler();
+
+fsrs.Card _card(SrsState s) => fsrs.Card(
+      cardId: 0,
+      state: switch (s.state) {
+        'review' => fsrs.State.review,
+        'relearning' => fsrs.State.relearning,
+        _ => fsrs.State.learning,
+      },
+      step: s.state == 'review' ? null : (s.step ?? 0),
+      stability: s.isNew ? null : s.stability,
+      difficulty: s.isNew ? null : s.difficulty,
+      due: s.due?.toUtc(),
+      lastReview: s.lastReview?.toUtc(),
+    );
+
+/// How likely the answer is still remembered, 0 to 1.
+double recall(SrsState s, DateTime now) =>
+    _scheduler.getCardRetrievability(_card(s), currentDateTime: now.toUtc());
 
 /// The outcome of every possible answer at [now]. The buttons show these
 /// intervals and the chosen one is stored as is, so the label is never a guess
@@ -40,21 +75,8 @@ Map<Grade, SrsState> outcomes(SrsState s, DateTime now) =>
     {for (final g in Grade.values) g: _review(s, g, now)};
 
 SrsState _review(SrsState s, Grade grade, DateTime now) {
-  final card = fsrs.Card(
-    cardId: 0,
-    state: switch (s.state) {
-      'review' => fsrs.State.review,
-      'relearning' => fsrs.State.relearning,
-      _ => fsrs.State.learning,
-    },
-    step: s.state == 'review' ? null : (s.step ?? 0),
-    stability: s.isNew ? null : s.stability,
-    difficulty: s.isNew ? null : s.difficulty,
-    due: s.due?.toUtc(),
-    lastReview: s.lastReview?.toUtc(),
-  );
   final next = _scheduler
-      .reviewCard(card, fsrs.Rating.values[grade.index],
+      .reviewCard(_card(s), fsrs.Rating.values[grade.index],
           reviewDateTime: now.toUtc())
       .card;
   return SrsState(

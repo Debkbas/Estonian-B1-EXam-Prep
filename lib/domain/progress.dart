@@ -84,7 +84,7 @@ List<double?> weeklyMean(
 /// When words became known, worked out by running the review log through the
 /// scheduler again: the deck itself only holds today's state.
 List<({DateTime at, int change})> knownHistory(
-    Map<String, List<({DateTime at, Grade grade})>> reviews,
+    Map<String, List<({DateTime at, Grade? grade})>> reviews,
     double knownDays) {
   final out = <({DateTime at, int change})>[];
   for (final log in reviews.values) {
@@ -92,7 +92,10 @@ List<({DateTime at, int change})> knownHistory(
     var state = const SrsState();
     var known = false;
     for (final r in log) {
-      state = outcomes(state, r.at)[r.grade]!;
+      final grade = r.grade; // null: marked as known
+      state = grade == null
+          ? SrsState.claimed(r.at, r.at)
+          : outcomes(state, r.at)[grade]!;
       final now = state.isKnown && state.stability >= knownDays;
       if (now != known) out.add((at: r.at, change: now ? 1 : -1));
       known = now;

@@ -10,6 +10,7 @@ import '../domain/full_mock.dart';
 import '../domain/milestones.dart';
 import '../domain/readiness.dart';
 import '../domain/speaking_exam.dart';
+import '../domain/srs.dart' show claimRating;
 import '../services/secret_store.dart';
 import 'db.dart';
 
@@ -366,15 +367,20 @@ class Repo {
     final monday = postcardMonday(at);
     final end = addDays(monday, 7);
     final first = <String, DateTime>{};
+    final claimed = <String>{}; // not new to the learner
     for (final r in await (db.select(db.reviewLog)
           ..where((r) => r.deleted.equals(false))
           ..orderBy([(r) => OrderingTerm.asc(r.reviewedAt)]))
         .get()) {
       first.putIfAbsent(r.vocabItemId, () => r.reviewedAt);
+      if (r.rating == claimRating) claimed.add(r.vocabItemId);
     }
     final ids = [
       for (final e in first.entries)
-        if (!e.value.isBefore(monday) && e.value.isBefore(end)) e.key
+        if (!e.value.isBefore(monday) &&
+            e.value.isBefore(end) &&
+            !claimed.contains(e.key))
+          e.key
     ];
     final words = await (db.select(db.vocabItems)
           ..where((v) =>

@@ -1,4 +1,4 @@
-# Rada — status, 25 Dec 2026 (v0.14.0)
+# Rada — status, 25 Dec 2026 (v0.15.0)
 
 Passes refer to `REVIEW-2026-11.md` §6.
 
@@ -45,7 +45,14 @@ Passes refer to `REVIEW-2026-11.md` §6.
 - **A word pace for the exam** (v0.14.0): the Words screen says when all words up to A2 and up to B1 will have come up, and how many new ones a day it takes to be done a month before the exam. One tap switches to that number.
 - **No more double words** (v0.14.0): adding a word that Rada has already (with +, in a text or in a mission) shows its card and offers it as the next new one. Before, that made a second card. An own card is still possible, for another meaning.
 
+- **Skip the words you know** (v0.15.0): a quick check goes through the coming words, one tap each. Known ones take no place among the day's new words, the A2 and B1 dates move closer, and each comes back once, after three weeks or more, to be checked. New words have the same button in a review. Every answer can be undone, also later in the word's window.
+- **A gentle return after a break** (v0.15.0): when far more reviews wait than on a normal day, they are spread over several days and new words pause until then. The Words screen says for about how long; one tap gives them all at once.
+
 ### Found and fixed along the way
+
+v0.15.0:
+
+- **The Mac app of v0.14.0 was built but not published**: the upload to its branch failed. All four uploads now try up to five times (`.github/push.sh`).
 
 v0.11.2:
 
@@ -150,6 +157,8 @@ Earlier:
 - **The Words bar counts different words**: 4,338 up to B1 and 1,937 up to A2. The institute prints 4,455 and 2,005, because it lists some words more than once. Only mastered words count (FSRS expects them to hold for three weeks), including the learner's own if the list has them.
 - **B1 words wait for those up to A2.** One that is needed earlier can be asked for with + or by tapping it in a text. The card is marked `next` in `source`, which syncs already, so the database stays as it is.
 - **Rada never suggests more than 30 new words a day**, since each one brings several reviews. If the exam date asks for more, it says so, and that the exam can be passed without every word.
+- **A word marked as known is not counted as mastered** until it was remembered at its check. It starts with a stability of 20 days, just below the 21 that count. Nothing else in the database says so, and the review log notes `known` instead of a grade, so sync needs no change. At most 15 checks are planned for one day.
+- **After a break, a day's portion** is five times the new words a day, at least 50, or the usual number of the last ten study days if that is higher. Up to one and a half portions are done in one go. In a simulation of breaks from 4 to 30 days, spreading the pile cost no more words than doing it at once, and the order made no clear difference; the ones closest to forgetting come first.
 - **Rada only adds the words that are missing** when it opens, instead of trying all of them again.
 
 ## Left to do

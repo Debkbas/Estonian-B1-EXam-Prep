@@ -9,6 +9,7 @@ import '../../domain/srs.dart';
 import '../../domain/word_forms.dart';
 import '../../theme/tokens.dart';
 import '../shared/tap_text.dart';
+import 'card_time.dart';
 
 /// One review sitting (spec §4.3). Phone: big thumb-reach buttons.
 /// Mac: space shows the answer, 1–4 grade it, Z undoes, S speaks.
@@ -26,6 +27,9 @@ class ReviewScreen extends StatefulWidget {
   /// Show English first and ask for the Estonian.
   final bool englishFirst;
 
+  /// After a break: all waiting reviews, not only today's portion.
+  final bool everything;
+
   const ReviewScreen({
     super.key,
     required this.vocab,
@@ -34,6 +38,7 @@ class ReviewScreen extends StatefulWidget {
     required this.speak,
     this.prepare,
     this.englishFirst = false,
+    this.everything = false,
   });
 
   @override
@@ -43,16 +48,13 @@ class ReviewScreen extends StatefulWidget {
 class _ReviewScreenState extends State<ReviewScreen> {
   List<VocabItem>? _queue;
   Map<String, WordForms> _forms = const {};
-  final List<({GradedCard card, List<VocabItem> queue, bool missed})>
+  final List<
+          ({GradedCard card, List<VocabItem> queue, bool missed, bool claimed})>
       _history = [];
   Map<Grade, SrsState>? _outcomes; // set once the answer is shown
-  DateTime _shownAt = DateTime.now();
-  int _studySeconds = 0;
+  late final _time = CardTime(widget.vocab.repo);
   bool _busy = false;
   String? _speakError;
-
-  /// A card left open longer than this was a break, not study.
-  static const _maxSecondsPerCard = 60;
 
   @override
   void initState() {
@@ -60,9 +62,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
     FormsRepo(widget.vocab.repo).all().then((forms) {
       if (mounted) setState(() => _forms = forms);
     });
-    widget.vocab.session().then((cards) {
+    widget.vocab.session(everything: widget.everything).then((cards) {
       if (mounted) setState(() => _queue = List.of(cards));
-      _shownAt = DateTime.now();
+      _time.shown();
       _prepare();
     });
   }
@@ -81,15 +83,31 @@ class _ReviewScreenState extends State<ReviewScreen> {
     setState(() => _outcomes = outcomes(card.srs, DateTime.now()));
   }
 
-  /// Study minutes are saved as they build up, so closing the app
-  /// mid-session loses less than a minute.
-  Future<void> _countTime() async {
-    final seconds = DateTime.now().difference(_shownAt).inSeconds;
-    _studySeconds += seconds.clamp(0, _maxSecondsPerCard);
-    if (_studySeconds >= 60) {
-      final minutes = _studySeconds ~/ 60;
-      _studySeconds %= 60;
-      await widget.vocab.repo.logActivity(minutes, 'vocab');
+  /// A new word that the learner knows already: another one takes its place.
+  Future<void> _claim() async {
+    final card = _card;
+    if (card == null || !card.srs.isNew || card.isCorrection || _busy) return;
+    _busy = true;
+    try {
+      final before = List.of(_queue!);
+      final graded = await widget.vocab.claim(card);
+      await _time.answered();
+      final session = await widget.vocab.session();
+      if (!mounted) return;
+      final had = {for (final c in before) c.id};
+      setState(() {
+        _history.add(
+            (card: graded, queue: before, missed: false, claimed: true));
+        _queue!.removeAt(0);
+        _queue!.addAll(
+            session.where((c) => c.srs.isNew && !had.contains(c.id)));
+        _outcomes = null;
+        _speakError = null;
+        _time.shown();
+      });
+      _prepare();
+    } finally {
+      _busy = false;
     }
   }
 
@@ -101,18 +119,22 @@ class _ReviewScreenState extends State<ReviewScreen> {
     try {
       final before = List.of(_queue!);
       final graded = await widget.vocab.grade(card, g, next);
-      await _countTime();
+      await _time.answered();
       final updated = await widget.vocab.byId(card.id);
       if (!mounted) return;
       setState(() {
-        _history
-            .add((card: graded, queue: before, missed: g == Grade.again));
+        _history.add((
+          card: graded,
+          queue: before,
+          missed: g == Grade.again,
+          claimed: false
+        ));
         _queue!.removeAt(0);
         // Still in the minute-spaced steps: comes back later this sitting.
         if (!next.isKnown && updated != null) _queue!.add(updated);
         _outcomes = null;
         _speakError = null;
-        _shownAt = DateTime.now();
+        _time.shown();
       });
       _prepare();
     } finally {
@@ -130,7 +152,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       setState(() {
         _queue = last.queue;
         _outcomes = null;
-        _shownAt = DateTime.now();
+        _time.shown();
       });
     } finally {
       _busy = false;
@@ -150,10 +172,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
   }
 
   Future<void> _leave() async {
-    if (_studySeconds >= 30) {
-      _studySeconds = 0;
-      await widget.vocab.repo.logActivity(1, 'vocab');
-    }
+    await _time.leave();
     if (mounted) Navigator.of(context).pop();
   }
 
@@ -182,6 +201,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
           const SingleActivator(LogicalKeyboardKey.digit4): () =>
               _grade(Grade.easy),
           const SingleActivator(LogicalKeyboardKey.keyZ): _undo,
+          const SingleActivator(LogicalKeyboardKey.keyK): _claim,
           const SingleActivator(LogicalKeyboardKey.keyS): () {
             if (card != null && _estonianVisible(card)) _speak(card.et);
           },
@@ -346,16 +366,28 @@ class _ReviewScreenState extends State<ReviewScreen> {
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
-            child: shown
-                ? _gradeButtons(t, l)
-                : ConstrainedBox(
-                    constraints: const BoxConstraints(
-                        minWidth: double.infinity, minHeight: 56),
-                    child: FilledButton(
-                      onPressed: _reveal,
-                      child: Text(l.t('Show answer', 'Näita vastust')),
-                    ),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              if (c.srs.isNew && !c.isCorrection)
+                Tooltip(
+                  message: l.t('Known before (K)', 'Varem teada (K)'),
+                  child: TextButton(
+                    onPressed: _claim,
+                    child: Text(l.t(
+                        'I know this word already', 'Tean seda sõna juba')),
                   ),
+                ),
+              if (shown)
+                _gradeButtons(t, l)
+              else
+                ConstrainedBox(
+                  constraints: const BoxConstraints(
+                      minWidth: double.infinity, minHeight: 56),
+                  child: FilledButton(
+                    onPressed: _reveal,
+                    child: Text(l.t('Show answer', 'Näita vastust')),
+                  ),
+                ),
+            ]),
           ),
         ),
       ],
@@ -401,7 +433,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
   }
 
   Widget _finished(RadaTokens t, L10n l) {
-    final right = _history.where((h) => !h.missed).length;
+    final answers = _history.where((h) => !h.claimed).length;
+    final right = _history.where((h) => !h.claimed && !h.missed).length;
+    final claimed = _done - answers;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -417,11 +451,18 @@ class _ReviewScreenState extends State<ReviewScreen> {
                     : l.t('Done for today', 'Tänaseks valmis'),
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.titleLarge),
-            if (_done > 0) ...[
+            if (answers > 0) ...[
               const SizedBox(height: 4),
               Text(
-                  l.t('$right of $_done ${_done == 1 ? 'answer' : 'answers'} remembered',
-                      '$_done vastusest $right meeles'),
+                  l.t('$right of $answers ${answers == 1 ? 'answer' : 'answers'} remembered',
+                      '$answers vastusest $right meeles'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: t.textSecondary)),
+            ],
+            if (claimed > 0) ...[
+              const SizedBox(height: 4),
+              Text(
+                  l.t('$claimed known already', '$claimed juba teada'),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: t.textSecondary)),
             ],

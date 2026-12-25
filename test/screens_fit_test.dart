@@ -35,6 +35,7 @@ import 'package:rada/features/vault/mock_task.dart';
 import 'package:rada/features/vault/vault_screen.dart';
 import 'package:rada/features/vault/writing_mock_screen.dart';
 import 'package:rada/features/vocab/forms_screen.dart';
+import 'package:rada/features/vocab/known_check_screen.dart';
 import 'package:rada/features/vocab/review_screen.dart';
 import 'package:rada/features/vocab/vocab_screen.dart';
 import 'package:rada/theme/themes.dart';
@@ -192,6 +193,11 @@ void main() {
           await tester.tap(find.byType(FilledButton));
           await look('$state review back');
         }
+        await show('$state check', KnownCheckScreen(
+            vocab: vocab, tokens: theme, l: l, speak: (_) async => throw 'x'));
+        await tester.tap(find.byIcon(Icons.volume_up));
+        await tester.sendKeyEvent(LogicalKeyboardKey.space);
+        await look('$state check meaning');
         await show('$state forms', FormsScreen(repo: forms, tokens: theme, l: l));
         if (find.byType(TextField).evaluate().isNotEmpty) {
           for (var i = 0; i < 2; i++) {
@@ -224,6 +230,9 @@ void main() {
       await all('empty');
       await data();
       await all('full');
+      await tester.runAsync(() => afterBreak(vocab, 300));
+      await show('break vocab', VocabScreen(
+          vocab: vocab, tokens: theme, l: l, speak: (_) async {}));
 
       final drills = (await tester.runAsync(mistakes.all))!;
       for (final m in drills) {

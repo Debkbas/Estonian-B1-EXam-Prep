@@ -1,11 +1,13 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:rada/data/db.dart';
 import 'package:rada/data/repo.dart';
 import 'package:rada/data/seed_loader.dart';
 import 'package:rada/data/vocab_repo.dart';
+import 'package:rada/domain/dates.dart';
 import 'package:rada/services/sync_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
@@ -22,6 +24,35 @@ Future<RadaDb> seededDb() async {
 }
 
 VocabRepo vocabOf(RadaDb db) => VocabRepo(Repo(db));
+
+/// Leaves [n] words of the deck last seen a month ago and due since; the later
+/// in the deck, the shakier.
+Future<List<VocabItem>> afterBreak(VocabRepo vocab, int n,
+    [DateTime? at]) async {
+  final now = at ?? DateTime.now(), db = vocab.repo.db;
+  final cards = (await vocab.unchecked()).take(n).toList();
+  await db.batch((b) {
+    for (final (i, c) in cards.indexed) {
+      b.update(
+          db.vocabItems,
+          VocabItemsCompanion(
+              fsrsState: const Value('review'),
+              fsrsStability: Value(20.52 - i * 0.05),
+              fsrsDifficulty: const Value(5),
+              fsrsLastReview: Value(addDays(now, -30)),
+              fsrsDue: Value(addDays(now, -10))),
+          where: (v) => v.id.equals(c.id));
+      b.insert(
+          db.reviewLog,
+          ReviewLogCompanion.insert(
+              id: 'met-${c.id}',
+              vocabItemId: c.id,
+              reviewedAt: addDays(now, -40 + i % 10),
+              rating: 'good'));
+    }
+  });
+  return cards;
+}
 
 String seedFile(String name) => File('assets/seed/$name').readAsStringSync();
 

@@ -33,6 +33,8 @@ jobs:
           echo "CI_STATUS=$status" >> "$GITHUB_ENV"
           exit $status
       - name: Publish log to ci-logs branch
+        env:
+          GH_TOKEN: ${{ github.token }}
         if: always()
         run: |
           mkdir -p /tmp/cilogs
@@ -41,7 +43,7 @@ jobs:
           cd /tmp/cilogs && git init -q -b ci-logs
           git config user.name ci && git config user.email ci@local
           git add -A && git commit -qm "quality run ${GITHUB_RUN_NUMBER} (${GITHUB_SHA})"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ci-logs
+          "$GITHUB_WORKSPACE/.github/push.sh" ci-logs
 
   # Native projects (android/, macos/) are committed — generated once by a CI
   # bootstrap on 2026-11-01 with permissions/entitlements applied. The Android
@@ -70,13 +72,15 @@ jobs:
           hdiutil create -volname Rada -srcfolder dmgroot -ov -format UDZO Rada.dmg
           ls -lh Rada.dmg
       - name: Publish to dist-macos branch
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/dist && cp Rada.dmg /tmp/dist/
           echo "run=${GITHUB_RUN_NUMBER} sha=$(git rev-parse HEAD)" > /tmp/dist/STATUS
           cd /tmp/dist && git init -q -b dist-macos
           git config user.name ci && git config user.email ci@local
           git add -A && git commit -qm "Rada.dmg run ${GITHUB_RUN_NUMBER}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" dist-macos
+          "$GITHUB_WORKSPACE/.github/push.sh" dist-macos
 
   # ---------------------------------------------------------- build-android
   build-android:
@@ -108,6 +112,8 @@ jobs:
           set -o pipefail
           flutter build apk --release 2>&1 | tee android-build.log
       - name: Publish build log
+        env:
+          GH_TOKEN: ${{ github.token }}
         if: always()
         run: |
           mkdir -p /tmp/blog && cp android-build.log /tmp/blog/android.log 2>/dev/null || echo "no log" > /tmp/blog/android.log
@@ -115,8 +121,10 @@ jobs:
           cd /tmp/blog && git init -q -b ci-logs-android
           git config user.name ci && git config user.email ci@local
           git add -A && git commit -qm "android build log run ${GITHUB_RUN_NUMBER}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ci-logs-android
+          "$GITHUB_WORKSPACE/.github/push.sh" ci-logs-android
       - name: Publish to dist-android branch
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           # GitHub refuses files over 100 MB.
           test $(stat -c %s build/app/outputs/flutter-apk/app-release.apk) -lt 99000000
@@ -125,4 +133,4 @@ jobs:
           cd /tmp/dist && git init -q -b dist-android
           git config user.name ci && git config user.email ci@local
           git add -A && git commit -qm "rada.apk run ${GITHUB_RUN_NUMBER}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" dist-android
+          "$GITHUB_WORKSPACE/.github/push.sh" dist-android

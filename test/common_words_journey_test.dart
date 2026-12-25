@@ -179,7 +179,7 @@ void main() {
           vocab: vocab, tokens: vaikus, l: l, speak: (_) async {})));
       await settleUntil(tester, seen);
       expect(find.textContaining('104'), findsOneWidget);
-      expect(find.byType(TextButton), findsNothing);
+      expect(find.textContaining(RegExp(r'^(Switch to|Vali) \d')), findsNothing);
       await shot(tester, 'pace-$lang-5-many');
     });
   }
