@@ -6,6 +6,7 @@ import '../domain/corrections.dart';
 import '../domain/mistakes.dart';
 import 'db.dart';
 import 'repo.dart';
+import 'seed_loader.dart' show seedTimestamp;
 import 'vocab_repo.dart';
 
 /// Every correction Rada has shown, kept as rows of practice_sessions so that
@@ -16,6 +17,10 @@ class MistakeRepo {
 
   RadaDb get _db => repo.db;
   static const mode = 'mistake';
+
+  /// Setting: older texts have been searched. Cleared when more of them arrive
+  /// by sync or import.
+  static const historyRead = 'mistakes_from_history';
 
   /// The same mistake in the same sentence is one row, however often the text
   /// is checked. One that was dismissed stays dismissed.
@@ -32,7 +37,8 @@ class MistakeRepo {
               payloadJson: Value(
                   Mistake.encode(c, source: source, verified: verified)),
               createdAt: Value(now),
-              updatedAt: Value(now),
+              // Answers and removals from the other device are always newer.
+              updatedAt: Value(seedTimestamp),
             ),
             mode: InsertMode.insertOrIgnore,
           );
@@ -76,7 +82,7 @@ class MistakeRepo {
   /// Letters, exams and cards from before Rada kept mistakes. Once per device,
   /// and harmless to repeat.
   Future<void> _fromHistory() async {
-    if (await repo.getSetting('mistakes_from_history') == '1') return;
+    if (await repo.getSetting(historyRead) == '1') return;
     final letters = await (_db.select(_db.practiceSessions)
           ..where((p) => p.mode.equals('write') & p.deleted.equals(false)))
         .get();
@@ -105,7 +111,7 @@ class MistakeRepo {
           verified: v.source == 'correction',
           at: v.createdAt);
     }
-    await repo.setSetting('mistakes_from_history', '1');
+    await repo.setSetting(historyRead, '1');
   }
 
   /// Saved as "before → after (word → word)", one per line.

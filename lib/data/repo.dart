@@ -99,7 +99,8 @@ class Repo {
         ));
   }
 
-  Future<Map<DateTime, int>> minutesByDay({int days = 120}) async {
+  /// Ten years, as far as a streak is followed.
+  Future<Map<DateTime, int>> minutesByDay({int days = 3650}) async {
     final since = DateTime.now().subtract(Duration(days: days));
     final rows = await (db.select(db.activityLog)
           ..where((a) => a.date.isBiggerThanValue(since) &
@@ -107,7 +108,7 @@ class Repo {
         .get();
     final map = <DateTime, int>{};
     for (final r in rows) {
-      final d = DateTime(r.date.year, r.date.month, r.date.day);
+      final d = storedDay(r.date);
       map[d] = (map[d] ?? 0) + r.minutes;
     }
     return map;
@@ -155,7 +156,14 @@ class Repo {
           ..where((e) => e.deleted.equals(false))
           ..orderBy([(e) => OrderingTerm.asc(e.examDate)]))
         .get();
-    return rows.isEmpty ? null : rows.first;
+    final plan = rows.firstOrNull;
+    final consultation = plan?.consultationDate;
+    return plan?.copyWith(
+      examDate: storedDay(plan.examDate),
+      registrationDeadline: storedDay(plan.registrationDeadline),
+      consultationDate:
+          Value(consultation == null ? null : storedDay(consultation)),
+    );
   }
 
   // ---- exam vault (M2) --------------------------------------------------------
@@ -257,7 +265,8 @@ class Repo {
     for (final a in spoken) {
       if (a.detailJson == null) continue;
       if ((jsonDecode(a.detailJson!) as Map)['mode'] != 'converse') continue;
-      replies[a.date] = (replies[a.date] ?? 0) + 1;
+      final day = storedDay(a.date);
+      replies[day] = (replies[day] ?? 0) + 1;
     }
     final conversation = replies.entries
         .where((e) => e.value >= conversationReplies)
@@ -276,7 +285,7 @@ class Repo {
     // Kept once earned: raising the daily goal must not take it away.
     var missed = DateTime.tryParse(await getSetting('milestone_missed') ?? '');
     if (missed == null) {
-      missed = firstSurvivedMiss(await minutesByDay(days: 3650), goal);
+      missed = firstSurvivedMiss(await minutesByDay(), goal);
       if (missed != null) {
         await setSetting('milestone_missed', missed.toIso8601String());
       }

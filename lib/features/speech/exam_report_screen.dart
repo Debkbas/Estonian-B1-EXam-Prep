@@ -154,8 +154,14 @@ class _ExamReportScreenState extends State<ExamReportScreen> {
     final comments = feedback == null || corrections.isEmpty
         ? feedback
         : feedback
-            .substring(0,
-                feedback.toUpperCase().indexOf(RegExp(r'[\s*#]*CORRECTIONS')))
+            .substring(
+                0,
+                (RegExp(r'^[\s*#]*CORRECTIONS',
+                                multiLine: true, caseSensitive: false)
+                            .firstMatch(feedback) ??
+                        RegExp(r'CORRECTIONS', caseSensitive: false)
+                            .firstMatch(feedback))!
+                    .start)
             .trim();
 
     return Scaffold(
@@ -189,7 +195,7 @@ class _ExamReportScreenState extends State<ExamReportScreen> {
                   Text(l.t('Reading your answers…', 'Loen vastuseid…')),
                   const SizedBox(height: 8),
                   const LinearProgressIndicator(),
-                ] else if (comments != null) ...[
+                ] else if (comments != null && _written == null) ...[
                   SelectableText(comments,
                       contextMenuBuilder: translateMenu(
                           widget.repo, t, l, const TartuNlp())),
@@ -201,6 +207,10 @@ class _ExamReportScreenState extends State<ExamReportScreen> {
                           : l.t('Written by a local model from the text; not verified. Pronunciation is not judged.',
                               'Kohalik mudel, kontrollimata. Hääldust ei hinnatud.'),
                       style: TextStyle(color: t.textSecondary, fontSize: 13)),
+                  if (_unwritten.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    _writeButton(l),
+                  ],
                 ] else if (_written != null) ...[
                   Text(l.t(
                       'Turning your answers into text… $_written of ${_written! + _unwritten.length}',
@@ -213,11 +223,7 @@ class _ExamReportScreenState extends State<ExamReportScreen> {
                           'Vastused on ainult salvestatud.'),
                       style: TextStyle(color: t.textSecondary)),
                   const SizedBox(height: 8),
-                  FilledButton.icon(
-                    icon: const Icon(Icons.subject),
-                    label: Text(l.short('Turn into text', 'Tee tekstiks')),
-                    onPressed: _writeOut,
-                  ),
+                  _writeButton(l),
                 ] else if (!_r.hasText)
                   Text(
                       l.t('There is no text to comment on. Listen to your answers below: did you answer in full sentences, and give a reason?',
@@ -266,6 +272,12 @@ class _ExamReportScreenState extends State<ExamReportScreen> {
       ),
     );
   }
+
+  Widget _writeButton(L10n l) => FilledButton.icon(
+        icon: const Icon(Icons.subject),
+        label: Text(l.short('Turn into text', 'Tee tekstiks')),
+        onPressed: _writeOut,
+      );
 
   Widget _card(List<Widget> children) => Card(
         child: Padding(

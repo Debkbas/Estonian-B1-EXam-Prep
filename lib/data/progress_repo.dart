@@ -36,7 +36,7 @@ class ProgressRepo {
       if (a.kind != 'speech' || a.detailJson == null) continue;
       final d = jsonDecode(a.detailJson!) as Map;
       if (d['mode'] != SpeakingRepo.mode || d['score'] is! num) continue;
-      spoken.add((at: a.date, score: (d['score'] as num).toDouble()));
+      spoken.add((at: storedDay(a.date), score: (d['score'] as num).toDouble()));
     }
 
     final fixed = <DateTime>[];
@@ -70,7 +70,8 @@ class ProgressRepo {
       words: knownHistory(reviews, masteredStabilityDays),
       wordsKnown: cards.values.where(VocabRepo.isMastered).length,
       minutes: [
-        for (final a in log) (at: a.date, kind: a.kind, minutes: a.minutes)
+        for (final a in log)
+          (at: storedDay(a.date), kind: a.kind, minutes: a.minutes)
       ],
       fixed: fixed..sort(),
       mistakesUnderway: underway,

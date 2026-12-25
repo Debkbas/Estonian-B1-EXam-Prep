@@ -1,4 +1,4 @@
-# Rada — status, 25 Dec 2026 (v0.10.0)
+# Rada — status, 25 Dec 2026 (v0.10.1)
 
 Passes refer to `REVIEW-2026-11.md` §6.
 
@@ -36,6 +36,16 @@ Passes refer to `REVIEW-2026-11.md` §6.
 - **One plan for today**: words, two or three pieces of practice that fit the minutes, and the course. It replaces "Today's goal".
 
 ### Found and fixed along the way
+
+v0.10.1 is a check of the whole app, with a test for each bug:
+
+- **Work that got lost**: a spoken exam was saved only at its end, a mock section or its letters only when handed in, and an unchecked letter not at all. All are now kept as they go. An answer given during a sync could be overwritten, and a removed mistake could come back.
+- **Things that were not true**: streaks stopped at 120 days; one time zone further west every day moved back by one; "7" heard as *seitse* counted as a mistake; 44.8 % was shown as 45 % beside "Below 45 %"; a speaking exam stopped early was ticked as done; time with the app hidden or left open overnight counted as study.
+- **The microphone** went on recording while the app was hidden, and on Android a notification sound could pause it for good.
+- **Freezes and double taps**: a one-word "word order" correction froze the app; a quick second tap could skip a word, save twice or close a screen.
+- **Large text and screen readers**: no cut-off text at twice the normal size on a small phone; answers say whether they are right.
+
+Earlier:
 
 - The speaking drill counted "7" for *seitse* and *kahe toaline* for *kahetoaline* as mistakes.
 - The Mac app stayed at an old version because GitHub had no Apple-chip machine free, several builds in a row. It is now built on their Intel Macs, for both chips.
@@ -112,4 +122,4 @@ Passes refer to `REVIEW-2026-11.md` §6.
 ## Needs a person
 
 - A native speaker's look at `vocab.tsv`, `forms.tsv`, `speaking.json`, `listening.json`, `reading.json` and `missions.json` in `assets/seed/`. The last three went through Tartu's grammar check only.
-- On real devices: the speaking drill with a real voice and Whisper, the offline voice (download, sound, memory on an older phone), the course page keeps its login, microphone + Whisper, Claude replies, a full spoken exam, a phone paired with the Mac over Wi-Fi, the daily reminder (also after a restart), the menu bar and closing the window, sharing a postcard, the pause on the real course pages, choosing a file to import or to listen to, the exam reminders, sync against a real Supabase project.
+- On real devices: a notification sound during a recording on Android, the speaking drill with a real voice and Whisper, the offline voice (download, sound, memory on an older phone), the course page keeps its login, microphone + Whisper, Claude replies, a full spoken exam, a phone paired with the Mac over Wi-Fi, the daily reminder (also after a restart), the menu bar and closing the window, sharing a postcard, the pause on the real course pages, choosing a file to import or to listen to, the exam reminders, sync against a real Supabase project.

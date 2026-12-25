@@ -1,5 +1,9 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rada/data/db.dart';
+import 'package:rada/data/mistake_repo.dart';
 import 'package:rada/data/vocab_repo.dart';
 import 'package:rada/domain/corrections.dart';
 import 'package:rada/domain/srs.dart';
@@ -91,5 +95,68 @@ void main() {
   test('being offline is an error, not a silent success', () async {
     remote.failing['progress_entries'] = Exception('offline');
     expect(syncMac.syncNow(), throwsException);
+  });
+
+  test('an answer given while a sync runs is not overwritten', () async {
+    final card = (await vocabOf(mac).session()).first;
+    await vocabOf(mac).save(existing: card, et: card.et, en: 'from the Mac');
+    await syncMac.syncNow();
+    // The phone has something to send, and the learner answers meanwhile.
+    await vocabOf(phone).save(et: 'ometi', en: 'yet');
+    remote.duringUpsert['vocab_items'] = () {
+      final at = DateTime.now().add(const Duration(seconds: 5));
+      return vocabOf(phone).grade(
+          card, Grade.easy, outcomes(card.srs, at)[Grade.easy]!);
+    };
+    await syncPhone.syncNow();
+    expect((await vocabOf(phone).byId(card.id))!.fsrsState, 'review');
+  });
+
+  test('a removed mistake stays removed when the other device finds it again',
+      () async {
+    const c = Correction('Ma lähen kool', 'Ma lähen kooli', 'case');
+    final onMac = MistakeRepo(vocabOf(mac).repo);
+    final onPhone = MistakeRepo(vocabOf(phone).repo);
+    await onMac.collect([c], source: 'talk', verified: true);
+    await onMac.setDismissed((await onMac.all()).single, true);
+    await Future<void>.delayed(const Duration(milliseconds: 1100));
+    await onPhone.collect([c], source: 'talk', verified: true);
+    for (final s in [syncMac, syncPhone, syncMac]) {
+      await s.syncNow();
+    }
+    expect(await onPhone.all(), isEmpty);
+    expect(await onMac.all(), isEmpty);
+  });
+
+  test('a new mistake reaches the other device, and its answer comes back',
+      () async {
+    const c = Correction('Ma lähen kool', 'Ma lähen kooli', 'case');
+    final onMac = MistakeRepo(vocabOf(mac).repo);
+    final onPhone = MistakeRepo(vocabOf(phone).repo);
+    await onMac.collect([c], source: 'talk', verified: true);
+    await syncMac.syncNow();
+    await syncPhone.syncNow();
+    final there = (await onPhone.all()).single;
+    await onPhone.setDismissed(there, true);
+    await syncPhone.syncNow();
+    await syncMac.syncNow();
+    expect(await onMac.all(), isEmpty);
+  });
+
+  test('letters from an older Rada bring their mistakes along', () async {
+    final onPhone = MistakeRepo(vocabOf(phone).repo);
+    expect(await onPhone.all(), isEmpty); // the home screen asks at once
+    await mac.into(mac.practiceSessions).insert(
+        PracticeSessionsCompanion.insert(
+            id: 'ps-1',
+            mode: 'write',
+            startedAt: DateTime(2026, 11, 3),
+            llmBackend: const Value('cloud'),
+            payloadJson: Value(jsonEncode({
+              'feedback': 'CORRECTIONS:\nMa lähen kool → Ma lähen kooli (case)'
+            }))));
+    await syncMac.syncNow();
+    await syncPhone.syncNow();
+    expect(await onPhone.all(), hasLength(1));
   });
 }

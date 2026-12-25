@@ -1,7 +1,9 @@
 import 'dart:math';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/db.dart';
 import '../../data/repo.dart';
 import '../../domain/l10n.dart';
 import '../../domain/speaking_exam.dart';
@@ -43,6 +45,7 @@ class _ExamScreenState extends State<ExamScreen> {
     typed: widget.typed,
     canTranscribe: widget.canTranscribe,
     canChat: widget.canChat,
+    onAnswer: _keep,
   );
   late final AppLifecycleListener _life;
   final _input = TextEditingController();
@@ -82,15 +85,40 @@ class _ExamScreenState extends State<ExamScreen> {
     if (mounted) setState(() {});
   }
 
+  bool _kept = false;
+  Future<void> _saving = Future.value();
+
+  void _keep(ExamRecord soFar) {
+    _kept = true;
+    _saving = _saving
+        .then((_) => widget.repo.saveSpeakingExam(soFar))
+        .catchError((_) {}); // tried again with the next answer
+  }
+
+  Future<void> _forget() async {
+    await _saving;
+    if (_kept) {
+      final db = widget.repo.db;
+      await (db.update(db.practiceSessions)
+            ..where((p) => p.id.equals(_exam.id)))
+          .write(PracticeSessionsCompanion(
+              payloadJson: const Value(null),
+              deleted: const Value(true),
+              updatedAt: Value(DateTime.now())));
+    }
+    await widget.host.deleteRecordings(_exam.id);
+  }
+
   Future<void> _run() async {
     final record = await _exam.run();
     if (record == null) {
-      await widget.host.deleteRecordings(_exam.id);
+      if (_exam.discarded || !_kept) await _forget();
       if (mounted) _leave(null);
       return;
     }
+    await _saving;
     await widget.repo.saveSpeakingExam(record);
-    final seconds = DateTime.now().difference(record.startedAt).inSeconds;
+    final seconds = _exam.spent.inSeconds;
     await widget.repo.logActivity(max(1, (seconds / 60).round()), 'speech',
         detail: {'mode': 'speaking_exam'});
     await widget.host.pruneRecordings();

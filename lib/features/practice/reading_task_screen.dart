@@ -3,7 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/practice_repo.dart';
 import '../../domain/l10n.dart';
 import '../../domain/listening.dart';
+import '../../domain/study_clock.dart';
 import '../../theme/tokens.dart';
+import '../shared/leave_guard.dart';
+import '../shared/study_watch.dart';
 import '../shared/tap_text.dart';
 import 'exercises_screen.dart' show exerciseKind;
 import 'question_view.dart';
@@ -15,19 +18,22 @@ class ReadingTaskScreen extends StatefulWidget {
   final ListenEntry entry;
   final RadaTokens tokens;
   final L10n l;
+  final StudyClock? clock;
   const ReadingTaskScreen(
       {super.key,
       required this.repo,
       required this.entry,
       required this.tokens,
-      required this.l});
+      required this.l,
+      this.clock});
 
   @override
   State<ReadingTaskScreen> createState() => _ReadingTaskScreenState();
 }
 
 class _ReadingTaskScreenState extends State<ReadingTaskScreen> {
-  DateTime _start = DateTime.now();
+  late final _clock = widget.clock ?? StudyClock();
+  bool _saving = false;
   final _scroll = ScrollController();
   late List<int?> _given = List.filled(_task.questions.length, null);
   bool _checked = false;
@@ -41,8 +47,14 @@ class _ReadingTaskScreenState extends State<ReadingTaskScreen> {
   }
 
   Future<void> _check() async {
-    await widget.repo.saveExercise(widget.entry, _given,
-        seconds: DateTime.now().difference(_start).inSeconds);
+    if (_saving || _checked) return;
+    _saving = true;
+    try {
+      await widget.repo
+          .saveExercise(widget.entry, _given, seconds: _clock.seconds);
+    } finally {
+      _saving = false;
+    }
     if (!mounted) return;
     setState(() => _checked = true);
     if (_scroll.hasClients) _scroll.jumpTo(0);
@@ -51,11 +63,19 @@ class _ReadingTaskScreenState extends State<ReadingTaskScreen> {
   void _again() => setState(() {
         _given = List.filled(_task.questions.length, null);
         _checked = false;
-        _start = DateTime.now();
+        _clock
+          ..reset()
+          ..touch();
       });
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => LeaveGuard(
+        unsaved: !_checked && _given.any((g) => g != null),
+        l: widget.l,
+        child: StudyWatch(clock: _clock, child: _page()),
+      );
+
+  Widget _page() => Scaffold(
         appBar: AppBar(title: Text(_task.title)),
         body: LayoutBuilder(builder: (context, box) {
           // Side by side where there is room, so that nothing scrolls away.
@@ -140,6 +160,7 @@ class _ReadingTaskScreenState extends State<ReadingTaskScreen> {
             given: _given[i],
             checked: _checked,
             tokens: widget.tokens,
+            l: widget.l,
             onPick: (n) => setState(() => _given[i] = n),
           ),
         if (!_checked)

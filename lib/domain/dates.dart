@@ -8,6 +8,11 @@ DateTime dayOf(DateTime d) => DateTime(d.year, d.month, d.day);
 DateTime addDays(DateTime d, int days) =>
     DateTime(d.year, d.month, d.day + days);
 
+/// The day a stored midnight stands for. It is kept as a moment, so after
+/// travelling west it reads as 23:00 the evening before.
+DateTime storedDay(DateTime midnight) =>
+    dayOf(midnight.add(const Duration(hours: 12)));
+
 /// Whole calendar days from [from] to [to] (tomorrow = 1), clock-change safe.
 int daysBetween(DateTime from, DateTime to) =>
     DateTime.utc(to.year, to.month, to.day)

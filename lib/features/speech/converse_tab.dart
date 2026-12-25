@@ -74,9 +74,21 @@ class _ConverseTabState extends State<ConverseTab>
   final _scroll = ScrollController();
   final List<ChatMsg> _history = [];
 
+  /// Answers of a local model, whose corrections are unverified even if the
+  /// settings have changed since.
+  final Set<ChatMsg> _unverified = {};
+
+  /// A hidden app must not go on listening.
+  late final _life = AppLifecycleListener(onHide: () {
+    if (_recording) _rec.pause().ignore();
+  }, onShow: () {
+    if (_recording) _rec.resume().ignore();
+  });
+
   @override
   void initState() {
     super.initState();
+    _life; // starts listening
     if (widget.opening.isEmpty) return;
     _history.add(ChatMsg('assistant', widget.opening));
     _say(widget.opening);
@@ -95,6 +107,7 @@ class _ConverseTabState extends State<ConverseTab>
 
   @override
   void dispose() {
+    _life.dispose();
     _rec.dispose();
     _input.dispose();
     _scroll.dispose();
@@ -128,15 +141,17 @@ class _ConverseTabState extends State<ConverseTab>
           verified: llm.backendLabel == 'cloud');
       if (!mounted) return;
       setState(() {
-        _history.add(ChatMsg('assistant', reply));
+        final msg = ChatMsg('assistant', reply);
+        _history.add(msg);
+        if (llm.backendLabel != 'cloud') _unverified.add(msg);
         _busy = false;
       });
       await widget.repo.logActivity(1, 'speech',
-          detail: {'mode': 'converse', 'backend': widget.config.llm.backendLabel});
+          detail: {'mode': 'converse', 'backend': llm.backendLabel});
       widget.onReply?.call(_history.where((m) => m.role == 'user').length);
       // speak only the Estonian part (before ---)
       final spoken = splitTutorReply(reply).reply;
-      if (spoken.isNotEmpty) await _say(spoken);
+      if (spoken.isNotEmpty && mounted && !_recording) await _say(spoken);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -175,15 +190,27 @@ class _ConverseTabState extends State<ConverseTab>
         });
       }
     } else {
-      if (!await _rec.hasPermission()) {
-        setState(() => _error = widget.l
-            .t('Microphone permission denied', 'Mikrofoni luba puudub'));
+      try {
+        if (!await _rec.hasPermission()) {
+          if (!mounted) return;
+          setState(() => _error = widget.l
+              .t('Microphone permission denied', 'Mikrofoni luba puudub'));
+          return;
+        }
+        // The tutor's voice must not end up in the learner's answer.
+        await widget.speaker.stop();
+        final dir = await getApplicationSupportDirectory();
+        await _rec.start(speechRecording,
+            path: '${dir.path}/converse.wav');
+      } catch (e) {
+        if (mounted) setState(() => _error = '$e');
         return;
       }
-      final dir = await getApplicationSupportDirectory();
-      await _rec.start(speechRecording,
-          path: '${dir.path}/converse.wav');
-      setState(() => _recording = true);
+      if (!mounted) return;
+      setState(() {
+        _recording = true;
+        _error = null;
+      });
     }
   }
 
@@ -307,7 +334,7 @@ class _ConverseTabState extends State<ConverseTab>
                 vocab: VocabRepo(widget.repo),
                 tokens: t,
                 l: widget.l,
-                verified: widget.config.llm.backendLabel == 'cloud',
+                verified: !_unverified.contains(m),
               ),
             ] else if (notes.isNotEmpty && notes != '✓') ...[
               const Divider(),

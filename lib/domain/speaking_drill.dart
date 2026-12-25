@@ -125,6 +125,11 @@ List<SpokenWord> compareSpeech(String target, String transcript) {
             if (numberOf(t.sublist(i, i + a)) == v) take(a, 1, 0);
           }
         }
+        if (int.tryParse(t[i]) case final v?) {
+          for (var b = 1; b <= 5 && j + b <= m; b++) {
+            if (numberOf(h.sublist(j, j + b)) == v) take(1, b, 0);
+          }
+        }
       }
       take(1, 0, 1);
       take(0, 1, 0.7);

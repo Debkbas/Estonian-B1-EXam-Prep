@@ -150,7 +150,7 @@ class _TranslationSheetState extends State<_TranslationSheet> {
   late String? _english = widget.english;
   String? _error;
   VocabItem? _known;
-  bool _saved = false;
+  bool _saved = false, _saving = false;
 
   @override
   void initState() {
@@ -206,13 +206,19 @@ class _TranslationSheetState extends State<_TranslationSheet> {
   }
 
   Future<void> _save() async {
+    if (_saving || _saved) return;
+    _saving = true;
     final whole = widget.sentence == widget.word;
-    await widget.vocab.save(
-      et: _et.text,
-      en: _en.text,
-      exampleEt: whole ? null : widget.sentence,
-      exampleEn: whole ? null : _english,
-    );
+    try {
+      await widget.vocab.save(
+        et: _et.text,
+        en: _en.text,
+        exampleEt: whole ? null : widget.sentence,
+        exampleEn: whole ? null : _english,
+      );
+    } finally {
+      _saving = false;
+    }
     if (mounted) setState(() => _saved = true);
   }
 
@@ -312,7 +318,11 @@ class _TranslationSheetState extends State<_TranslationSheet> {
                 ),
               ],
             ],
-            if (widget.english == null)
+            // Also with the English at hand, a new word is sent on its own.
+            if (widget.english == null ||
+                (widget.word != null &&
+                    widget.word != widget.sentence &&
+                    known == null))
               Padding(
                 padding: const EdgeInsets.only(top: 12),
                 child: Text(

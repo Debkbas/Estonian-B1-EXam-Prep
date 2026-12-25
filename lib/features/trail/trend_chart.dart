@@ -204,7 +204,8 @@ class ChartKey extends StatelessWidget {
       Row(mainAxisSize: MainAxisSize.min, children: [
         CustomPaint(size: const Size(12, 12), painter: _KeyMark(series)),
         const SizedBox(width: 6),
-        Text(text, style: TextStyle(fontSize: 13, color: ink)),
+        Flexible(
+            child: Text(text, style: TextStyle(fontSize: 13, color: ink))),
       ]);
 }
 

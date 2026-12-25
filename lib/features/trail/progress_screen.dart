@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/progress_repo.dart';
 import '../../domain/dates.dart';
+import '../../domain/full_mock.dart' show shownPct;
 import '../../domain/l10n.dart';
 import '../../domain/progress.dart';
 import '../../domain/readiness.dart';
@@ -229,7 +230,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
       final pts = s == null
           ? c.points
           : c.points.where((p) => p.x.floor() == s).toList();
-      return pts.isEmpty ? '–' : '${pts.last.y.round()}%';
+      return pts.isEmpty ? '–' : '${shownPct(pts.last.y)}%';
     }
 
     return _card(

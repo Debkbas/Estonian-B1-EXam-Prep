@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/mistake_repo.dart';
 import '../../domain/l10n.dart';
 import '../../domain/mistakes.dart';
+import '../../domain/study_clock.dart';
 import '../../theme/tokens.dart';
+import '../shared/study_watch.dart';
 import 'mistakes_screen.dart' show aboutKind;
 
 /// A few of the learner's own sentences, to get right this time.
@@ -15,13 +17,15 @@ class DrillScreen extends StatefulWidget {
   final RadaTokens tokens;
   final L10n l;
   final Random? random;
+  final StudyClock? clock;
   const DrillScreen(
       {super.key,
       required this.repo,
       required this.drills,
       required this.tokens,
       required this.l,
-      this.random});
+      this.random,
+      this.clock});
 
   @override
   State<DrillScreen> createState() => _DrillScreenState();
@@ -33,7 +37,8 @@ class _DrillScreenState extends State<DrillScreen> {
   final _text = TextEditingController();
   final _focus = FocusNode();
   final List<int> _picked = [];
-  final DateTime _start = DateTime.now();
+  late final _clock = widget.clock ?? StudyClock();
+  bool _busy = false;
   int _index = 0;
   int _right = 0;
 
@@ -70,19 +75,31 @@ class _DrillScreenState extends State<DrillScreen> {
     _focus.unfocus();
   }
 
-  Future<void> _next({bool? as}) async {
-    final ok = as ?? _ok!;
-    await widget.repo.answer(_mistake, ok);
-    await _go(ok);
+  /// A second tap must not answer the next one too.
+  Future<void> _once(Future<void> Function() save) async {
+    if (_busy || _ok == null) return;
+    _busy = true;
+    try {
+      await save();
+    } finally {
+      _busy = false;
+    }
   }
+
+  Future<void> _next({bool? as}) => _once(() async {
+        final ok = as ?? _ok!;
+        await widget.repo.answer(_mistake, ok);
+        await _go(ok);
+      });
+
+  Future<void> _log({bool whole = false}) => widget.repo.repo.logActivity(
+      max(1, (_clock.seconds / 60).round()), 'vocab',
+      detail: whole ? {'mistakes': widget.drills.length} : null);
 
   Future<void> _go(bool ok) async {
     if (ok) _right++;
     if (_index + 1 >= widget.drills.length) {
-      await widget.repo.repo.logActivity(
-          max(1, (DateTime.now().difference(_start).inSeconds / 60).round()),
-          'vocab',
-          detail: {'mistakes': widget.drills.length});
+      await _log(whole: true);
     }
     if (!mounted) return;
     setState(() {
@@ -94,10 +111,10 @@ class _DrillScreenState extends State<DrillScreen> {
     });
   }
 
-  Future<void> _dismiss() async {
-    await widget.repo.setDismissed(_mistake, true);
-    await _go(false);
-  }
+  Future<void> _dismiss() => _once(() async {
+        await widget.repo.setDismissed(_mistake, true);
+        await _go(false);
+      });
 
   void _letter(String c) {
     final v = _text.value;
@@ -114,6 +131,16 @@ class _DrillScreenState extends State<DrillScreen> {
   Widget build(BuildContext context) {
     final t = widget.tokens;
     final l = widget.l;
+    return PopScope(
+      // The minutes count, but only a whole sitting ticks off today's plan.
+      onPopInvokedWithResult: (popped, _) {
+        if (popped && !_finished && _index > 0) _log();
+      },
+      child: StudyWatch(clock: _clock, child: _page(t, l)),
+    );
+  }
+
+  Widget _page(RadaTokens t, L10n l) {
     return Scaffold(
       appBar: AppBar(
         title: Text(_finished
@@ -227,6 +254,7 @@ class _DrillScreenState extends State<DrillScreen> {
       else ...[
         Row(children: [
           Icon(ok ? Icons.check_circle : Icons.cancel,
+              semanticLabel: ok ? l.one('right', 'õige') : l.one('wrong', 'vale'),
               color: ok ? t.success : t.warning),
           const SizedBox(width: 8),
           Expanded(child: Text(_drill.answer, style: big)),
@@ -265,7 +293,10 @@ class _DrillScreenState extends State<DrillScreen> {
           enabled: _ok == null,
           autocorrect: false,
           enableSuggestions: false,
-          onChanged: (_) => setState(() {}),
+          onChanged: (_) {
+            _clock.touch();
+            setState(() {});
+          },
           onSubmitted: (_) => _check(),
           decoration: const InputDecoration(
               border: OutlineInputBorder(), isDense: true),

@@ -16,6 +16,7 @@ import '../../domain/dates.dart';
 import '../../domain/day_plan.dart';
 import '../../domain/exam_dates.dart';
 import '../../domain/final_stretch.dart';
+import '../../domain/full_mock.dart' show shownPct;
 import '../../domain/l10n.dart';
 import '../../domain/listening.dart';
 import '../../domain/milestones.dart';
@@ -356,17 +357,21 @@ class _TrailScreenState extends State<TrailScreen>
 
   Future<void> _openCourse(Course course, {String? fragment}) async {
     // B7: webview returns elapsed seconds; we log here *before* refreshing
+    Future<void> log(int seconds) =>
+        _repo.logActivity((seconds / 60).round().clamp(1, 600), 'course',
+            detail: {'course': course.slug});
     final seconds = await Navigator.of(context).push<int>(MaterialPageRoute(
       builder: (_) => CourseWebviewScreen(
         title: course.title,
         l: _l,
         url: fragment == null ? course.baseUrl : '${course.baseUrl}$fragment',
+        save: (seconds) async {
+          await log(seconds);
+          await _refresh();
+        },
       ),
     ));
-    if (seconds != null && seconds >= 45) {
-      await _repo.logActivity((seconds / 60).round().clamp(1, 600), 'course',
-          detail: {'course': course.slug});
-    }
+    if (seconds != null && seconds >= 45) await log(seconds);
     await _refresh();
   }
 
@@ -691,7 +696,7 @@ class _TrailScreenState extends State<TrailScreen>
             Text(verdict, style: TextStyle(color: color)),
             bar(
                 _l.mode == 'et' ? 'Proovid' : 'Mocks',
-                mock == null ? '—' : '${mock.round()}%',
+                mock == null ? '—' : '${shownPct(mock)}%',
                 (mock ?? 0) / 100,
                 color,
                 marks: true),
@@ -711,7 +716,7 @@ class _TrailScreenState extends State<TrailScreen>
                             'Listening and reading only; writing and speaking are not scored here.',
                             'Ainult kuulamine ja lugemine; kirjutamist ja rääkimist siin ei hinnata.')
                         : _l.t(
-                            'Based on one section only (${r.sectionsTested.first}).',
+                            'Based on one section only (${r.sectionsTested.first == 'kuulamine' ? 'listening' : 'reading'}).',
                             'Põhineb ainult ühel osal (${r.sectionsTested.first}).'),
                     style: TextStyle(fontSize: 12, color: t.textSecondary)),
               ),
@@ -788,9 +793,10 @@ class _TrailScreenState extends State<TrailScreen>
       padding: const EdgeInsets.only(top: 16, bottom: 4),
       child: Row(
         children: [
-          Text('${course.title}  ·  ${course.levelRange}',
-              style: Theme.of(context).textTheme.titleMedium),
-          const Spacer(),
+          Expanded(
+            child: Text('${course.title}  ·  ${course.levelRange}',
+                style: Theme.of(context).textTheme.titleMedium),
+          ),
           Text('$done/${chapters.length}',
               style: TextStyle(color: t.textSecondary)),
           IconButton(
@@ -1014,6 +1020,7 @@ class _TrailScreenState extends State<TrailScreen>
     final sbKeyCtl = TextEditingController(
         text: await _repo.getSetting('supabase_key') ?? '');
     if (!mounted) return;
+    var saving = false;
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -1042,6 +1049,8 @@ class _TrailScreenState extends State<TrailScreen>
                     label: Text(L10n.modeLabel(m)),
                     selected: _l.mode == m,
                     onSelected: (_) async {
+                      if (saving) return;
+                      saving = true;
                       await _repo.setSetting('ui_lang', m);
                       if (ctx.mounted) Navigator.pop(ctx);
                       _refresh();
@@ -1127,6 +1136,8 @@ class _TrailScreenState extends State<TrailScreen>
               children: [
                 FilledButton(
                   onPressed: () async {
+                    if (saving) return;
+                    saving = true;
                     final v = int.tryParse(goalCtl.text);
                     if (v != null && v > 0) {
                       await _repo.setSetting('goal_minutes', '$v');

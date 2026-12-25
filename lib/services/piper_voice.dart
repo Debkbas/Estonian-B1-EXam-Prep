@@ -40,9 +40,22 @@ class PiperVoice {
     if (await d.exists()) await d.delete(recursive: true);
   }
 
+  static Future<void>? _installing;
+  static final _watchers = <void Function(double part)>[];
+
   /// [onProgress] hears 0 to 1. The model gets its final name last, so half a
-  /// download never counts as installed.
-  Future<void> install({void Function(double part)? onProgress}) async {
+  /// download never counts as installed. Asked again meanwhile, e.g. after
+  /// the settings were closed and opened, it joins the running download: two
+  /// would write into the same file.
+  Future<void> install({void Function(double part)? onProgress}) {
+    if (onProgress != null) _watchers.add(onProgress);
+    return _installing ??= _install().whenComplete(() {
+      _installing = null;
+      _watchers.clear();
+    });
+  }
+
+  Future<void> _install() async {
     final dir = await folder();
     await Directory('${dir.path}/espeak/lang/urj').create(recursive: true);
     for (final (asset, to) in [
@@ -79,7 +92,9 @@ class PiperVoice {
             in answer.stream.timeout(const Duration(seconds: 60))) {
           sink.add(bytes);
           got += bytes.length;
-          onProgress?.call((got / total).clamp(0, 1));
+          for (final w in _watchers) {
+            w((got / total).clamp(0, 1));
+          }
         }
       } finally {
         await sink.close();

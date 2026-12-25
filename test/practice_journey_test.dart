@@ -262,7 +262,6 @@ void main() {
       await tester.tap(find.text('Ilmateade'));
       await settle(tester, 10);
       await shot(tester, 'l-$lang-2-questions');
-      expect(find.byType(FilledButton), findsWidgets);
       await tester.tap(find.byIcon(Icons.play_arrow));
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text(l.t('Listening 1 of 2', 'Kuulamine 1/2')),

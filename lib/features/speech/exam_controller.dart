@@ -19,6 +19,8 @@ abstract class ExamIo {
 
   /// Returns the path of the recording, or null if there is none.
   Future<String?> stopRecording();
+  Future<void> pauseRecording();
+  Future<void> resumeRecording();
   Future<String> transcribe(String path);
   Future<String> chat(String system, List<ChatMsg> messages);
 }
@@ -80,6 +82,10 @@ class ExamController extends ChangeNotifier {
   final DateTime Function() _now;
   final DateTime startedAt;
 
+  /// Gets the exam so far after every answer, so that it can be saved: the
+  /// system may close the app at any moment.
+  final void Function(ExamRecord)? onAnswer;
+
   /// Also the folder name of this attempt's recordings.
   String get id => 'ps-${startedAt.microsecondsSinceEpoch}';
 
@@ -89,6 +95,7 @@ class ExamController extends ChangeNotifier {
     required bool typed,
     required this.canTranscribe,
     required this.canChat,
+    this.onAnswer,
     DateTime Function()? now,
   })  : _typed = typed,
         _now = now ?? DateTime.now,
@@ -128,13 +135,23 @@ class ExamController extends ChangeNotifier {
   bool _lastWord = false;
   bool _ended = false;
   bool _discarded = false;
+  bool get discarded => _discarded;
   bool _disposed = false;
-  bool _asleep = false;
+  DateTime? _asleepSince;
+  Duration _slept = Duration.zero;
+  bool get _asleep => _asleepSince != null;
+  bool _recording = false;
   bool _replaying = false;
   bool get replaying => _replaying;
   int _files = 0;
   final List<Future<void>> _transcripts = [];
   Timer? _ticker;
+
+  /// Completes when the learner ends the exam, whatever it is waiting for.
+  final _over = Completer<void>();
+
+  /// Set while only the last transcripts are awaited; completing it stops that.
+  Completer<void>? _writing;
 
   // ---- clock -----------------------------------------------------------------
 
@@ -167,15 +184,26 @@ class ExamController extends ChangeNotifier {
     limit = newLimit;
   }
 
-  /// A phone call or another app in front must not eat exam time.
+  /// Now, less the time the app was hidden.
+  DateTime get _awake =>
+      (_asleepSince ?? _now()).subtract(_slept);
+
+  /// How long the learner has been at it.
+  Duration get spent => _awake.difference(startedAt);
+
+  /// A phone call or another app in front must not eat exam time, nor be
+  /// recorded.
   void setAsleep(bool asleep) {
     if (_asleep == asleep || stage == ExamStage.finished) return;
     if (asleep) {
       _pauseClock();
-      _asleep = true;
+      _asleepSince = _now();
+      if (_recording) io.pauseRecording().ignore();
     } else {
-      _asleep = false;
+      _slept += _now().difference(_asleepSince!);
+      _asleepSince = null;
       if (stage != ExamStage.thinking) _resumeClock();
+      if (_recording) io.resumeRecording().ignore();
     }
     _notify();
   }
@@ -205,7 +233,7 @@ class ExamController extends ChangeNotifier {
     } on _Ended {
       // Ending can fall between switching the microphone on and your turn.
       try {
-        await io.stopRecording();
+        await _stopRecording();
       } catch (_) {}
       if (limit == task1Limit) _task1Seconds = elapsed.inSeconds;
       if (limit == task2Limit) _task2Seconds = elapsed.inSeconds;
@@ -215,22 +243,38 @@ class ExamController extends ChangeNotifier {
     stage = ExamStage.thinking;
     _ticker?.cancel();
     _notify();
-    if (!_discarded) await Future.wait(_transcripts);
+    if (!_discarded) {
+      final writing = _writing = Completer<void>();
+      await Future.any([Future.wait(_transcripts), writing.future]);
+      if (canTranscribe && turns.any((t) => t.audio != null && t.text == null)) {
+        transcriptFailed = true;
+      }
+    }
     stage = ExamStage.finished;
     _notify();
     if (_disposed || _discarded || !turns.any((t) => t.who == ExamVoice.you)) return null;
-    return ExamRecord(
-      id: id,
-      startedAt: startedAt,
-      taskIds: [paper.topic.id, paper.askCard.id, paper.answerCard.id],
-      title: paper.topic.title,
-      typed: _typed,
-      dialogue: _hadDialogue,
-      task1Seconds: _task1Seconds,
-      task2Seconds: _task2Seconds,
-      turns: turns,
-    );
+    return _record;
   }
+
+  ExamRecord get _record => ExamRecord(
+        id: id,
+        startedAt: startedAt,
+        taskIds: [paper.topic.id, paper.askCard.id, paper.answerCard.id],
+        title: paper.topic.title,
+        typed: _typed,
+        dialogue: _hadDialogue,
+        task1Seconds: limit == task1Limit ? elapsed.inSeconds : _task1Seconds,
+        task2Seconds: limit == task2Limit ? elapsed.inSeconds : _task2Seconds,
+        turns: turns,
+      );
+
+  void _keep() {
+    if (!_discarded && stage != ExamStage.finished) onAnswer?.call(_record);
+  }
+
+  /// Waits for [job], but not past the end of the exam.
+  Future<T> _untilOver<T>(Future<T> job) =>
+      Future.any([job, _over.future.then<T>((_) => throw _Ended())]);
 
   Future<void> _warmup() async {
     _enter(ExamPart.warmup);
@@ -339,10 +383,10 @@ class ExamController extends ChangeNotifier {
 
   Future<String?> _sound(String text, ExamVoice who) async {
     try {
-      final path = await io
+      final path = await _untilOver(io
           .synthesize(text, who)
           // Once the service has failed, do not wait as long for every line.
-          .timeout(Duration(seconds: soundFailed ? 5 : 20));
+          .timeout(Duration(seconds: soundFailed ? 5 : 20)));
       soundFailed = false;
       return path;
     } catch (_) {
@@ -365,14 +409,14 @@ class ExamController extends ChangeNotifier {
     _check();
     _typedText = '';
     _answer = Completer<void>();
-    if (!_typed) await _record();
+    if (!_typed) await _startRecording();
     _check();
     stage = ExamStage.yourTurn;
     _resumeClock();
     _notify();
-    _answerSince = _now();
+    _answerSince = _awake;
     await _answer!.future;
-    final seconds = _now().difference(_answerSince).inSeconds;
+    final seconds = _awake.difference(_answerSince).inSeconds;
     _think();
 
     ExamTurn turn;
@@ -382,7 +426,7 @@ class ExamController extends ChangeNotifier {
     } else {
       String? path;
       try {
-        path = await io.stopRecording();
+        path = await _stopRecording();
       } catch (_) {}
       if (_disposed) throw _Ended();
       if (path == null || seconds < 1) {
@@ -396,7 +440,11 @@ class ExamController extends ChangeNotifier {
           _transcripts.add(job);
           if (_dialogue &&
               (part == ExamPart.discussion || part == ExamPart.ask)) {
-            await job;
+            try {
+              await _untilOver(job);
+            } on _Ended {
+              // The answer still has to be added.
+            }
           }
         }
       }
@@ -404,26 +452,35 @@ class ExamController extends ChangeNotifier {
     // An early end with nothing said is not an answer.
     if (!_ended || turn.audio != null || (turn.text ?? '').isNotEmpty) {
       turns.add(turn);
+      _keep();
     }
     prompt = [];
     _check();
     return turn;
   }
 
-  Future<void> _record() async {
+  Future<void> _startRecording() async {
     try {
       final n = (++_files).toString().padLeft(2, '0');
       await io.startRecording('$id/$n.wav');
+      _recording = true;
     } catch (_) {
       micFailed = true;
       _typed = true;
       _dialogue = canChat;
     }
+    if (_recording && _asleep) io.pauseRecording().ignore();
+  }
+
+  Future<String?> _stopRecording() {
+    _recording = false;
+    return io.stopRecording();
   }
 
   Future<void> _transcribe(ExamTurn turn, String path) async {
     try {
       turn.text = (await io.transcribe(path)).trim();
+      if (turns.contains(turn)) _keep();
     } catch (_) {
       transcriptFailed = true;
     }
@@ -439,16 +496,18 @@ class ExamController extends ChangeNotifier {
     }
     _think();
     try {
-      final reply = await io.chat(system, [
+      final reply = await _untilOver(io.chat(system, [
         for (final t in turns)
           if (t.part == of && t.who == ExamVoice.you)
             ChatMsg('user', (t.text ?? '').isEmpty ? '(vaikus)' : t.text!)
           else if (t.part == of && t.who == ExamVoice.partner)
             if (t.text != paper.askCard.greeting)
               ChatMsg('assistant', t.text!),
-      ]).timeout(const Duration(seconds: 60));
+      ]).timeout(const Duration(seconds: 60)));
       final clean = reply.replaceAll(RegExp(r'[*_#`]'), '').trim();
       if (clean.isNotEmpty) return clean;
+    } on _Ended {
+      rethrow;
     } catch (_) {}
     partnerFailed = true;
     _dialogue = false;
@@ -481,7 +540,7 @@ class ExamController extends ChangeNotifier {
     _notify();
     if (!_typed) {
       try {
-        await io.stopRecording();
+        await _stopRecording();
       } catch (_) {}
     }
     final text = prompt.join(' ');
@@ -491,8 +550,8 @@ class ExamController extends ChangeNotifier {
       _resumeClock();
       await _play(path, text);
     }
-    if (!_ended && !_typed) await _record();
-    _answerSince = _now();
+    if (!_ended && !_typed) await _startRecording();
+    _answerSince = _awake;
     _replaying = false;
     if (_ended) {
       if (!(_answer?.isCompleted ?? true)) _answer!.complete();
@@ -502,11 +561,18 @@ class ExamController extends ChangeNotifier {
     _notify();
   }
 
-  /// Ends the exam now; what was said is kept unless [discard] is set.
+  /// Ends the exam now; what was said is kept unless [discard] is set. Once
+  /// everything has been said, it ends the wait for the transcripts.
   void end({bool discard = false}) {
+    if (stage == ExamStage.finished) return;
+    if (discard) _discarded = true;
+    if (_writing case final writing?) {
+      if (!writing.isCompleted) writing.complete();
+      return;
+    }
     if (_ended) return;
     _ended = true;
-    _discarded = discard;
+    _over.complete();
     io.stopPlaying().ignore();
     if (!_replaying && !(_answer?.isCompleted ?? true)) _answer!.complete();
   }

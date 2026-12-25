@@ -6,8 +6,12 @@ import '../../domain/l10n.dart';
 import '../../domain/missions.dart';
 import '../../services/tartu_nlp.dart';
 import '../../theme/tokens.dart';
+import '../shared/leave_guard.dart';
 import '../speech/converse_tab.dart';
 import '../speech/speech_config.dart';
+
+String missionTitle(Mission m, L10n l) =>
+    m.isOwn ? m.title : l.t(m.en, m.title);
 
 /// One mission from top to bottom: phrases, rehearsal, and how it went.
 class MissionScreen extends StatefulWidget {
@@ -50,6 +54,7 @@ class _MissionScreenState extends State<MissionScreen> {
   final _estonian = TextEditingController();
   bool _translating = false;
   bool _translated = false;
+  bool _busy = false;
 
   Mission get _m => widget.mission;
 
@@ -100,10 +105,21 @@ class _MissionScreenState extends State<MissionScreen> {
     }
   }
 
-  Future<void> _learn(String et, String en) async {
-    await _vocab.save(et: et, en: en);
-    await _load();
+  /// A second tap must not save the same thing again.
+  Future<void> _once(Future<void> Function() save) async {
+    if (_busy) return;
+    _busy = true;
+    try {
+      await save();
+    } finally {
+      _busy = false;
+    }
   }
+
+  Future<void> _learn(String et, String en) => _once(() async {
+        await _vocab.save(et: et, en: en);
+        await _load();
+      });
 
   Future<void> _rehearse() async {
     await _speaker.stop();
@@ -120,13 +136,19 @@ class _MissionScreenState extends State<MissionScreen> {
   }
 
   Future<void> _translate() async {
+    final english = _missing.text.trim();
     setState(() {
       _translating = true;
       _error = null;
     });
     try {
-      _estonian.text = await widget.nlp.toEstonian(_missing.text.trim());
-      _translated = true;
+      final estonian = await widget.nlp.toEstonian(english);
+      if (!mounted) return;
+      // Changed meanwhile: this is the translation of something else.
+      if (_missing.text.trim() == english) {
+        _estonian.text = estonian;
+        _translated = true;
+      }
     } catch (_) {
       _error = widget.l.t(
           'No translation: check your internet and try again',
@@ -135,28 +157,32 @@ class _MissionScreenState extends State<MissionScreen> {
     if (mounted) setState(() => _translating = false);
   }
 
-  Future<void> _addMissing() async {
-    await _learn(_estonian.text.trim(), _missing.text.trim());
-    if (!mounted) return;
-    setState(() {
-      _missing.clear();
-      _estonian.clear();
-      _translated = false;
-    });
-  }
+  Future<void> _addMissing() => _once(() async {
+        if (!_translated) return;
+        await _vocab.save(
+            et: _estonian.text.trim(), en: _missing.text.trim());
+        if (!mounted) return;
+        _missing.clear();
+        _estonian.clear();
+        _translated = false;
+        await _load();
+      });
 
-  Future<void> _save() async {
-    await widget.repo.report(_m, _outcome!, _note.text);
-    _note.clear();
-    _outcome = null;
-    _reporting = false;
-    await _load();
-  }
+  Future<void> _save() => _once(() async {
+        final outcome = _outcome;
+        if (outcome == null) return;
+        await widget.repo.report(_m, outcome, _note.text);
+        if (!mounted) return;
+        _note.clear();
+        _outcome = null;
+        _reporting = false;
+        await _load();
+      });
 
-  Future<void> _delete() async {
-    await widget.repo.deleteOwnMission(_m);
-    if (mounted) Navigator.pop(context);
-  }
+  Future<void> _delete() => _once(() async {
+        await widget.repo.deleteOwnMission(_m);
+        if (mounted) Navigator.pop(context);
+      });
 
   String _outcomeName(Outcome o) => switch (o) {
         Outcome.well =>
@@ -173,9 +199,19 @@ class _MissionScreenState extends State<MissionScreen> {
     final l = widget.l;
     final small = TextStyle(color: t.textSecondary, fontSize: 13);
     final state = _state;
+    return LeaveGuard(
+      unsaved: _reporting &&
+          (_note.text + _missing.text).trim().isNotEmpty,
+      text: true,
+      l: l,
+      child: _page(t, l, small, state),
+    );
+  }
+
+  Widget _page(RadaTokens t, L10n l, TextStyle small, MissionState? state) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_m.title),
+        title: Text(missionTitle(_m, l)),
         actions: [
           if (_m.isOwn)
             IconButton(
@@ -191,7 +227,8 @@ class _MissionScreenState extends State<MissionScreen> {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 720),
                 child: ListView(padding: const EdgeInsets.all(16), children: [
-                  if (_m.act.isNotEmpty) ...[
+                  // There is no Estonian for this; the goals below say the same.
+                  if (_m.act.isNotEmpty && l.mode != 'et') ...[
                     Text(_m.act),
                     const SizedBox(height: 4),
                   ],
@@ -310,6 +347,7 @@ class _MissionScreenState extends State<MissionScreen> {
         const SizedBox(height: 6),
         TextField(
           controller: _note,
+          onChanged: (_) => setState(() {}),
           minLines: 1,
           maxLines: 4,
           decoration: const InputDecoration(
@@ -391,7 +429,7 @@ class RehearsalScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(mission.title)),
+        appBar: AppBar(title: Text(missionTitle(mission, l))),
         body: ConverseTab(
           repo: repo.repo,
           tokens: tokens,

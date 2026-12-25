@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +7,7 @@ import '../../data/repo.dart';
 import '../../domain/exam_dates.dart';
 import '../../domain/full_mock.dart';
 import '../../domain/l10n.dart';
+import '../../domain/speaking_exam.dart';
 import '../../services/asset_service.dart';
 import '../../services/export_service.dart';
 import '../../theme/tokens.dart';
@@ -68,14 +70,45 @@ class _FullMockScreenState extends State<FullMockScreen> {
     super.dispose();
   }
 
+  /// A writing part cut off by the app closing: the mock it belongs to, its
+  /// tasks and texts.
+  static const _draft = 'draft_writing';
+
+  Future<Map<String, dynamic>?> _readDraft() async {
+    final saved = await widget.repo.getSetting(_draft) ?? '';
+    return saved.isEmpty ? null : jsonDecode(saved) as Map<String, dynamic>;
+  }
+
+  Future<void> _keepDraft(FullMock m, WritingDraft d) =>
+      widget.repo.setSetting(
+          _draft,
+          d.texts.every((s) => s.trim().isEmpty)
+              ? ''
+              : jsonEncode({
+                  'id': m.id,
+                  'started': m.startedAt.toIso8601String(),
+                  'paper': m.paper,
+                  'tasks': d.tasks,
+                  'texts': d.texts,
+                  'seconds': d.seconds,
+                }));
+
   Future<void> _load() async {
     final config = await SpeechConfig.load(widget.repo);
     final all = await widget.repo.fullMocks();
+    final draft = await _readDraft();
     if (!mounted) return;
     setState(() {
       _config = config;
       _all = all;
-      _mock = widget.show ?? all.where((m) => !m.finished).firstOrNull;
+      _mock = widget.show ??
+          all.where((m) => !m.finished).firstOrNull ??
+          (draft == null
+              ? null
+              : FullMock(
+                  id: draft['id'] as String,
+                  startedAt: DateTime.parse(draft['started'] as String),
+                  paper: draft['paper'] as String));
     });
   }
 
@@ -109,23 +142,35 @@ class _FullMockScreenState extends State<FullMockScreen> {
   }
 
   Future<void> _write(FullMock m) async {
+    final j = await _readDraft();
+    if (!mounted) return;
     final r = await Navigator.of(context).push<WritingResult>(MaterialPageRoute(
-        builder: (_) =>
-            WritingMockScreen(tokens: widget.tokens, l: widget.l)));
-    if (r == null) return;
+        builder: (_) => WritingMockScreen(
+            tokens: widget.tokens,
+            l: widget.l,
+            draft: j == null || j['id'] != m.id
+                ? null
+                : (
+                    tasks: (j['tasks'] as List).cast<int>(),
+                    texts: (j['texts'] as List).cast<String>(),
+                    seconds: j['seconds'] as int
+                  ),
+            onDraft: (d) => _keepDraft(m, d))));
+    if (r == null) return widget.repo.setSetting(_draft, '');
     m.writing
       ..clear()
       ..addAll(r.texts);
     m.writingSeconds = r.seconds;
     await widget.repo.saveFullMock(m);
     await widget.repo.saveMockWriting(m);
+    await widget.repo.setSetting(_draft, '');
   }
 
   Future<void> _section(
       FullMock m, String section, void Function(double) keep) async {
     final assets = await widget.repo.examAssets();
     if (!mounted) return;
-    double? result;
+    Future<void>? saved;
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => MockRunScreen(
         repo: widget.repo,
@@ -138,12 +183,14 @@ class _FullMockScreenState extends State<FullMockScreen> {
             : widget.l.t('Reading', 'Lugemine'),
         section: section,
         tasks: sectionTasks(m.paper, section, assets),
-        onResult: (pct) => result = pct,
+        // At once: the result may stay open until the app is closed.
+        onResult: (pct) {
+          keep(pct);
+          saved = widget.repo.saveFullMock(m);
+        },
       ),
     ));
-    if (result == null) return;
-    keep(result!);
-    await widget.repo.saveFullMock(m);
+    await saved;
   }
 
   Future<void> _speak(FullMock m) async {
@@ -161,6 +208,8 @@ class _FullMockScreenState extends State<FullMockScreen> {
     ));
     final fresh = (await widget.repo.speakingExams())
         .where((r) => !before.contains(r.id))
+        // One that was stopped early is not the whole part.
+        .where((r) => r.mine.any((t) => t.part == ExamPart.answer))
         .firstOrNull;
     if (fresh == null) return;
     m.speakingId = fresh.id;
@@ -217,7 +266,9 @@ class _FullMockScreenState extends State<FullMockScreen> {
   List<Widget> _choose(L10n l) {
     final t = widget.tokens;
     Widget paper(String id, String title, String what) {
-      final times = _all.where((m) => m.paper == id && m.finished).length;
+      final times = _all
+          .where((m) => m.paper == id && m.finished && m.listeningOrReading)
+          .length;
       return Card(
         child: ListTile(
           title: Text(title),
@@ -274,14 +325,14 @@ class _FullMockScreenState extends State<FullMockScreen> {
 
   static String _summary(L10n l, FullMock m) => [
         if (m.listening != null)
-          '${l.mode == 'et' ? 'kuulamine' : 'listening'} ${m.listening!.round()}%',
+          '${l.mode == 'et' ? 'kuulamine' : 'listening'} ${shownPct(m.listening!)}%',
         if (m.reading != null)
-          '${l.mode == 'et' ? 'lugemine' : 'reading'} ${m.reading!.round()}%',
+          '${l.mode == 'et' ? 'lugemine' : 'reading'} ${shownPct(m.reading!)}%',
       ].join(' · ');
 
   // ---- one mock ----------------------------------------------------------------
 
-  (IconData, String, String) _about(L10n l, MockPart p) => switch (p) {
+  (IconData, String, String) _about(L10n l, FullMock m, MockPart p) => switch (p) {
         MockPart.writing => (
             Icons.edit_note,
             l.t('Writing', 'Kirjutamine'),
@@ -290,12 +341,12 @@ class _FullMockScreenState extends State<FullMockScreen> {
         MockPart.listening => (
             Icons.headphones,
             l.t('Listening', 'Kuulamine'),
-            '35 min'
+            '${sectionLimit(m.paper, 'kuulamine').inMinutes} min'
           ),
         MockPart.reading => (
             Icons.menu_book,
             l.t('Reading', 'Lugemine'),
-            '50 min'
+            '${sectionLimit(m.paper, 'lugemine').inMinutes} min'
           ),
         MockPart.speaking => (
             Icons.record_voice_over,
@@ -309,8 +360,8 @@ class _FullMockScreenState extends State<FullMockScreen> {
       : switch (p) {
           MockPart.writing =>
             '${max(1, (m.writingSeconds! / 60).round())} min',
-          MockPart.listening => '${m.listening!.round()}%',
-          MockPart.reading => '${m.reading!.round()}%',
+          MockPart.listening => '${shownPct(m.listening!)}%',
+          MockPart.reading => '${shownPct(m.reading!)}%',
           MockPart.speaking => l.t('done', 'tehtud'),
         };
 
@@ -326,7 +377,7 @@ class _FullMockScreenState extends State<FullMockScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(children: [
-                  Icon(m.done(p) ? Icons.check_circle : _about(l, p).$1,
+                  Icon(m.done(p) ? Icons.check_circle : _about(l, m, p).$1,
                       color: m.done(p)
                           ? t.success
                           : p == next
@@ -334,13 +385,16 @@ class _FullMockScreenState extends State<FullMockScreen> {
                               : t.textSecondary),
                   const SizedBox(width: 12),
                   Expanded(
-                      child: Text(_about(l, p).$2,
+                      child: Text(_about(l, m, p).$2,
                           style: Theme.of(context).textTheme.titleMedium)),
-                  Text(
-                      m.done(p) || m.skipped.contains(p)
-                          ? _outcome(l, m, p)
-                          : _about(l, p).$3,
-                      style: TextStyle(color: t.textSecondary)),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 150),
+                    child: Text(
+                        m.done(p) || m.skipped.contains(p)
+                            ? _outcome(l, m, p)
+                            : _about(l, m, p).$3,
+                        style: TextStyle(color: t.textSecondary)),
+                  ),
                   if (p == MockPart.speaking && m.speakingId != null)
                     IconButton(
                       tooltip: l.t('Report', 'Kokkuvõte'),

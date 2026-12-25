@@ -62,6 +62,9 @@ class _LetterCheckState extends State<LetterCheck> {
   List<Correction>? _grammar;
   String? _feedback;
 
+  /// Whether [_feedback] is Claude's; the settings may change afterwards.
+  bool _verified = false;
+
   /// The text the grammar result belongs to.
   String? _checked;
 
@@ -70,13 +73,15 @@ class _LetterCheckState extends State<LetterCheck> {
 
   Future<void> _run(Future<(String, String)> Function() check) async {
     widget.onStart?.call();
+    // It holds the letter as it is now, which may change during the check.
+    final done = widget.onDone;
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
       final (backend, result) = await check();
-      await widget.onDone?.call(backend, result);
+      await done?.call(backend, result);
     } catch (e) {
       _error = '$e';
     }
@@ -100,6 +105,7 @@ class _LetterCheckState extends State<LetterCheck> {
               'Task: ${widget.task}\n\nStudent letter:\n${widget.text}'),
         ]);
         _feedback = reply;
+        _verified = llm.backendLabel == 'cloud';
         await MistakeRepo(widget.repo).collect(
             parseCorrections(correctionsSection(reply)),
             source: 'letter',
@@ -178,7 +184,7 @@ class _LetterCheckState extends State<LetterCheck> {
               vocab: VocabRepo(widget.repo),
               tokens: t,
               l: l,
-              verified: widget.config.llm.backendLabel == 'cloud',
+              verified: _verified,
             ),
           ]),
         if (feedback != null)

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:collection';
+import 'dart:ui' show AppExitResponse;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
@@ -57,14 +58,20 @@ class CourseWebviewScreen extends StatelessWidget {
   final String title;
   final String url;
   final L10n l;
+  final Future<void> Function(int seconds)? save;
 
   const CourseWebviewScreen(
-      {super.key, required this.title, required this.url, required this.l});
+      {super.key,
+      required this.title,
+      required this.url,
+      required this.l,
+      this.save});
 
   @override
   Widget build(BuildContext context) => StudyTimeScreen(
         title: title,
         l: l,
+        save: save,
         builder: (clock) => InAppWebView(
           initialUrlRequest: URLRequest(url: WebUri(url)),
           initialUserScripts: UnmodifiableListView([
@@ -86,19 +93,25 @@ class CourseWebviewScreen extends StatelessWidget {
       );
 }
 
-/// Counts the time spent on what [builder] shows, and pops with the seconds.
+/// Counts the time spent on what [builder] shows, and pops with the seconds
+/// that [save] has not been given.
 class StudyTimeScreen extends StatefulWidget {
   final String title;
   final L10n l;
   final Widget Function(StudyClock clock) builder;
   final StudyClock? clock;
 
+  /// Takes whole minutes when the app goes out of sight, since it may not come
+  /// back.
+  final Future<void> Function(int seconds)? save;
+
   const StudyTimeScreen(
       {super.key,
       required this.title,
       required this.l,
       required this.builder,
-      this.clock});
+      this.clock,
+      this.save});
 
   @override
   State<StudyTimeScreen> createState() => _StudyTimeScreenState();
@@ -110,11 +123,28 @@ class _StudyTimeScreenState extends State<StudyTimeScreen> {
   late final AppLifecycleListener _life;
   late final Timer _ticker;
   bool _paused = false;
+  int _saved = 0;
+
+  Future<void> _keep() async {
+    final seconds = (_clock.seconds - _saved) ~/ 60 * 60;
+    if (widget.save == null || seconds == 0) return;
+    _saved += seconds;
+    await widget.save!(seconds);
+  }
 
   @override
   void initState() {
     super.initState();
-    _life = AppLifecycleListener(onHide: _clock.hide, onShow: _clock.show);
+    _life = AppLifecycleListener(
+        onHide: () {
+          _clock.hide();
+          _keep();
+        },
+        onShow: _clock.show,
+        onExitRequested: () async {
+          await _keep();
+          return AppExitResponse.exit;
+        });
     _ticker = Timer.periodic(const Duration(seconds: 2), (_) {
       if (_clock.paused != _paused) setState(() => _paused = !_paused);
     });
@@ -133,7 +163,7 @@ class _StudyTimeScreenState extends State<StudyTimeScreen> {
     return PopScope<int>(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) Navigator.of(context).pop(_clock.seconds);
+        if (!didPop) Navigator.of(context).pop(_clock.seconds - _saved);
       },
       child: Scaffold(
         appBar: AppBar(title: Text(widget.title)),

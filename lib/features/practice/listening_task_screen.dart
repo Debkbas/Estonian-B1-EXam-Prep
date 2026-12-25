@@ -3,8 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/practice_repo.dart';
 import '../../domain/l10n.dart';
 import '../../domain/listening.dart';
+import '../../domain/study_clock.dart';
 import '../../services/tts_service.dart';
 import '../../theme/tokens.dart';
+import '../shared/leave_guard.dart';
+import '../shared/study_watch.dart';
 import '../shared/tap_text.dart';
 import '../speech/speech_config.dart';
 import '../speech/voice_panel.dart';
@@ -22,6 +25,7 @@ class ListeningTaskScreen extends StatefulWidget {
 
   /// Between two lines, and between the first and the second time.
   final Duration breath, between;
+  final StudyClock? clock;
   const ListeningTaskScreen(
       {super.key,
       required this.repo,
@@ -30,7 +34,8 @@ class ListeningTaskScreen extends StatefulWidget {
       required this.tokens,
       required this.l,
       this.breath = const Duration(milliseconds: 350),
-      this.between = const Duration(seconds: 6)});
+      this.between = const Duration(seconds: 6),
+      this.clock});
 
   @override
   State<ListeningTaskScreen> createState() => _ListeningTaskScreenState();
@@ -38,7 +43,8 @@ class ListeningTaskScreen extends StatefulWidget {
 
 class _ListeningTaskScreenState extends State<ListeningTaskScreen> {
   late final _prep = VoicePrep(widget.speaker.tts);
-  final DateTime _start = DateTime.now();
+  late final _clock = widget.clock ?? StudyClock();
+  bool _saving = false;
   late List<int?> _given = List.filled(_task.questions.length, null);
 
   /// Lines ready to play; the voice may have given up.
@@ -92,6 +98,7 @@ class _ListeningTaskScreenState extends State<ListeningTaskScreen> {
   bool get _allReady => _ready >= _lines.length;
 
   Future<void> _say(ListenLine line) async {
+    _clock.touch(sound: true);
     final path = await widget.speaker.tts.synthesize(line.text,
         voice: _task.speaker(line), speed: _slow ? 0.8 : 1.0);
     if (mounted) await widget.speaker.playFile(path);
@@ -157,9 +164,15 @@ class _ListeningTaskScreenState extends State<ListeningTaskScreen> {
   }
 
   Future<void> _check() async {
+    if (_saving || _checked) return;
+    _saving = true;
     await _stop();
-    await widget.repo.saveExercise(widget.entry, _given,
-        seconds: DateTime.now().difference(_start).inSeconds);
+    try {
+      await widget.repo
+          .saveExercise(widget.entry, _given, seconds: _clock.seconds);
+    } finally {
+      _saving = false;
+    }
     if (mounted) setState(() => _checked = true);
   }
 
@@ -167,12 +180,23 @@ class _ListeningTaskScreenState extends State<ListeningTaskScreen> {
         _given = List.filled(_task.questions.length, null);
         _checked = false;
         _round = 0;
+        _clock
+          ..reset()
+          ..touch();
       });
 
   @override
   Widget build(BuildContext context) {
     final t = widget.tokens;
     final l = widget.l;
+    return LeaveGuard(
+      unsaved: !_checked && _given.any((g) => g != null),
+      l: l,
+      child: StudyWatch(clock: _clock, child: _page(t, l)),
+    );
+  }
+
+  Widget _page(RadaTokens t, L10n l) {
     return Scaffold(
       appBar: AppBar(title: Text(_task.title)),
       body: Align(
@@ -208,6 +232,7 @@ class _ListeningTaskScreenState extends State<ListeningTaskScreen> {
                     given: _given[i],
                     checked: _checked,
                     tokens: t,
+                    l: l,
                     onPick: (n) => setState(() => _given[i] = n),
                   ),
                 if (!_checked)

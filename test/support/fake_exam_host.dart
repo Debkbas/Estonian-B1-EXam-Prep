@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:rada/domain/speaking_exam.dart';
 import 'package:rada/features/speech/exam_io.dart';
 import 'package:rada/services/llm_service.dart';
@@ -23,6 +25,10 @@ class FakeExamHost implements ExamHost {
   int pruned = 0;
   String? _recording;
   bool get recording => _recording != null;
+  bool paused = false;
+
+  /// Hold Whisper back until this completes.
+  Completer<void>? whisper;
 
   @override
   String get backendLabel => 'cloud';
@@ -58,6 +64,7 @@ class FakeExamHost implements ExamHost {
   Future<void> startRecording(String name) async {
     if (recordFails) throw Exception('no microphone');
     _recording = name;
+    paused = false;
     recorded.add(name);
   }
 
@@ -69,9 +76,18 @@ class FakeExamHost implements ExamHost {
   }
 
   @override
-  Future<String> transcribe(String path) async => transcribeFails
-      ? throw Exception('whisper down')
-      : 'vastus ${path.split('/').last}';
+  Future<void> pauseRecording() async => paused = true;
+  @override
+  Future<void> resumeRecording() async => paused = false;
+
+  @override
+  Future<String> transcribe(String path) async {
+    await whisper?.future;
+    return transcribeFails
+        ? throw Exception('whisper down')
+        : 'vastus ${path.split('/').last}';
+  }
+
   @override
   Future<String> chat(String system, List<ChatMsg> messages) async {
     chats.add((system, messages));

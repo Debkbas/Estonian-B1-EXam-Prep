@@ -105,9 +105,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
                     Card(
                       child: ListTile(
                         leading: Icon(missionIcon(s.mission), color: t.accent),
-                        title: Text(s.mission.isOwn
-                            ? s.mission.title
-                            : l.t(s.mission.en, s.mission.title)),
+                        title: Text(missionTitle(s.mission, l)),
                         subtitle: s.done
                             ? Text(l.t('Done for real: ${s.reports.length}×',
                                 'Päriselt tehtud: ${s.reports.length}×'))

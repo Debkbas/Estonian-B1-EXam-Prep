@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+import 'dart:ui' show AppExitResponse;
 
 import 'package:drift/drift.dart' hide Column;
 import 'package:material_ui/material_ui.dart';
@@ -38,6 +39,17 @@ class WriteTab extends StatefulWidget {
   State<WriteTab> createState() => _WriteTabState();
 }
 
+/// One letter: its entry, writing time and minutes already logged.
+class _Letter {
+  String? sessionId;
+  DateTime? startedAt;
+  int seconds = 0;
+  int logged = 0;
+
+  /// The text in that entry.
+  String saved = '';
+}
+
 class _WriteTabState extends State<WriteTab>
     with AutomaticKeepAliveClientMixin {
   // Switching tabs must not throw an unfinished letter away.
@@ -47,16 +59,23 @@ class _WriteTabState extends State<WriteTab>
   int _index = Random().nextInt(letterTasks.length);
   final _text = TextEditingController();
 
-  // This letter so far: its entry, writing time and minutes already logged.
-  String? _sessionId;
-  DateTime? _startedAt;
-  int _seconds = 0;
-  int _logged = 0;
+  _Letter _letter = _Letter();
+  String? _left;
 
   /// Time spent writing; waiting for feedback does not count.
   final _clock = StudyClock();
-  late final _life =
-      AppLifecycleListener(onHide: _clock.hide, onShow: _shown);
+  late final _life = AppLifecycleListener(
+      onHide: () {
+        _clock.hide();
+        _keepDraft().ignore();
+      },
+      onShow: _shown,
+      onExitRequested: () async {
+        try {
+          await _keepDraft();
+        } catch (_) {}
+        return AppExitResponse.exit;
+      });
 
   /// The optional exam clock.
   Stopwatch? _exam;
@@ -66,6 +85,43 @@ class _WriteTabState extends State<WriteTab>
   void initState() {
     super.initState();
     _life; // starts listening
+    _findDraft().ignore();
+  }
+
+  static const _draftKey = 'letter_draft';
+
+  /// A letter that is in no entry yet must survive leaving this screen.
+  Future<void> _keepDraft() {
+    final text = _text.text;
+    return widget.repo.setSetting(
+        _draftKey,
+        text.trim().isEmpty || text == _letter.saved
+            ? ''
+            : jsonEncode({
+                'prompt': letterTasks[_index].$1,
+                'text': text,
+                'id': _letter.sessionId,
+                'started': _letter.startedAt?.toIso8601String(),
+                'seconds': _letter.seconds + _clock.seconds,
+                'logged': _letter.logged,
+              }));
+  }
+
+  Future<void> _findDraft() async {
+    final draft = await widget.repo.getSetting(_draftKey) ?? '';
+    if (draft.isEmpty || !mounted || _text.text.isNotEmpty) return;
+    final j = jsonDecode(draft) as Map<String, dynamic>;
+    final index = letterTasks.indexWhere((t) => t.$1 == j['prompt']);
+    if (index < 0) return;
+    setState(() {
+      _index = index;
+      _text.text = j['text'] as String;
+      _letter
+        ..sessionId = j['id'] as String?
+        ..startedAt = DateTime.tryParse(j['started'] as String? ?? '')
+        ..seconds = j['seconds'] as int
+        ..logged = j['logged'] as int;
+    });
   }
 
   /// Coming back only counts if a letter is under way.
@@ -86,63 +142,69 @@ class _WriteTabState extends State<WriteTab>
 
   @override
   void dispose() {
+    _left = _text.text;
+    _keepDraft().ignore();
     _life.dispose();
     _ticker?.cancel();
     _text.dispose();
     super.dispose();
   }
 
-  int get _wordCount =>
-      _text.text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+  int get _wordCount => _count(_text.text);
+
+  static int _count(String text) =>
+      text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
 
   void _stopClocks() {
-    _seconds += _clock.seconds;
+    _letter.seconds += _clock.seconds;
     _clock.reset();
     _exam?.stop();
     _ticker?.cancel();
   }
 
   /// One entry per letter: checking it again updates that entry.
-  Future<void> _save(String backend, String feedback) async {
-    if (_wordCount < 20) return; // a sentence tried out is not a letter
+  Future<void> _save(_Letter letter, String task, String text, String backend,
+      String feedback) async {
+    if (_count(text) < 20) return; // a sentence tried out is not a letter
     final now = DateTime.now();
-    final id = _sessionId ??= 'ps-${now.microsecondsSinceEpoch}';
-    final started = _startedAt ??= now.subtract(Duration(seconds: _seconds));
+    final id = letter.sessionId ??= 'ps-${now.microsecondsSinceEpoch}';
+    final started = letter.startedAt ??=
+        now.subtract(Duration(seconds: letter.seconds));
     await widget.repo.db.into(widget.repo.db.practiceSessions).insert(
           PracticeSessionsCompanion.insert(
             id: id,
             mode: 'write',
             startedAt: started,
-            durationS: Value(_seconds),
+            durationS: Value(letter.seconds),
             llmBackend: Value(backend),
             payloadJson: Value(jsonEncode({
-              'prompt': letterTasks[_index].$1,
-              'text': _text.text,
+              'prompt': task,
+              'text': text,
               'feedback': feedback,
             })),
             updatedAt: Value(now),
           ),
           mode: InsertMode.insertOrReplace,
         );
-    final minutes = (_seconds / 60).round() - _logged;
-    if (_logged == 0 || minutes > 0) {
+    letter.saved = text;
+    final minutes = (letter.seconds / 60).round() - letter.logged;
+    if (letter.logged == 0 || minutes > 0) {
       final add = max(1, minutes);
-      _logged += add;
+      letter.logged += add;
       await widget.repo
-          .logActivity(add, 'writing', detail: {'words': _wordCount});
+          .logActivity(add, 'writing', detail: {'words': _count(text)});
     }
+    // Left before the answer came: the draft has become this entry.
+    if (!mounted && _left == text) await widget.repo.setSetting(_draftKey, '');
   }
 
-  void _newLetter() {
-    _sessionId = null;
-    _startedAt = null;
-    _seconds = 0;
-    _logged = 0;
-  }
+  void _newLetter() => _letter = _Letter();
 
   void _nextTask() => setState(() {
         _index = (_index + 1) % letterTasks.length;
+        final saved = _letter.saved;
         _newLetter();
+        _letter.saved = saved; // the text stays, and is in the last entry
       });
 
   Widget _examClock(RadaTokens t, L10n l) {
@@ -170,6 +232,7 @@ class _WriteTabState extends State<WriteTab>
     final t = widget.tokens;
     final l = widget.l;
     final (et, en) = letterTasks[_index];
+    final letter = _letter, text = _text.text;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -223,10 +286,11 @@ class _WriteTabState extends State<WriteTab>
           l: l,
           config: widget.config,
           task: et,
-          text: _text.text,
+          text: text,
           nlp: widget.nlp,
           onStart: _stopClocks,
-          onDone: _save,
+          onDone: (backend, feedback) =>
+              _save(letter, et, text, backend, feedback),
         ),
       ],
     );

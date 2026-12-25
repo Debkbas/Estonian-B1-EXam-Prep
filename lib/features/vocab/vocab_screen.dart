@@ -289,28 +289,33 @@ class _VocabScreenState extends State<VocabScreen> {
           ),
           Row(children: [
             Expanded(
-              child: Row(children: [
-                Flexible(
-                  child: Text(l.mode == 'et' ? 'Uut päevas' : 'New a day',
-                      style: TextStyle(fontSize: 13, color: t.textSecondary)),
-                ),
-                const SizedBox(width: 8),
-                DropdownButton<int>(
-                  value: _newPerDay,
-                  isDense: true,
-                  underline: const SizedBox(),
-                  items: [
-                    for (final n in {0, 5, 10, 15, 20, 30, _newPerDay}.toList()
-                      ..sort())
-                      DropdownMenuItem(value: n, child: Text('$n')),
-                  ],
-                  onChanged: (n) => n == null ? null : _setPerDay(n),
-                ),
+              child: MergeSemantics(
+                child: Row(children: [
+                  Flexible(
+                    child: Text(l.mode == 'et' ? 'Uut päevas' : 'New a day',
+                        style: TextStyle(fontSize: 13, color: t.textSecondary)),
+                  ),
+                  const SizedBox(width: 8),
+                  DropdownButton<int>(
+                    value: _newPerDay,
+                    underline: const SizedBox(),
+                    items: [
+                      for (final n in {0, 5, 10, 15, 20, 30, _newPerDay}.toList()
+                        ..sort())
+                        DropdownMenuItem(value: n, child: Text('$n')),
+                    ],
+                    onChanged: (n) => n == null ? null : _setPerDay(n),
+                  ),
+                ]),
+              ),
+            ),
+            MergeSemantics(
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Text(l.mode == 'et' ? 'Inglise ees' : 'English first',
+                    style: TextStyle(fontSize: 13, color: t.textSecondary)),
+                Switch(value: _englishFirst, onChanged: _setEnglishFirst),
               ]),
             ),
-            Text(l.mode == 'et' ? 'Inglise ees' : 'English first',
-                style: TextStyle(fontSize: 13, color: t.textSecondary)),
-            Switch(value: _englishFirst, onChanged: _setEnglishFirst),
           ]),
         ]),
       ),

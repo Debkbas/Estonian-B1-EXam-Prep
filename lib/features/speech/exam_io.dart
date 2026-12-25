@@ -90,6 +90,12 @@ class LiveExamHost implements ExamHost {
   Future<String?> stopRecording() => _rec.stop();
 
   @override
+  Future<void> pauseRecording() => _rec.pause();
+
+  @override
+  Future<void> resumeRecording() => _rec.resume();
+
+  @override
   Future<String> transcribe(String path) => config.stt.transcribe(path);
 
   @override

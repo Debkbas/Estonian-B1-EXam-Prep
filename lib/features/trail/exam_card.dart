@@ -300,9 +300,12 @@ class ExamCard extends StatelessWidget {
                   'Ainult kuulamise ja lugemise järgi'),
               style: TextStyle(color: tokens.textSecondary, fontSize: 12)),
         ),
-        TextButton(
-            onPressed: onFullMock,
-            child: Text(l.short('Full mock', 'Terve proov'))),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 200),
+          child: TextButton(
+              onPressed: onFullMock,
+              child: Text(l.short('Full mock', 'Terve proov'))),
+        ),
       ]),
     ];
   }

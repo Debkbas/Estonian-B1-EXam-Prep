@@ -42,6 +42,10 @@ class FakeRecorder implements DrillRecorder {
   @override
   Future<String?> stop() async => 'mine.wav';
   @override
+  Future<void> pause() async {}
+  @override
+  Future<void> resume() async {}
+  @override
   void dispose() {}
 }
 

@@ -111,6 +111,14 @@ void main() {
       expect((await today())[PlanKind.mistakes]!.done, isTrue);
     });
 
+    test('mistakes made today are for tomorrow\'s plan', () async {
+      final before = (await today()).keys.toList();
+      await MistakeRepo(repo).collect(
+          const [Correction('Mul on kaks koer.', 'Mul on kaks koera.', '')],
+          source: 'letter', verified: true);
+      expect((await today()).keys, before);
+    });
+
     test('sentences only once tried; five make a sitting', () async {
       expect((await today()).containsKey(PlanKind.sentences), isFalse);
       await log('old', 2, '{"mode":"pronounce","score":0.8}');
@@ -128,6 +136,16 @@ void main() {
       final p = await today();
       expect(p[PlanKind.listening]!.done, isTrue);
       expect(p.containsKey(PlanKind.reading), isFalse);
+    });
+
+    test('today\'s work stays ticked one time zone further west', () async {
+      await db.into(db.activityLog).insert(ActivityLogCompanion.insert(
+          id: 'l',
+          date: dayOf(now).subtract(const Duration(hours: 1)),
+          minutes: 5,
+          kind: 'exam_prep',
+          detailJson: const Value('{"listen":"x"}')));
+      expect((await today())[PlanKind.listening]!.done, isTrue);
     });
 
     test('an old exercise done again today is ticked, not swapped', () async {

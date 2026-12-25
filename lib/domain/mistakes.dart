@@ -329,7 +329,9 @@ class Mistake {
   Drill drill(Random random) {
     final words = _split(correction.corrected);
     final ch = change;
-    if (kind == MistakeKind.order && words.length <= 12) {
+    if (kind == MistakeKind.order &&
+        words.length <= 12 &&
+        words.map(_bare).toSet().length > 1) {
       final mixed = [for (final w in words) w.replaceAll(_edges, '')];
       do {
         mixed.shuffle(random);

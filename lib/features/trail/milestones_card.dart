@@ -271,13 +271,15 @@ class _PostcardScreenState extends State<PostcardScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            Text(l.t('Week ${c.week}', 'Nädal ${c.week}'),
-                style: TextStyle(
-                    color: t.textPrimary, fontWeight: FontWeight.w600)),
-            const Spacer(),
-            Text(c.dates, style: quiet),
-          ]),
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(alignment: WrapAlignment.spaceBetween, children: [
+              Text(l.t('Week ${c.week}', 'Nädal ${c.week}'),
+                  style: TextStyle(
+                      color: t.textPrimary, fontWeight: FontWeight.w600)),
+              Text(c.dates, style: quiet),
+            ]),
+          ),
           const SizedBox(height: 16),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             number(c.minutes, l.t('minutes', 'minutit')),

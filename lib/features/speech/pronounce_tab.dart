@@ -20,6 +20,8 @@ class DrillRecorder {
   Future<void> start() async => _rec.start(speechRecording,
       path: '${(await getApplicationSupportDirectory()).path}/drill.wav');
   Future<String?> stop() => _rec.stop();
+  Future<void> pause() => _rec.pause();
+  Future<void> resume() => _rec.resume();
   void dispose() => _rec.dispose();
 }
 
@@ -70,9 +72,17 @@ class _PronounceTabState extends State<PronounceTab> {
   /// Its own queue: the exam tab may be preparing at the same time.
   late final _prep = VoicePrep(widget.speaker.tts);
 
+  /// A hidden app must not go on listening.
+  late final _life = AppLifecycleListener(onHide: () {
+    if (_recording) _rec.pause().ignore();
+  }, onShow: () {
+    if (_recording) _rec.resume().ignore();
+  });
+
   @override
   void initState() {
     super.initState();
+    _life; // starts listening
     _load();
   }
 
@@ -102,6 +112,7 @@ class _PronounceTabState extends State<PronounceTab> {
 
   @override
   void dispose() {
+    _life.dispose();
     _prep.cancel();
     _rec.dispose();
     super.dispose();
@@ -262,7 +273,8 @@ class _PronounceTabState extends State<PronounceTab> {
         alignment: Alignment.centerLeft,
         child: InputChip(
           label: Text(l.t('Only “$_focus”', 'Ainult „$_focus“')),
-          onDeleted: () => _setFocus(null),
+          // Another sentence now would be compared with this recording.
+          onDeleted: _recording || _busy ? null : () => _setFocus(null),
         ),
       );
 

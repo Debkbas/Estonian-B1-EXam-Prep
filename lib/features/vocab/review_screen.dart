@@ -188,6 +188,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
         },
         child: Focus(
           autofocus: true,
+          includeSemantics: false,
           child: Scaffold(
             appBar: AppBar(
               title: Text(l.t('Review', 'Kordamine')),
@@ -318,6 +319,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
         Expanded(
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true, // the button below does the same
             onTap: _reveal,
             child: Center(
               child: SingleChildScrollView(
@@ -346,9 +348,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
             constraints: const BoxConstraints(maxWidth: 560),
             child: shown
                 ? _gradeButtons(t, l)
-                : SizedBox(
-                    width: double.infinity,
-                    height: 56,
+                : ConstrainedBox(
+                    constraints: const BoxConstraints(
+                        minWidth: double.infinity, minHeight: 56),
                     child: FilledButton(
                       onPressed: _reveal,
                       child: Text(l.t('Show answer', 'Näita vastust')),
@@ -365,8 +367,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
     Widget button(Grade g, String en, String et, Color color) => Expanded(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 3),
-            child: SizedBox(
-              height: 56,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
               child: OutlinedButton(
                 style: OutlinedButton.styleFrom(
                   padding: EdgeInsets.zero,
@@ -375,7 +377,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 ),
                 onPressed: () => _grade(g),
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(l.mode == 'et' ? et : en,
                         maxLines: 1,

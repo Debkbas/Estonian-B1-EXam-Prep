@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io' show Platform;
 import 'dart:math';
 
@@ -7,11 +8,13 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/repo.dart';
 import '../../domain/answer_keys.dart';
+import '../../domain/full_mock.dart' show shownPct;
 import '../../domain/l10n.dart';
 import '../../domain/mock_time.dart';
 import '../../services/asset_service.dart';
 import '../../services/export_service.dart';
 import '../../theme/tokens.dart';
+import '../shared/leave_guard.dart';
 import 'audio_player_widget.dart';
 import 'mock_task.dart';
 
@@ -77,6 +80,16 @@ class _MockRunScreenState extends State<MockRunScreen> {
   /// Runs once there is something to work on: listening waits for its
   /// recordings.
   final _watch = Stopwatch();
+
+  /// Time used before the app was closed in the middle.
+  Duration _before = Duration.zero;
+  int get _elapsedS => (_before + _watch.elapsed).inSeconds;
+
+  /// Answers are kept until they are handed in or given up, in case the app
+  /// is closed.
+  late final _draft =
+      'draft_${widget.section}_${[for (final t in widget.tasks) t.sheet.id].join('+')}';
+  bool _changed = false;
   Timer? _ticker;
   bool _submitting = false;
   double? _resultPct;
@@ -86,13 +99,53 @@ class _MockRunScreenState extends State<MockRunScreen> {
     super.initState();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
-      if (_watch.isRunning && _watch.elapsed.inSeconds >= _limitS) {
+      if (_watch.isRunning && _elapsedS >= _limitS) {
         _submit();
+      } else if (_changed) {
+        _keep();
       }
     });
+    _restore();
     for (final t in _tasks) {
       _prepareAudio(t);
     }
+  }
+
+  Future<void> _restore() async {
+    final saved = await widget.repo.getSetting(_draft);
+    if (!mounted || saved == null || saved.isEmpty) return;
+    final j = jsonDecode(saved) as Map<String, dynamic>;
+    final answers = (j['answers'] as List).cast<String>();
+    final fields = [for (final t in _tasks) ...t.answers];
+    if (answers.length != fields.length ||
+        answers.every((a) => a.isEmpty) ||
+        fields.any((c) => c.text.isNotEmpty)) {
+      return;
+    }
+    setState(() {
+      for (final (i, c) in fields.indexed) {
+        c.text = answers[i];
+      }
+      _before = Duration(seconds: j['seconds'] as int);
+    });
+  }
+
+  Future<void> _keep() {
+    _changed = false;
+    return widget.repo.setSetting(
+        _draft,
+        jsonEncode({
+          'answers': [
+            for (final t in _tasks)
+              for (final c in t.answers) c.text
+          ],
+          'seconds': _elapsedS,
+        }));
+  }
+
+  Future<void> _forget() {
+    _changed = false;
+    return widget.repo.setSetting(_draft, '');
   }
 
   void _maybeStart() {
@@ -190,45 +243,25 @@ class _MockRunScreenState extends State<MockRunScreen> {
       given: given,
       correct: keys,
       pct: pct,
-      durationS: _watch.elapsed.inSeconds,
+      durationS: _elapsedS,
     );
+    await _forget();
     widget.onResult?.call(pct);
     if (mounted) setState(() => _resultPct = pct);
-  }
-
-  Future<void> _askToLeave() async {
-    final l = widget.l;
-    final leave = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l.t('Leave without a result?', 'Kas lahkud tulemuseta?')),
-        content: Text(l.t('Your answers will be lost.', 'Vastused kaovad.')),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(l.short('Leave', 'Lahku'))),
-          FilledButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(l.short('Keep going', 'Jätka'))),
-        ],
-      ),
-    );
-    if (leave == true && mounted) Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
     final t = widget.tokens;
     final l = widget.l;
-    final left = max(0, _limitS - _watch.elapsed.inSeconds);
+    final left = max(0, _limitS - _elapsedS);
     final started = _resultPct == null &&
         _tasks.any((t) => t.answers.any((c) => c.text.isNotEmpty));
 
-    return PopScope(
-      canPop: !started,
-      onPopInvokedWithResult: (popped, _) {
-        if (!popped) _askToLeave();
-      },
+    return LeaveGuard(
+      unsaved: started,
+      l: l,
+      onLeave: _forget,
       child: Scaffold(
         appBar: AppBar(
           title: Text(widget.title),
@@ -318,7 +351,7 @@ class _MockRunScreenState extends State<MockRunScreen> {
               controller: c,
               enabled: _resultPct == null,
               textInputAction: TextInputAction.next,
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) => setState(() => _changed = true),
               decoration: InputDecoration(
                 labelText: '${task.task.key.first + i}',
                 border: const OutlineInputBorder(),
@@ -370,6 +403,7 @@ class _MockRunScreenState extends State<MockRunScreen> {
                           key: ValueKey(task.audioPath),
                           filePath: task.audioPath!,
                           title: task.task.audio!.title,
+                          l: l,
                           onLoaded: (ok) => _audioLoaded(task, ok)),
         ),
       );
@@ -383,7 +417,7 @@ class _MockRunScreenState extends State<MockRunScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${pct.toStringAsFixed(0)}%',
+            Text('${shownPct(pct)}%',
                 style: Theme.of(context)
                     .textTheme
                     .displaySmall

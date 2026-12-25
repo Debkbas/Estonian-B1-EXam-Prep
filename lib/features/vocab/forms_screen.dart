@@ -4,16 +4,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/forms_repo.dart';
 import '../../domain/l10n.dart';
+import '../../domain/study_clock.dart';
 import '../../domain/word_forms.dart';
 import '../../theme/tokens.dart';
+import '../shared/study_watch.dart';
 
 /// Write the forms of a few words from the deck.
 class FormsScreen extends StatefulWidget {
   final FormsRepo repo;
   final RadaTokens tokens;
   final L10n l;
+  final StudyClock? clock;
   const FormsScreen(
-      {super.key, required this.repo, required this.tokens, required this.l});
+      {super.key, required this.repo, required this.tokens, required this.l, this.clock});
 
   @override
   State<FormsScreen> createState() => _FormsScreenState();
@@ -23,9 +26,9 @@ class _FormsScreenState extends State<FormsScreen> {
   List<FormsItem>? _items;
   final _fields = List.generate(3, (_) => TextEditingController());
   final _focus = List.generate(3, (_) => FocusNode());
-  final DateTime _start = DateTime.now();
+  late final _clock = widget.clock ?? StudyClock();
   int _index = 0, _right = 0;
-  bool _checked = false;
+  bool _checked = false, _busy = false;
 
   FormsItem get _item => _items![_index];
   bool _ok(int i) => formRight(_fields[i].text, _item.forms.forms[i]);
@@ -68,17 +71,23 @@ class _FormsScreenState extends State<FormsScreen> {
     setState(() => _checked = true);
   }
 
+  int get _minutes => max(1, (_clock.seconds / 60).round());
+
   Future<void> _next() async {
+    if (_busy || !_checked) return;
+    _busy = true;
     final right =
         [for (var i = 0; i < _item.forms.forms.length; i++) _ok(i)]
             .every((ok) => ok);
     final last = _index + 1 >= _items!.length;
-    await widget.repo.answer(_item, right);
-    if (last) {
-      await widget.repo.repo.logActivity(
-          max(1, (DateTime.now().difference(_start).inSeconds / 60).round()),
-          'vocab',
-          detail: {'forms': _items!.length});
+    try {
+      await widget.repo.answer(_item, right);
+      if (last) {
+        await widget.repo.repo
+            .logActivity(_minutes, 'vocab', detail: {'forms': _items!.length});
+      }
+    } finally {
+      _busy = false;
     }
     if (!mounted) return;
     setState(() {
@@ -109,6 +118,18 @@ class _FormsScreenState extends State<FormsScreen> {
     final l = widget.l;
     final items = _items;
     final title = l.t('Word forms', 'Sõnavormid');
+    return PopScope(
+      // The minutes count, but only a whole sitting ticks off today's plan.
+      onPopInvokedWithResult: (popped, _) {
+        if (popped && _index > 0 && _index < _items!.length) {
+          widget.repo.repo.logActivity(_minutes, 'vocab');
+        }
+      },
+      child: StudyWatch(clock: _clock, child: _page(title, items)),
+    );
+  }
+
+  Widget _page(String title, List<FormsItem>? items) {
     return Scaffold(
       appBar: AppBar(
           title: Text(items == null || _index >= items.length
@@ -189,6 +210,7 @@ class _FormsScreenState extends State<FormsScreen> {
             textInputAction: i + 1 < f.forms.length
                 ? TextInputAction.next
                 : TextInputAction.done,
+            onChanged: (_) => _clock.touch(),
             onSubmitted: (_) => _submit(i),
             decoration: const InputDecoration(
                 border: OutlineInputBorder(), isDense: true),
@@ -196,7 +218,10 @@ class _FormsScreenState extends State<FormsScreen> {
         else
           Row(children: [
             Icon(_ok(i) ? Icons.check_circle : Icons.cancel,
-                size: 20, color: _ok(i) ? t.success : t.warning),
+                size: 20,
+                semanticLabel:
+                    _ok(i) ? l.one('right', 'õige') : l.one('wrong', 'vale'),
+                color: _ok(i) ? t.success : t.warning),
             const SizedBox(width: 8),
             Expanded(
               child: Text.rich(TextSpan(children: [

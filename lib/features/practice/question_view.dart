@@ -11,6 +11,7 @@ class QuestionView extends StatelessWidget {
   final int? given;
   final bool checked;
   final RadaTokens tokens;
+  final L10n l;
   final ValueChanged<int> onPick;
   const QuestionView(
       {super.key,
@@ -19,6 +20,7 @@ class QuestionView extends StatelessWidget {
       required this.given,
       required this.checked,
       required this.tokens,
+      required this.l,
       required this.onPick});
 
   (IconData, Color) _mark(int n) {
@@ -30,6 +32,15 @@ class QuestionView extends StatelessWidget {
         : (Icons.radio_button_checked, t.accent);
   }
 
+  /// What the icon says, for a screen reader.
+  String? _said(int n) => !checked
+      ? null
+      : n == question.answer
+          ? l.one('right answer', 'õige vastus')
+          : n == given
+              ? l.one('your answer, wrong', 'sinu vastus, vale')
+              : null;
+
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 12),
@@ -37,15 +48,25 @@ class QuestionView extends StatelessWidget {
           Text('$number. ${question.q}',
               style: const TextStyle(fontWeight: FontWeight.w600)),
           for (final (n, o) in question.options.indexed)
-            InkWell(
-              onTap: checked ? null : () => onPick(n),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Row(children: [
-                  Icon(_mark(n).$1, size: 20, color: _mark(n).$2),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text(o)),
-                ]),
+            MergeSemantics(
+              child: Semantics(
+                inMutuallyExclusiveGroup: true,
+                checked: n == given,
+                child: InkWell(
+                  onTap: checked ? null : () => onPick(n),
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(children: [
+                      Icon(_mark(n).$1,
+                          size: 20,
+                          color: _mark(n).$2,
+                          semanticLabel: _said(n)),
+                      const SizedBox(width: 10),
+                      Expanded(child: Text(o)),
+                    ]),
+                  ),
+                ),
               ),
             ),
         ]),

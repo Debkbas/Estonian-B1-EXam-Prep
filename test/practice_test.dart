@@ -96,8 +96,8 @@ void main() {
   });
 
   group('drills', () {
-    Mistake mistake(String a, String b) => Mistake.decode('m', DateTime(2026),
-        Mistake.encode(Correction(a, b, ''), source: 'letter', verified: true))!;
+    Mistake mistake(String a, String b, [String reason = '']) => Mistake.decode('m', DateTime(2026),
+        Mistake.encode(Correction(a, b, reason), source: 'letter', verified: true))!;
 
     test('a gap keeps the punctuation around it', () {
       final d = mistake('Ma lähen kool, sest on aeg.',
@@ -125,6 +125,12 @@ void main() {
         expect(d.words, unorderedEquals(['Homme', 'lähen', 'ma']));
       }
     });
+    test('one word cannot be put in order', () {
+      final m = mistake('koolimaja', 'majakool', 'word order');
+      expect(m.kind, MistakeKind.order);
+      expect(m.drill(Random(1)), isA<RewriteDrill>());
+    });
+
     test('capitals and commas do not count', () {
       expect(sameAnswer(' homme  lähen ma', 'Homme lähen ma.'), isTrue);
       expect(sameAnswer('homme lahen ma', 'Homme lähen ma.'), isFalse);

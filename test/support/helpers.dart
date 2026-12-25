@@ -29,6 +29,9 @@ class FakeRemote implements RemoteStore {
   final Map<String, Map<String, SyncRow>> tables = {};
   final Map<String, Object> failing = {};
 
+  /// Runs once while rows of that table are on their way.
+  final Map<String, Future<void> Function()> duringUpsert = {};
+
   @override
   Future<List<SyncRow>> fetchAll(String table) async {
     final error = failing[table];
@@ -38,6 +41,7 @@ class FakeRemote implements RemoteStore {
 
   @override
   Future<void> upsert(String table, List<SyncRow> rows) async {
+    await duringUpsert.remove(table)?.call();
     for (final r in rows) {
       (tables[table] ??= {})[r['id'] as String] = Map.of(r);
     }

@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/db.dart';
+import '../data/mistake_repo.dart';
 import '../data/repo.dart';
 import '../data/seed_loader.dart' show seedTimestamp;
 
@@ -137,13 +138,34 @@ class SyncService {
     ];
 
     if (push.isNotEmpty) await _remote.upsert(table.name, push);
-    await _db.transaction(() async {
-      for (final r in pull) {
-        await table.write(r);
-      }
-    });
-    return (push.length, pull.length);
+    var pulled = 0;
+    if (pull.isNotEmpty) {
+      await _db.transaction(() async {
+        // The learner may have gone on working while rows were on their way.
+        final nowAt = {
+          for (final r in await table.read())
+            r['id']: _local(r['updated_at'] as String)
+        };
+        for (final r in pull) {
+          if (!(nowAt[r['id']]?.isBefore(remoteAt[r['id']]!) ?? true)) continue;
+          await table.write(r);
+          pulled++;
+        }
+        if (pull.any(_mayHoldMistakes)) {
+          await (_db.delete(_db.settingsKv)
+                ..where((s) => s.key.equals(MistakeRepo.historyRead)))
+              .go();
+        }
+      });
+    }
+    return (push.length, pulled);
   }
+
+  /// Letters, exams and correction cards; an older Rada sends no mistakes.
+  static bool _mayHoldMistakes(SyncRow r) =>
+      r['mode'] == 'write' ||
+      r['mode'] == Repo.speakingMode ||
+      r['prompt'] != null;
 
   SyncRow _meta(String id, DateTime created, DateTime updated, bool deleted) => {
         'id': id,

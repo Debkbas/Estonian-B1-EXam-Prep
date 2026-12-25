@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rada/data/db.dart';
+import 'package:rada/data/mistake_repo.dart';
 import 'package:rada/data/repo.dart';
 import 'package:rada/domain/srs.dart';
 import 'package:rada/data/vocab_repo.dart';
@@ -145,5 +146,39 @@ void main() {
         "CREATE TRIGGER stop BEFORE INSERT ON exam_plans BEGIN SELECT RAISE(ABORT, 'full'); END");
     await expectLater(plan.apply(), throwsA(anything));
     expect(data(await exportJson(to)), before);
+  });
+
+  test('letters from an older Rada bring their mistakes along', () async {
+    final mistakes = MistakeRepo(Repo(to));
+    expect(await mistakes.all(), isEmpty); // the home screen asks at once
+    final file = jsonDecode(await exportJson(from)) as Map<String, dynamic>;
+    file['practice_sessions'] = [
+      {
+        'id': 'ps-1',
+        'createdAt': '2026-11-03T10:00:00.000',
+        'updatedAt': '2026-11-03T10:00:00.000',
+        'deviceId': 'unknown',
+        'deleted': false,
+        'mode': 'write',
+        'startedAt': '2026-11-03T10:00:00.000',
+        'durationS': 600,
+        'llmBackend': 'cloud',
+        'payloadJson': jsonEncode({
+          'feedback': 'CORRECTIONS:\nMa lähen kool → Ma lähen kooli (case)'
+        }),
+      }
+    ];
+    await (await planImport(to, jsonEncode(file))).apply();
+    expect(await mistakes.all(), hasLength(1));
+  });
+
+  test('starter words from another time zone are not counted as new', () async {
+    final file = jsonDecode(await exportJson(from)) as Map<String, dynamic>;
+    for (final w in (file['vocab_items'] as List).cast<Map<String, dynamic>>()) {
+      w['updatedAt'] = DateTime.parse(w['updatedAt'] as String)
+          .add(const Duration(hours: 1))
+          .toIso8601String();
+    }
+    expect((await planImport(to, jsonEncode(file))).isEmpty, isTrue);
   });
 }

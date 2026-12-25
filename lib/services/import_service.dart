@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../data/db.dart';
+import '../data/mistake_repo.dart';
 import 'export_service.dart';
 
 enum ImportTrouble { notRada, newerVersion, damaged }
@@ -45,6 +46,10 @@ class ImportPlan {
         for (final w in _writes) {
           await w();
         }
+        // The file may come from a Rada that did not keep mistakes yet.
+        await (_db.delete(_db.settingsKv)
+              ..where((s) => s.key.equals(MistakeRepo.historyRead)))
+            .go();
         for (final e in settings.entries) {
           await _db.into(_db.settingsKv).insert(
               SettingsKvCompanion.insert(key: e.key, value: e.value),
@@ -87,8 +92,11 @@ Future<ImportPlan> planImport(RadaDb db, String text) async {
       final k = key(row);
       final mine = here[k.id];
       if (mine != null && !k.at.isAfter(mine)) continue;
-      // An untouched starter word is not something of the learner's.
-      final untouched = mine?.millisecondsSinceEpoch == 0;
+      // An untouched starter word is not something of the learner's. Its 1970
+      // date is a local time and shifts between time zones.
+      if (mine != null && k.at.year < 1971) continue;
+      final untouched =
+          name == 'vocab_items' && mine?.millisecondsSinceEpoch == 0;
       mine == null || untouched ? added++ : newer++;
       writes.add(() => db
           .into(table)

@@ -36,7 +36,7 @@ class DayPlanRepo {
     for (final a in log) {
       final kind = _kindOf(a.detailJson);
       if (kind == null) continue;
-      final day = dayOf(a.date);
+      final day = storedDay(a.date);
       if (day == today) {
         doneToday[kind] = (doneToday[kind] ?? 0) + 1;
       } else if (last[kind]?.isBefore(day) ?? true) {
@@ -47,7 +47,8 @@ class DayPlanRepo {
     int? since(PlanKind k) =>
         last[k] == null ? null : daysBetween(last[k]!, today);
 
-    final due = todaysDrills(await MistakeRepo(repo).all(), at).length;
+    // As of this morning: today's own mistakes must not change the plan.
+    final due = todaysDrills(await MistakeRepo(repo).all(), today).length;
     final toForm = (await forms.today(now: at)).length;
     // One already done today settles it. Doing an old exercise again replaces
     // its earlier result, which could otherwise swap the two.

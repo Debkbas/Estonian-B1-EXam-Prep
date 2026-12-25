@@ -48,6 +48,7 @@ class HubServer extends ChangeNotifier {
 
   String? _code;
   DateTime? _codeUntil;
+  Timer? _codeEnd;
   int _triesLeft = 0;
 
   bool get running => _http != null;
@@ -79,10 +80,19 @@ class HubServer extends ChangeNotifier {
     _code = randomCode();
     _codeUntil = _now().add(codeLifetime);
     _triesLeft = codeAttempts;
+    // The panel must not go on showing a code that no longer works.
+    _codeEnd?.cancel();
+    _codeEnd = Timer(codeLifetime, () {
+      _dropCode();
+      notifyListeners();
+    });
     notifyListeners();
   }
 
-  void _dropCode() => _code = _codeUntil = null;
+  void _dropCode() {
+    _codeEnd?.cancel();
+    _code = _codeUntil = null;
+  }
 
   Future<void> remove(HubDevice d) async {
     devices = [...devices.where((x) => x.id != d.id)];

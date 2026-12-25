@@ -82,7 +82,8 @@ class _VaultScreenState extends State<VaultScreen> {
           context: context,
           builder: (_) => Padding(
             padding: const EdgeInsets.all(16),
-            child: AudioPlayerWidget(filePath: path, title: a.title),
+            child: AudioPlayerWidget(
+                filePath: path, title: a.title, l: widget.l),
           ),
         );
       } else if (Platform.isAndroid) {
@@ -318,6 +319,12 @@ class _VaultScreenState extends State<VaultScreen> {
         ),
       );
 
+  static String _sectionName(L10n l, String slug) => [
+        for (final (s, en, et) in _sections)
+          if (s == slug) l.t(en, et)
+      ].firstOrNull ??
+      slug;
+
   Widget _historyTab(L10n l) {
     final t = widget.tokens;
     if (_history.isEmpty) {
@@ -340,12 +347,12 @@ class _VaultScreenState extends State<VaultScreen> {
               margin: const EdgeInsets.symmetric(vertical: 3),
               child: ListTile(
                 dense: true,
-                leading: Text('${pct.toStringAsFixed(0)}%',
+                leading: Text('${shownPct(pct)}%',
                     style: TextStyle(
                         color: color,
                         fontWeight: FontWeight.bold,
                         fontSize: 16)),
-                title: Text('${data['section']}'),
+                title: Text(_sectionName(l, '${data['section']}')),
                 subtitle: Text(
                     '${m.startedAt.toString().substring(0, 16)} · '
                     '${((data['duration_s'] ?? 0) / 60).round()} min'),

@@ -4,9 +4,30 @@ library;
 
 import 'dart:convert';
 
+import 'answer_keys.dart';
+import 'mock_time.dart';
+
 enum MockPart { writing, listening, reading, speaking }
 
 const writingLimit = Duration(minutes: 35);
+
+/// Whole percent, but never rounded up onto a line that was missed: 44.8 is
+/// under 45.
+int shownPct(double pct) {
+  final n = pct.round();
+  return (n == 60 || n == 45) && pct < n ? n - 1 : n;
+}
+
+/// The time for a whole section of [paper].
+Duration sectionLimit(String paper, String section) {
+  final n = paper == 'booklet'
+      ? bookletKeys[section]!.answers.length
+      : [
+          for (final e in sampleKeys.entries)
+            if (e.key.startsWith('asset-${section[0]}')) e.value.answers.length
+        ].fold(0, (a, b) => a + b);
+  return mockLimit(section, n);
+}
 
 class FullMock {
   /// Also the id of its row in the history.

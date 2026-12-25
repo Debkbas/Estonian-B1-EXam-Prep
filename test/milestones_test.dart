@@ -1,11 +1,14 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rada/data/db.dart';
+import 'package:rada/data/progress_repo.dart';
 import 'package:rada/data/repo.dart';
 import 'package:rada/data/vocab_repo.dart';
+import 'package:rada/domain/dates.dart';
 import 'package:rada/domain/milestones.dart';
 import 'package:rada/domain/speaking_exam.dart';
 import 'package:rada/domain/srs.dart';
+import 'package:rada/domain/streak.dart';
 
 import 'support/helpers.dart';
 
@@ -84,6 +87,34 @@ void main() {
           task2Seconds: 1,
           turns: [ExamTurn(reached, ExamVoice.you, text: 'Jah')],
         );
+
+    test('a streak longer than four months is not cut short', () async {
+      final today = dayOf(DateTime.now());
+      for (var i = 0; i < 200; i++) {
+        await study(addDays(today, -i), 30);
+      }
+      expect(currentStreak(await repo.minutesByDay(), 25), 200);
+    });
+
+    test('days and the exam stay put one time zone further west', () async {
+      final today = dayOf(DateTime.now());
+      // What a midnight stored in Tallinn looks like in Stockholm.
+      DateTime moved(DateTime day) => day.subtract(const Duration(hours: 1));
+      await study(moved(today), 30);
+      await study(moved(addDays(today, -1)), 20);
+      expect(await repo.minutesByDay(), {today: 30, addDays(today, -1): 20});
+      expect([for (final m in (await ProgressRepo(repo).load()).minutes) m.at],
+          [today, addDays(today, -1)]);
+
+      await db.into(db.examPlans).insert(ExamPlansCompanion.insert(
+          id: 'exam-plan-1',
+          examDate: moved(DateTime(2027, 3, 7)),
+          registrationDeadline: moved(DateTime(2027, 2, 1)),
+          consultationDate: Value(moved(DateTime(2027, 2, 14)))));
+      final plan = (await repo.examPlan())!;
+      expect((plan.examDate, plan.registrationDeadline, plan.consultationDate),
+          (DateTime(2027, 3, 7), DateTime(2027, 2, 1), DateTime(2027, 2, 14)));
+    });
 
     test('nothing at the start', () async {
       expect(await repo.milestones(25), isEmpty);

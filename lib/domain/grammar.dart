@@ -42,8 +42,12 @@ List<Correction> correctionsFrom(String text, List<GrammarFix> fixes) {
   var i = 0;
   while (i < fixes.length) {
     var start = fixes[i].start, end = fixes[i].end;
+    // Something to add has no length: it belongs to the sentence it touches.
+    final add = start == end;
     for (final r in ranges) {
-      if (r.start < fixes[i].end && r.end > fixes[i].start) {
+      if (add
+          ? r.start <= end && r.end >= start
+          : r.start < fixes[i].end && r.end > fixes[i].start) {
         if (r.start < start) start = r.start;
         if (r.end > end) end = r.end;
       }
@@ -51,7 +55,13 @@ List<Correction> correctionsFrom(String text, List<GrammarFix> fixes) {
     final out = StringBuffer();
     final reasons = <String>[];
     var at = start;
-    for (; i < fixes.length && fixes[i].start < end; i++) {
+    final first = i;
+    for (;
+        i < fixes.length &&
+            (i == first ||
+                fixes[i].start < end ||
+                fixes[i].start == end && fixes[i].end == end);
+        i++) {
       final f = fixes[i];
       if (f.start < at) continue; // overlaps the one before
       out

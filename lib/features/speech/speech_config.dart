@@ -12,8 +12,13 @@ import 'hub_client.dart';
 import 'hub_server.dart';
 
 /// Enough for speech, what Whisper expects, and small enough for Wi-Fi.
+/// On Android even a notification sound interrupts a recording, and by default
+/// it would then stay paused without a word.
 const speechRecording = RecordConfig(
-    encoder: AudioEncoder.wav, sampleRate: 16000, numChannels: 1);
+    encoder: AudioEncoder.wav,
+    sampleRate: 16000,
+    numChannels: 1,
+    audioInterruption: AudioInterruptionMode.pauseResume);
 
 /// Speech studio configuration (spec §6), persisted in settings_kv.
 class SpeechConfig {
@@ -158,22 +163,48 @@ class Speaker {
 
   Speaker([this.tts = const RadaTts()]);
 
+  /// Counts requests: fetching a voice can take a minute, and by then the
+  /// learner may be speaking, or gone.
+  int _asked = 0;
+  bool _disposed = false;
+
   Future<void> speak(String text, {String voice = 'mari'}) async {
-    await playFile(await tts.synthesize(text, voice: voice));
+    final mine = ++_asked;
+    final String path;
+    try {
+      path = await tts.synthesize(text, voice: voice);
+    } catch (_) {
+      if (mine != _asked) return;
+      rethrow;
+    }
+    if (mine == _asked) await playFile(path);
   }
 
   /// Completes when the sound has finished.
   Future<void> playFile(String path) async {
-    // A finished player still counts as playing, and play() would then
-    // return at once instead of at the end of the new sound.
-    await _player.pause();
-    await _player.setFilePath(path);
-    await _player.play();
+    if (_disposed) return;
+    final mine = ++_asked;
+    try {
+      // A finished player still counts as playing, and play() would then
+      // return at once instead of at the end of the new sound.
+      await _player.pause();
+      if (mine != _asked) return;
+      await _player.setFilePath(path);
+    } catch (_) {
+      if (mine != _asked) return; // interrupted by stop() or a newer sound
+      rethrow;
+    }
+    if (mine == _asked) await _player.play();
   }
 
-  Future<void> stop() async => _made?.stop();
+  Future<void> stop() async {
+    _asked++;
+    await _made?.stop();
+  }
 
   void dispose() {
+    _disposed = true;
+    _asked++;
     prep.cancel();
     _made?.dispose();
   }
