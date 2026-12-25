@@ -13,6 +13,7 @@ class RadaTokens {
   final Color accentAlt; // second gradient stop (aurora themes)
   final Color success;
   final Color warning;
+  final Color error;
   final double radius;
   final Duration motion;
 
@@ -27,6 +28,7 @@ class RadaTokens {
     required this.accentAlt,
     required this.success,
     required this.warning,
+    required this.error,
     this.radius = 14,
     this.motion = const Duration(milliseconds: 220),
   });
@@ -36,6 +38,7 @@ class RadaTokens {
       seedColor: accent,
       brightness: brightness,
       surface: surface,
+      error: error,
     );
     return ThemeData(
       useMaterial3: true,

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -100,9 +101,31 @@ void main() {
         wrong.add('$at: ${d.exceptionAsString().split('\n').first} $where');
       };
 
+      // The largest size seen: while scrolling, a part may be out of sight.
+      final heights = <String, double>{};
+      Future<void> fingers() async {
+        if (size.width != 360 || scale != 1) return;
+        final r = await androidTapTargetGuideline.evaluate(tester);
+        for (final m in RegExp(r'label: "(.*?)".*?found Size\((.*?)\)')
+            .allMatches((r.reason ?? '').replaceAll(RegExp(r'\s+'), ' '))) {
+          final [w, h] = m[2]!.split(', ').map(double.parse).toList();
+          final name = '$at: "${m[1]}"';
+          // Whole, but partly behind the edge of a scroll view.
+          final button = find.ancestor(
+              of: find.text(m[1]!),
+              matching: find.bySubtype<ButtonStyleButton>()).evaluate();
+          if (button.isNotEmpty &&
+              button.every((b) => b.size!.shortestSide >= 48)) {
+            continue;
+          }
+          heights[name] = max(heights[name] ?? 0, min(w, h));
+        }
+      }
+
       Future<void> look(String name) async {
         at = name;
         await settle(tester);
+        await fingers();
         for (var i = 0; i < 25; i++) {
           final s = find.byWidgetPredicate((w) =>
               w is Scrollable && w.axisDirection == AxisDirection.down);
@@ -111,6 +134,7 @@ void main() {
           if (!p.hasPixels || p.pixels >= p.maxScrollExtent) break;
           p.jumpTo((p.pixels + size.height * .6).clamp(0, p.maxScrollExtent));
           await tester.pump();
+          await fingers();
         }
         await tester.pump();
       }
@@ -271,6 +295,13 @@ void main() {
       await tester.pump(const Duration(seconds: 15));
       FlutterError.onError = before;
       expect(wrong.join('\n'), '');
+      expect(
+          [
+            for (final e in heights.entries)
+              // The weeks of the time chart are touched along its width.
+              if (!e.key.startsWith('full progress')) '${e.key} ${e.value}'
+          ].join('\n'),
+          '');
     });
   }
 }

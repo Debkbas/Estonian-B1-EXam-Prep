@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'tokens.dart';
 
+/// Every text colour is readable (4.5 : 1) on the page and on cards.
+///
 /// Vaikus — "stillness". Calm Nordic-minimal default (spec §8.4).
 const vaikus = RadaTokens(
   name: 'Vaikus',
@@ -8,11 +10,12 @@ const vaikus = RadaTokens(
   surface: Color(0xFFFAF8F5), // warm off-white
   surfaceAlt: Color(0xFFF0EDE8),
   textPrimary: Color(0xFF23282B),
-  textSecondary: Color(0xFF6B7378),
-  accent: Color(0xFF2E7D74), // muted teal
-  accentAlt: Color(0xFF2E7D74),
-  success: Color(0xFF3E8E5A),
-  warning: Color(0xFF946010), // dark enough for small text, also on cards
+  textSecondary: Color(0xFF656C71),
+  accent: Color(0xFF2C766E), // muted teal
+  accentAlt: Color(0xFF2C766E),
+  success: Color(0xFF34784C),
+  warning: Color(0xFF946010),
+  error: Color(0xFFCC2B2B),
 );
 
 /// Vaikus, dark variant.
@@ -27,6 +30,7 @@ const vaikusDark = RadaTokens(
   accentAlt: Color(0xFF5BA79D),
   success: Color(0xFF63B283),
   warning: Color(0xFFD9A050),
+  error: Color(0xFFF66257),
 );
 
 /// Põhjavalgus — "northern lights". Dark-native, aurora accents (spec §8.4).
@@ -41,6 +45,7 @@ const pohjavalgus = RadaTokens(
   accentAlt: Color(0xFF8A6CF0), // aurora violet (gradient stop)
   success: Color(0xFF35E0A1),
   warning: Color(0xFFF0B95C),
+  error: Color(0xFFF44336),
   motion: Duration(milliseconds: 300), // slightly livelier
 );
 

@@ -285,7 +285,7 @@ class _VocabScreenState extends State<VocabScreen> {
               label: Text(s.waiting == 0
                   ? l.t('All done for today', 'Tänaseks kõik')
                   : l.t(
-                      'Review ${s.waiting} words', 'Korda ${s.waiting} sõna')),
+                      'Review ${s.waiting} ${s.waiting == 1 ? 'word' : 'words'}', 'Korda ${s.waiting} sõna')),
               onPressed: s.waiting == 0 ? null : _review,
             ),
           ),

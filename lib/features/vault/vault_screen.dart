@@ -342,7 +342,7 @@ class _VaultScreenState extends State<VaultScreen> {
             final pct = m.totalPct ?? 0;
             final data = jsonDecode(m.sectionsJson) as Map<String, dynamic>;
             final color =
-                pct >= 60 ? t.success : (pct >= 45 ? t.warning : Colors.red);
+                pct >= 60 ? t.success : (pct >= 45 ? t.warning : t.error);
             return Card(
               margin: const EdgeInsets.symmetric(vertical: 3),
               child: ListTile(

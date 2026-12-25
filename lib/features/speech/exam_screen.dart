@@ -493,7 +493,7 @@ class _ExamScreenState extends State<ExamScreen> {
                           ? Icons.keyboard
                           : Icons.fiber_manual_record,
                   size: 18,
-                  color: myTurn && !e.typed ? Colors.red : t.textSecondary),
+                  color: myTurn && !e.typed ? t.error : t.textSecondary),
               const SizedBox(width: 8),
               Expanded(
                   child: Text(status,

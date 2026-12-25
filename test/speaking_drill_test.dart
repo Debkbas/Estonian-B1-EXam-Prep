@@ -49,6 +49,51 @@ void main() {
       expect(missed('Ma tulen homme.', ''), 'ma:- tulen:- homme:-');
     });
 
+    test('ordinals and endings are written in digits too', () {
+      for (final (said, heard) in [
+        ('Kursus algab esimesel septembril.', 'Kursus algab 1. septembril.'),
+        ('Eksam on kahekümne kolmandal mail.', 'Eksam on 23. mail.'),
+        ('Olen seal kaheksast viieni.', 'Olen seal 8-st 5-ni.'),
+        ('Olen seal kaheksast viieni.', 'Olen seal 8st 5ni.'),
+        ('Tulen kella kümneks.', 'Tulen kella 10ks.'),
+        ('Sõidan kahekümnendal.', 'Sõidan 20ndal.'),
+        ('Tuhande üheksasaja kaheksateistkümnendal aastal', '1918. aastal'),
+        ('Kahe tuhande kahekümne seitsmendal aastal', '2027. aastal'),
+        ('Ta elab teisel korrusel.', 'Ta elab 2. korrusel.'),
+        ('Kohtume 14. mail.', 'Kohtume neljateistkümnendal mail.'),
+        ('Töötan 8-st.', 'Töötan kaheksast.'),
+      ]) {
+        expect(missed(said, heard), '', reason: heard);
+      }
+    });
+
+    test('another number or a lost word still counts', () {
+      expect(missed('Eksam on kolmandal mail.', 'Eksam on 4. mail.'),
+          isNot(''));
+      expect(missed('Kell kaheksa ta tuli.', 'Kell 8 tuli.'), 'ta:-');
+      expect(missed('Kuu on ilus.', 'See 6 on ilus.'), isNot(''));
+    });
+
+    test('numbers with endings', () {
+      for (final (word, n) in [
+        ('esimene', 1), ('esimest', 1), ('ühel', 1), ('ühte', 1), ('teine', 2),
+        ('teiseks', 2), ('kahega', 2), ('kaht', 2), ('kolmas', 3),
+        ('kolmandat', 3), ('kolmest', 3), ('neljas', 4), ('viit', 5),
+        ('viienda', 5), ('kuues', 6), ('kuut', 6), ('seitsmes', 7),
+        ('seitset', 7), ('kaheksas', 8), ('kaheksat', 8), ('üheksandaks', 9),
+        ('kümnes', 10), ('kümmet', 10), ('üheteistkümnes', 11),
+        ('kaheteistkümneks', 12), ('kolmekümnendal', 30), ('sajas', 100),
+        ('kahesaja', 200), ('tuhandes', 1000), //
+      ]) {
+        expect(numberOf([word]), n, reason: word);
+      }
+      for (final word in [
+        'kuu', 'kuul', 'viin', 'teile', 'ta', 'st', 's', 'maja', 'kolmapäev', //
+      ]) {
+        expect(numberOf([word]), isNull, reason: word);
+      }
+    });
+
     test('numbers in words', () {
       expect(numberOf(['kakskümmend', 'viis']), 25);
       expect(numberOf(['kaks', 'tuhat', 'kakskümmend', 'seitse']), 2027);

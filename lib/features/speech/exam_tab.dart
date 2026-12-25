@@ -330,7 +330,7 @@ class _ExamTabState extends State<ExamTab> {
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(_error!,
-                            style: const TextStyle(color: Colors.red)),
+                            style: TextStyle(color: t.error)),
                       ),
                   ],
                 ),
@@ -403,7 +403,7 @@ class _ExamTabState extends State<ExamTab> {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child:
-                  Text(_error!, style: const TextStyle(color: Colors.red)),
+                  Text(_error!, style: TextStyle(color: t.error)),
             ),
         ]),
       ),

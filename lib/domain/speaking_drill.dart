@@ -37,7 +37,45 @@ const _units = {
   'kolme': 3, 'nelja': 4, 'viie': 5, 'kuue': 6, 'seitsme': 7, 'kümne': 10, //
 };
 
-int? _numberWord(String w) {
+/// "esimesel", "kaheksast", "kümnendaks": the number under the ending.
+final _ending = RegExp(r'(nda)?(sse|st|lt|le|ks|ni|na|ta|ga|s|l|t)?$');
+
+const _stems = {'saja': 100, 'esimese': 1, 'teise': 2, 'kolma': 3};
+
+/// Forms that no ending explains.
+const _irregular = {
+  'esimene': 1, 'esimest': 1, 'teine': 2, 'teist': 2, 'üht': 1, 'ühte': 1,
+  'kaht': 2, 'kahte': 2, 'viit': 5, 'kuut': 6, 'seitset': 7, 'kümmet': 10, //
+};
+
+int? _numberWord(String w) =>
+    _plainNumber(w) ?? _irregular[w] ?? _inflected(w);
+
+int? _inflected(String w) {
+  final stem = w.substring(0, _ending.firstMatch(w)!.start);
+  return _stems[stem] ?? _units[stem] ?? _tens(stem);
+}
+
+/// Compounds in the genitive, which the endings are added to.
+int? _tens(String stem) {
+  for (final (end, make) in <(String, int Function(int))>[
+    ('teistkümne', (n) => 10 + n),
+    ('kümne', (n) => 10 * n),
+    ('saja', (n) => 100 * n),
+  ]) {
+    if (!stem.endsWith(end)) continue;
+    final n = _units[stem.substring(0, stem.length - end.length)];
+    return n == null || n < 1 || n > 9 ? null : make(n);
+  }
+  return null;
+}
+
+bool _isThousand(String w) =>
+    w == 'tuhat' ||
+    w.startsWith('tuhande') &&
+        _ending.firstMatch(w)!.start == 'tuhande'.length;
+
+int? _plainNumber(String w) {
   if (_units[w] case final n?) return n;
   for (final (end, make) in <(String, int Function(int))>[
     ('teist', (n) => 10 + n),
@@ -57,7 +95,7 @@ int? _numberWord(String w) {
 int? numberOf(List<String> words) {
   var total = 0, part = 0, last = 1 << 30;
   for (final w in words) {
-    if (w == 'tuhat') {
+    if (_isThousand(w)) {
       if (total > 0) return null;
       total = max(part, 1) * 1000;
       part = 0;
@@ -122,12 +160,21 @@ List<SpokenWord> compareSpeech(String target, String transcript) {
         }
         if (int.tryParse(h[j]) case final v?) {
           for (var a = 1; a <= 5 && i + a <= n; a++) {
-            if (numberOf(t.sublist(i, i + a)) == v) take(a, 1, 0);
+            if (numberOf(t.sublist(i, i + a)) != v) continue;
+            take(a, 1, 0);
+            // "8-st" or "20ndal": the ending is a token of its own.
+            if (j + 1 < m && h[j + 1].length <= 5) {
+              if (t[i + a - 1].endsWith(h[j + 1])) take(a, 2, 0);
+            }
           }
         }
         if (int.tryParse(t[i]) case final v?) {
           for (var b = 1; b <= 5 && j + b <= m; b++) {
-            if (numberOf(h.sublist(j, j + b)) == v) take(1, b, 0);
+            if (numberOf(h.sublist(j, j + b)) != v) continue;
+            take(1, b, 0);
+            if (i + 1 < n && t[i + 1].length <= 5) {
+              if (h[j + b - 1].endsWith(t[i + 1])) take(2, b, 0);
+            }
           }
         }
       }

@@ -75,7 +75,7 @@ class PlanCard extends StatelessWidget {
               Icons.style_outlined,
               deck.waiting == 0
                   ? l.t('Words done for today', 'Tänased sõnad tehtud')
-                  : l.t('${deck.waiting} words to review',
+                  : l.t('${deck.waiting} ${deck.waiting == 1 ? 'word' : 'words'} to review',
                       '${deck.waiting} sõna korrata'),
               done: deck.waiting == 0,
               onTap: onWords),
@@ -115,7 +115,9 @@ class PlanCard extends StatelessWidget {
                 ? l.t('1 mistake to fix', '1 viga parandada')
                 : l.t('${o.count} mistakes to fix', '${o.count} viga parandada'),
         PlanKind.sentences =>
-          l.t('Say ${o.count} sentences', 'Ütle ${o.count} lauset'),
+          o.count == 1
+              ? l.t('Say 1 sentence', 'Ütle 1 lause')
+              : l.t('Say ${o.count} sentences', 'Ütle ${o.count} lauset'),
         PlanKind.listening =>
           l.t('A listening exercise', 'Kuulamisülesanne'),
         PlanKind.reading => l.t('A reading exercise', 'Lugemisülesanne'),
@@ -130,7 +132,7 @@ class PlanCard extends StatelessWidget {
       InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(children: [
             Icon(done ? Icons.check_circle : icon,
                 color: done ? tokens.success : tokens.accent),

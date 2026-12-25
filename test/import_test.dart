@@ -116,6 +116,30 @@ void main() {
     expect((await planImport(to, text)).settings, isEmpty);
   });
 
+  test('a text not handed in yet moves to a new device', () async {
+    await study(from);
+    final letter = jsonEncode({'prompt': 'x', 'text': 'Tere!'});
+    await Repo(from).setSetting('letter_draft', letter);
+    await Repo(from).setSetting('draft_writing', '');
+    await Repo(from).setSetting('exams_open', 'ps-1');
+    final file = await exportJson(from);
+    await (await planImport(to, file)).apply();
+    expect(await Repo(to).getSetting('letter_draft'), letter);
+    expect(await Repo(to).getSetting('draft_writing'), isNull);
+    expect(await Repo(to).getSetting('exams_open'), isNull);
+    // An old file must not bring back a letter that was finished since.
+    await Repo(from).setSetting('letter_draft', '');
+    await (await planImport(from, file)).apply();
+    expect(await Repo(from).getSetting('letter_draft'), '');
+    // Nothing that the letter screen could not read.
+    final broken = jsonDecode(file) as Map<String, dynamic>;
+    (broken['settings'] as Map<String, dynamic>)['letter_draft'] = 'Tere';
+    final empty = await seededDb();
+    addTearDown(empty.close);
+    expect((await planImport(empty, jsonEncode(broken))).settings.keys,
+        ['goal_minutes']);
+  });
+
   test('other files are refused and change nothing', () async {
     await study(from);
     final good = await exportJson(from);

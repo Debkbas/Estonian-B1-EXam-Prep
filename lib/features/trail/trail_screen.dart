@@ -527,6 +527,7 @@ class _TrailScreenState extends State<TrailScreen>
     return Wrap(
       spacing: 8,
       runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         _chip(t, Icons.local_fire_department,
             _l.short(_streak == 1 ? '1 day' : '$_streak days',
@@ -537,7 +538,10 @@ class _TrailScreenState extends State<TrailScreen>
         InkWell(
             onTap: _pickExamDate,
             borderRadius: BorderRadius.circular(t.radius),
-            child: _chip(
+            // The chip is lower than a finger needs.
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Center(widthFactor: 1, heightFactor: 1, child: _chip(
                 t,
                 Icons.event,
                 daysLeft == null
@@ -552,7 +556,8 @@ class _TrailScreenState extends State<TrailScreen>
                                 'eksamini $daysLeft ${daysLeft == 1 ? 'päev' : 'päeva'}'),
                 daysLeft != null && daysLeft >= 0 && daysLeft < 60
                     ? t.warning
-                    : t.textSecondary),
+                    : t.textSecondary)),
+            ),
         ),
       ],
     );
@@ -821,6 +826,11 @@ class _TrailScreenState extends State<TrailScreen>
   Widget _waypoint(RadaTokens t, TrailData trail, Course course, Chapter ch) {
     final done = trail.doneChapterIds.contains(ch.id);
     final isCurrent = trail.currentChapter?.id == ch.id;
+    // A finger needs rows of 48, a mouse does not.
+    final line =
+        Theme.of(context).materialTapTargetSize == MaterialTapTargetSize.padded
+            ? 14.0
+            : 8.0;
 
     return InkWell(
       onTap: () => _chapterSheet(course, ch, done),
@@ -832,7 +842,7 @@ class _TrailScreenState extends State<TrailScreen>
               width: 36,
               child: Column(
                 children: [
-                  Container(width: 2, height: 8, color: t.surfaceAlt),
+                  Container(width: 2, height: line, color: t.surfaceAlt),
                   Container(
                     width: isCurrent ? 22 : 16,
                     height: isCurrent ? 22 : 16,
@@ -847,7 +857,7 @@ class _TrailScreenState extends State<TrailScreen>
                         ? const Icon(Icons.check, size: 12, color: Colors.white)
                         : null,
                   ),
-                  Container(width: 2, height: 8, color: t.surfaceAlt),
+                  Container(width: 2, height: line, color: t.surfaceAlt),
                 ],
               ),
             ),

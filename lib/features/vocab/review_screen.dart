@@ -420,7 +420,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
             if (_done > 0) ...[
               const SizedBox(height: 4),
               Text(
-                  l.t('$right of $_done answers remembered',
+                  l.t('$right of $_done ${_done == 1 ? 'answer' : 'answers'} remembered',
                       '$_done vastusest $right meeles'),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: t.textSecondary)),

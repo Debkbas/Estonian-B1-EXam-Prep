@@ -25,6 +25,17 @@ const _settings = {
   'tts_voice',
 };
 
+/// Texts not handed in yet, so that they move to a new device too.
+const _drafts = {'letter_draft', 'draft_writing'};
+
+bool _isDraft(Object? value) {
+  try {
+    return jsonDecode(value as String) is Map;
+  } catch (_) {
+    return false;
+  }
+}
+
 /// What a file holds compared with this device. Nothing has been written yet.
 class ImportPlan {
   final DateTime exportedAt;
@@ -154,7 +165,9 @@ Future<ImportPlan> planImport(RadaDb db, String text) async {
       {
         if (fresh)
           for (final e in settings.entries)
-            if (_settings.contains(e.key)) e.key: e.value as String,
+            if (_settings.contains(e.key) ||
+                _drafts.contains(e.key) && _isDraft(e.value))
+              e.key: e.value as String,
       },
       writes,
     );

@@ -35,7 +35,7 @@ class HubServerPanel extends StatelessWidget {
             onChanged: hub.setOn,
           ),
           if (hub.error != null)
-            Text(hub.error!, style: const TextStyle(color: Colors.red)),
+            Text(hub.error!, style: TextStyle(color: tokens.error)),
           if (hub.running) ...[
             if (hub.code case final code?) ...[
               Text(l.t('Code for your phone', 'Kood telefoni jaoks'),
@@ -361,7 +361,7 @@ class _PairDialogState extends State<PairDialog> {
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(_error!, style: const TextStyle(color: Colors.red)),
+              child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ),
         ],
       ),

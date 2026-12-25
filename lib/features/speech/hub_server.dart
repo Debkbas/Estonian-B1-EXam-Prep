@@ -35,6 +35,14 @@ class HubServer extends ChangeNotifier {
   /// challenge valid again.
   final Duration Function() _uptime;
 
+  final Future<List<String>> Function() _lookUp;
+
+  static Future<List<String>> _myAddresses() async => [
+        for (final i
+            in await NetworkInterface.list(type: InternetAddressType.IPv4))
+          for (final a in i.addresses) a.address,
+      ];
+
   /// How long a caller may stay silent in the middle of a request.
   final Duration patience;
 
@@ -43,8 +51,10 @@ class HubServer extends ChangeNotifier {
       InternetAddress? bind,
       DateTime Function()? now,
       Duration Function()? uptime,
-      this.patience = const Duration(seconds: 30)})
+      this.patience = const Duration(seconds: 30),
+      Future<List<String>> Function() myAddresses = _myAddresses})
       : _wantedPort = port,
+        _lookUp = myAddresses,
         _bind = bind ?? InternetAddress.anyIPv4,
         _now = now ?? DateTime.now,
         _uptime = uptime ?? _stopwatch();
@@ -66,6 +76,7 @@ class HubServer extends ChangeNotifier {
   String? _code;
   DateTime? _codeUntil;
   Timer? _codeEnd;
+  Timer? _addressCheck;
   int _triesLeft = 0;
 
   /// A phone with 0.10.1 or older had the right code. It cannot show why it
@@ -114,6 +125,11 @@ class HubServer extends ChangeNotifier {
     outdatedPhone = false;
     // The panel must not go on showing a code that no longer works.
     _codeEnd?.cancel();
+    // They are only shown next to the code.
+    unawaited(_findAddresses());
+    _addressCheck?.cancel();
+    _addressCheck = Timer.periodic(
+        const Duration(seconds: 5), (_) => unawaited(_findAddresses()));
     _codeEnd = Timer(codeLifetime, () {
       _dropCode();
       notifyListeners();
@@ -121,8 +137,22 @@ class HubServer extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The Mac may have moved to another network since it was switched on.
+  Future<void> _findAddresses() async {
+    final List<String> found;
+    try {
+      found = [for (final a in await _lookUp()) '$a:$port'];
+    } catch (_) {
+      return; // the last known ones are better than none
+    }
+    if (!running || found.join() == addresses.join()) return;
+    addresses = found;
+    notifyListeners();
+  }
+
   void _dropCode() {
     _codeEnd?.cancel();
+    _addressCheck?.cancel();
     _code = _codeUntil = null;
   }
 
@@ -156,11 +186,7 @@ class HubServer extends ChangeNotifier {
       _http = http;
       http.listen((r) => unawaited(_handle(r)), onError: (_) {});
       await _listenForPhones();
-      addresses = [
-        for (final i
-            in await NetworkInterface.list(type: InternetAddressType.IPv4))
-          for (final a in i.addresses) '${a.address}:$port',
-      ];
+      await _findAddresses();
     } catch (e) {
       error = '$e';
       await stop();

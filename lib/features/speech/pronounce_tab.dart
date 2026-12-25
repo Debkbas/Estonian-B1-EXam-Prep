@@ -282,7 +282,7 @@ class _PronounceTabState extends State<PronounceTab> {
               Padding(
                 padding: const EdgeInsets.all(8),
                 child:
-                    Text(_error!, style: const TextStyle(color: Colors.red)),
+                    Text(_error!, style: TextStyle(color: t.error)),
               ),
             _soundsCard(t, l, small),
             const SizedBox(height: 8),
@@ -391,7 +391,7 @@ class _PronounceTabState extends State<PronounceTab> {
                       ? l.short('Stop', 'Stopp')
                       : l.short('Speak', 'Räägi')),
                   style: _recording
-                      ? FilledButton.styleFrom(backgroundColor: Colors.red)
+                      ? FilledButton.styleFrom(backgroundColor: t.error)
                       : null,
                   onPressed: _busy ? null : _toggleRecord,
                 ),

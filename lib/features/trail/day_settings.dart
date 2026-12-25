@@ -98,7 +98,7 @@ class _DaySettingsState extends State<DaySettings> {
           Text(
               l.t('Notifications are blocked. Allow them for Rada in your phone\'s settings, then try again.',
                   'Teavitused on keelatud. Luba need telefoni seadetes.'),
-              style: const TextStyle(color: Colors.red)),
+              style: TextStyle(color: Theme.of(context).colorScheme.error)),
       ],
       if (widget.menuBar != null)
         SwitchListTile(

@@ -1,4 +1,4 @@
-# Rada — status, 25 Dec 2026 (v0.11.1)
+# Rada — status, 25 Dec 2026 (v0.11.2)
 
 Passes refer to `REVIEW-2026-11.md` §6.
 
@@ -36,6 +36,15 @@ Passes refer to `REVIEW-2026-11.md` §6.
 - **One plan for today**: words, two or three pieces of practice that fit the minutes, and the course. It replaces "Today's goal".
 
 ### Found and fixed along the way
+
+v0.11.2:
+
+- **All text colours are readable**: green, red, grey and teal in the light theme, and red in the dark one, now have at least 4.5 : 1 on the page and on cards. A test checks every theme.
+- **Numbers in the speaking drill**: "esimesel" heard as "1." and "kaheksast" heard as "8-st" counted as mistakes.
+- **A letter or mock writing not finished yet** was in the export, but an import left it out. It now moves to a new device. A device with study of its own keeps its own.
+- **The Mac's address for pairing** was the one from when the switch was turned on. It now follows a change of network while a code is shown.
+- **Buttons smaller than a finger** on the phone: the exam date, õ ä ö ü, today's plan, this week's exam tasks and the chapters. A test looks for them on every screen.
+- "1 words" and the like.
 
 v0.11.1:
 

@@ -309,6 +309,7 @@ class _DrillScreenState extends State<DrillScreen> {
               for (final c in ['õ', 'ä', 'ö', 'ü'])
                 SizedBox(
                   width: 48,
+                  height: 48,
                   child: TextButton(
                       onPressed: () => _letter(c), child: Text(c)),
                 ),

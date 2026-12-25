@@ -149,7 +149,7 @@ class _LetterCheckState extends State<LetterCheck> {
         ),
         if (_busy) const LinearProgressIndicator(),
         if (_error != null)
-          Text(_error!, style: const TextStyle(color: Colors.red)),
+          Text(_error!, style: TextStyle(color: t.error)),
         if (grammar != null)
           _card([
             Text(l.t('Grammar', 'Grammatika'),

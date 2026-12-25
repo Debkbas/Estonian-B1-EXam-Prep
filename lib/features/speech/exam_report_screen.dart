@@ -240,7 +240,7 @@ class _ExamReportScreenState extends State<ExamReportScreen> {
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: Text(_error!,
-                        style: const TextStyle(color: Colors.red)),
+                        style: TextStyle(color: t.error)),
                   ),
               ]),
               if (corrections.isNotEmpty)

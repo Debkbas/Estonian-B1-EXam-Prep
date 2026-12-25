@@ -228,7 +228,7 @@ class ExamCard extends StatelessWidget {
         InkWell(
           onTap: () => onTask(task),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            padding: const EdgeInsets.symmetric(vertical: 14),
             child: Row(children: [
               Icon(
                   (done[task] ?? 0) >= times

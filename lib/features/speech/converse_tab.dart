@@ -291,7 +291,7 @@ class _ConverseTabState extends State<ConverseTab>
                   child: LinearProgressIndicator(),
                 ),
               if (_error != null)
-                Text(_error!, style: const TextStyle(color: Colors.red)),
+                Text(_error!, style: TextStyle(color: t.error)),
             ],
           ),
         ),
@@ -303,7 +303,7 @@ class _ConverseTabState extends State<ConverseTab>
                 IconButton.filled(
                   icon: Icon(_recording ? Icons.stop : Icons.mic),
                   style: _recording
-                      ? IconButton.styleFrom(backgroundColor: Colors.red)
+                      ? IconButton.styleFrom(backgroundColor: t.error)
                       : null,
                   onPressed: _busy ? null : _toggleRecord,
                 ),

@@ -76,6 +76,7 @@ void main() {
         macDb = await seededDb();
         phoneDb = await seededDb();
         mac = HubServer(Repo(macDb), () async => brain,
+            myAddresses: () async => ['192.168.1.20'],
             port: 0, bind: InternetAddress.loopbackIPv4);
       });
       addTearDown(() => tester.runAsync(() async {
@@ -88,7 +89,6 @@ void main() {
       expect(find.byType(SelectableText), findsNothing);
       await tester.tap(find.byType(Switch));
       await settle(tester);
-      mac.addresses = ['192.168.1.20:8787'];
       mac.newCode();
       await settle(tester);
       final code = mac.code!;

@@ -410,7 +410,7 @@ class _MockRunScreenState extends State<MockRunScreen> {
 
   Widget _resultCard(RadaTokens t, L10n l) {
     final pct = _resultPct!;
-    final color = pct >= 60 ? t.success : (pct >= 45 ? t.warning : Colors.red);
+    final color = pct >= 60 ? t.success : (pct >= 45 ? t.warning : t.error);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),

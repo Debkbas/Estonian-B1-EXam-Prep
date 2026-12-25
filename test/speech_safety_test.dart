@@ -542,6 +542,35 @@ void main() {
     await tester.runAsync(db.close);
   });
 
+  testWidgets('the Mac shows its new address after a network change',
+      (tester) async {
+    late RadaDb db;
+    late HubServer mac;
+    var mine = ['192.168.1.20'];
+    await tester.runAsync(() async {
+      db = RadaDb(NativeDatabase.memory());
+      mac = HubServer(Repo(db), () async => FakeBrain(),
+          port: 0,
+          bind: InternetAddress.loopbackIPv4,
+          myAddresses: () async => mine);
+      await mac.setOn(true);
+      await mac.stop();
+      mine = ['10.0.0.7'];
+      await mac.setOn(true);
+    });
+    expect(mac.addresses, ['10.0.0.7:${mac.port}']);
+    mac.newCode(); // its timers now follow the test's clock
+    mine = ['172.16.0.9'];
+    await tester.pump(const Duration(seconds: 6));
+    expect(mac.addresses, ['172.16.0.9:${mac.port}']);
+    final last = mac.addresses;
+    mine = [];
+    await tester.runAsync(mac.stop);
+    await tester.pump(const Duration(seconds: 6));
+    expect(mac.addresses, last);
+    await tester.runAsync(db.close);
+  });
+
   test('something to add at the end or the start does not hang', () {
     Map<String, dynamic> fix(int from, int to, String value) => {
           'span': {'start': from, 'end': to},

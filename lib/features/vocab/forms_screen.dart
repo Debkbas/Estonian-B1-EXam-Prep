@@ -241,10 +241,17 @@ class _FormsScreenState extends State<FormsScreen> {
         const SizedBox(height: 12),
       ],
       if (!_checked)
-        Row(children: [
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+          Row(mainAxisSize: MainAxisSize.min, children: [
           for (final c in ['õ', 'ä', 'ö', 'ü'])
             SizedBox(
-              width: 40,
+              width: 48,
+              height: 48,
               // Must not take the focus from the field it types into.
               child: ExcludeFocus(
                 child: TextButton(
@@ -252,10 +259,10 @@ class _FormsScreenState extends State<FormsScreen> {
                     onPressed: () => _letter(c), child: Text(c)),
               ),
             ),
-          const Spacer(),
+          ]),
           FilledButton(
               onPressed: _check, child: Text(l.short('Check', 'Kontrolli'))),
-        ])
+        ]))
       else
         FilledButton(onPressed: _next, child: Text(l.short('Next', 'Edasi'))),
     ];
