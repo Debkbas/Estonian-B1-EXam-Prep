@@ -54,6 +54,16 @@ A card on the home screen leads to three kinds of practice.
 - **Listening** has six built-in exercises, and your own model (Claude or LM Studio) writes as many new ones as you like. As in the exam, you read the questions, hear the text twice and answer; then you can read it, tap words and replay single lines.
 - **Missions** are things to do in Estonian outside the app, such as a pharmacy visit or a call to the doctor. Learn the phrases, rehearse with your model in the other role, do it for real, and note how it went. What you could not say is translated and goes into your deck. You can add a situation of your own.
 
+### Reading aloud
+
+**Speech studio → Pronounce** gives you sentences to say, and Whisper writes down what it understood. The sentences come from your own corrections, mission phrases, listening texts you have answered, and everyday life. One that was not understood comes back after a few others, the next day, and three days later.
+
+**Often misheard** lists sounds that keep being written as others, such as õ as o, with a button to practise sentences that have them. This is what a speech recogniser hears, not a teacher's judgement.
+
+### Progress
+
+**Exam readiness → Progress** shows the last 12 weeks or the last year: mock results against the 60 and 45 lines, words you know, how clearly you speak, mistakes you fixed, and study time by kind. Tap a week to see it in every chart. It uses what Rada has logged since you started.
+
 ### Offline voice
 
 **Speech studio → voice settings → Get the offline voice** (77 MB, once per device). Rada then speaks at once and without internet, with two women and two men. Until then it uses the University of Tartu's online service, which can be slow or not answer.

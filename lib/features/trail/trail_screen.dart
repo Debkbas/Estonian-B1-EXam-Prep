@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../data/db.dart';
 import '../../data/mistake_repo.dart';
 import '../../data/practice_repo.dart';
+import '../../data/progress_repo.dart';
 import '../../data/repo.dart';
 import '../../data/vocab_repo.dart';
 import '../../domain/dates.dart';
@@ -40,6 +41,7 @@ import 'exam_sheet.dart';
 import 'import_dialog.dart';
 import 'milestones_card.dart';
 import 'practice_card.dart';
+import 'progress_screen.dart';
 
 /// The Trail — signature home screen (spec §8.2).
 class TrailScreen extends StatefulWidget {
@@ -718,8 +720,18 @@ class _TrailScreenState extends State<TrailScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(_l.t('Exam readiness', 'Eksamivalmidus'),
-                style: Theme.of(context).textTheme.titleMedium),
+            Row(children: [
+              Expanded(
+                child: Text(_l.t('Exam readiness', 'Eksamivalmidus'),
+                    style: Theme.of(context).textTheme.titleMedium),
+              ),
+              TextButton.icon(
+                icon: const Icon(Icons.show_chart, size: 18),
+                label: Text(_l.short('Progress', 'Areng')),
+                onPressed: () => _open(ProgressScreen(
+                    repo: ProgressRepo(_repo), tokens: widget.tokens, l: _l)),
+              ),
+            ]),
             const SizedBox(height: 4),
             Text(verdict, style: TextStyle(color: color)),
             bar(

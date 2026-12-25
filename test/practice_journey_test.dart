@@ -26,6 +26,7 @@ import 'package:rada/features/practice/mistakes_screen.dart';
 import 'package:rada/features/speech/speech_config.dart';
 import 'package:rada/features/speech/voice_panel.dart';
 import 'package:rada/features/trail/practice_card.dart';
+import 'package:rada/features/trail/progress_screen.dart';
 import 'package:rada/services/llm_service.dart';
 import 'package:rada/services/piper_voice.dart';
 import 'package:rada/services/tartu_nlp.dart';
@@ -402,6 +403,15 @@ void main() {
       await tester.tap(find.byIcon(Icons.headphones));
       await settle(tester, 15);
       expect(find.byType(ListeningScreen), findsOneWidget);
+      await tester.pageBack();
+      await settle(tester, 15);
+      await reveal(tester, find.byIcon(Icons.show_chart));
+      await tester.ensureVisible(find.byIcon(Icons.show_chart));
+      await settle(tester);
+      await shot(tester, 'h-$lang-ready');
+      await tester.tap(find.byIcon(Icons.show_chart));
+      await settle(tester, 15);
+      expect(find.byType(ProgressScreen), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

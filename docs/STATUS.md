@@ -1,4 +1,4 @@
-# Rada — status, 25 Dec 2026 (v0.8.0)
+# Rada — status, 25 Dec 2026 (v0.9.0)
 
 Passes refer to `REVIEW-2026-11.md` §6.
 
@@ -29,7 +29,13 @@ Passes refer to `REVIEW-2026-11.md` §6.
 - **Listening practice**: six built-in exercises and new ones from the learner's own model.
 - **Missions**: ten situations plus the learner's own: phrases, rehearsal, a report, and a milestone for the first one done for real.
 
+- **Progress over time** (spec §8.3): mocks, words known, speaking clarity, fixed mistakes and study time by week.
+- **A speaking drill that learns** (spec §6.3): the learner's own sentences, missed ones come back, and sounds that keep being misheard.
+
 ### Found and fixed along the way
+
+- The speaking drill counted "7" for *seitse* and *kahe toaline* for *kahetoaline* as mistakes.
+- The Mac app stayed at an old version because GitHub had no Apple-chip machine free, several builds in a row. It is now built on their Intel Macs, for both chips.
 
 - A tutor reply that ended in "--- ✓" on the same line showed those marks and had them read aloud.
 
@@ -83,6 +89,11 @@ Passes refer to `REVIEW-2026-11.md` §6.
 - **Listening practice counts for the weekly plan, not for readiness**: it is not an official paper.
 - **Mistakes, exercises and missions are rows of `practice_sessions`**, so sync needs no change in Supabase.
 
+- **Words known over time are worked out by replaying the review log**, since a card only keeps its present state. The last point is the deck's own number.
+- **Listening texts are read aloud only after they have been answered**, so that the drill does not give an exercise away.
+- **Misheard sounds need two occurrences and similar words.** A word heard as something quite different says nothing about one sound.
+- **No training of the three sound lengths.** The offline voice says the second and third length alike (*linna* "of the town" and "into the town"), so it would teach something wrong. It needs recordings of people.
+
 ## Left to do
 
 | What | Why it waits |
@@ -94,4 +105,4 @@ Passes refer to `REVIEW-2026-11.md` §6.
 ## Needs a person
 
 - A native speaker's look at `vocab.tsv`, `speaking.json`, `listening.json` and `missions.json` in `assets/seed/`. The last two went through Tartu's grammar check only.
-- On real devices: the offline voice (download, sound, memory on an older phone), the course page keeps its login, microphone + Whisper, Claude replies, a full spoken exam, a phone paired with the Mac over Wi-Fi, the daily reminder (also after a restart), the menu bar and closing the window, sharing a postcard, the pause on the real course pages, choosing a file to import or to listen to, the exam reminders, sync against a real Supabase project.
+- On real devices: the speaking drill with a real voice and Whisper, the offline voice (download, sound, memory on an older phone), the course page keeps its login, microphone + Whisper, Claude replies, a full spoken exam, a phone paired with the Mac over Wi-Fi, the daily reminder (also after a restart), the menu bar and closing the window, sharing a postcard, the pause on the real course pages, choosing a file to import or to listen to, the exam reminders, sync against a real Supabase project.

@@ -30,6 +30,9 @@ class L10n {
     }
   }
 
+  /// Where even that is too long: one language only.
+  String one(String en, String et) => mode == 'et' ? et : en;
+
   static const modes = ['en', 'both', 'et'];
   static String modeLabel(String m) {
     switch (m) {
