@@ -9,6 +9,7 @@ enum Milestone {
   speakingExam,
   mockPassed,
   a2,
+  realLife,
   missedDay,
   registered
 }

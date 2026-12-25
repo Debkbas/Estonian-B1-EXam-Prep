@@ -1,0 +1,450 @@
+{
+ "tasks": [
+  {
+   "id": "lt-korter",
+   "kind": "phone call",
+   "title": "Korteri üürimine",
+   "lines": [
+    {
+     "voice": "f",
+     "text": "Tere! Ma helistan kuulutuse pärast. Kas korter on veel vaba?"
+    },
+    {
+     "voice": "m",
+     "text": "Tere! Jah, on küll. Korter on kahetoaline ja asub kolmandal korrusel."
+    },
+    {
+     "voice": "f",
+     "text": "Kui suur on üür?"
+    },
+    {
+     "voice": "m",
+     "text": "Nelisada viiskümmend eurot kuus. Vesi ja elekter on eraldi."
+    },
+    {
+     "voice": "f",
+     "text": "Selge. Mul on väike koer. Kas see on probleem?"
+    },
+    {
+     "voice": "m",
+     "text": "Väike koer ei ole probleem, aga suitsetada korteris ei tohi."
+    },
+    {
+     "voice": "f",
+     "text": "Ma ei suitseta. Kas ma saaksin homme korterit vaatama tulla?"
+    },
+    {
+     "voice": "m",
+     "text": "Homme olen kahjuks tööl. Kas neljapäeval kell kuus sobib?"
+    },
+    {
+     "voice": "f",
+     "text": "Neljapäev sobib hästi. Aitäh ja nägemist!"
+    }
+   ],
+   "questions": [
+    {
+     "q": "Mitu tuba korteris on?",
+     "options": [
+      "Üks",
+      "Kaks",
+      "Kolm"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Mille eest tuleb eraldi maksta?",
+     "options": [
+      "Vee ja elektri eest",
+      "Parkimise eest",
+      "Mööbli eest"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Mida korteris teha ei tohi?",
+     "options": [
+      "Koera pidada",
+      "Külalisi kutsuda",
+      "Suitsetada"
+     ],
+     "answer": 2
+    },
+    {
+     "q": "Millal naine korterit vaatama läheb?",
+     "options": [
+      "Homme",
+      "Neljapäeval",
+      "Laupäeval"
+     ],
+     "answer": 1
+    }
+   ]
+  },
+  {
+   "id": "lt-arst",
+   "kind": "phone call",
+   "title": "Kõne perearstikeskusesse",
+   "lines": [
+    {
+     "voice": "f",
+     "text": "Perearstikeskus, tere!"
+    },
+    {
+     "voice": "m",
+     "text": "Tere! Ma sooviksin panna aja arsti juurde. Mu selg valutab juba nädal aega."
+    },
+    {
+     "voice": "f",
+     "text": "Kas teil on palavik?"
+    },
+    {
+     "voice": "m",
+     "text": "Ei ole. Aga ma ei saa öösel hästi magada."
+    },
+    {
+     "voice": "f",
+     "text": "Doktor Tammel on vaba aeg reedel kell üheksa hommikul."
+    },
+    {
+     "voice": "m",
+     "text": "Hommikul ma töötan. Kas pärastlõunal midagi on?"
+    },
+    {
+     "voice": "f",
+     "text": "Esmaspäeval kell kolm on üks aeg vaba."
+    },
+    {
+     "voice": "m",
+     "text": "See sobib. Kas ma pean midagi kaasa võtma?"
+    },
+    {
+     "voice": "f",
+     "text": "Võtke palun kaasa isikut tõendav dokument. Ja ärge raskeid asju tõstke!"
+    }
+   ],
+   "questions": [
+    {
+     "q": "Mis mehel viga on?",
+     "options": [
+      "Tal on palavik",
+      "Tal valutab selg",
+      "Tal valutab pea"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Miks reede mehele ei sobi?",
+     "options": [
+      "Ta on siis tööl",
+      "Ta sõidab ära",
+      "Ta tahab teist arsti"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Millal mees arsti juurde läheb?",
+     "options": [
+      "Reedel kell üheksa",
+      "Esmaspäeval kell kolm",
+      "Esmaspäeval kell üheksa"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Mida mees peab kaasa võtma?",
+     "options": [
+      "Dokumendi",
+      "Ravimid",
+      "Raha"
+     ],
+     "answer": 0
+    }
+   ]
+  },
+  {
+   "id": "lt-rong",
+   "kind": "announcement",
+   "title": "Teade raudteejaamas",
+   "lines": [
+    {
+     "voice": "f",
+     "text": "Lugupeetud reisijad! Tartu rong, mis pidi väljuma kell kümme, hilineb tehnilise rikke tõttu umbes kakskümmend minutit."
+    },
+    {
+     "voice": "f",
+     "text": "Rong väljub täna neljandalt teelt, mitte teiselt teelt."
+    },
+    {
+     "voice": "f",
+     "text": "Reisijad, kes sõidavad Tapale, võivad minna Narva rongile. See väljub kell kümme viisteist."
+    },
+    {
+     "voice": "f",
+     "text": "Kohvik on täna suletud, kuid joogivett saab tasuta piletikassast. Vabandame!"
+    }
+   ],
+   "questions": [
+    {
+     "q": "Miks Tartu rong hilineb?",
+     "options": [
+      "Halva ilma tõttu",
+      "Tehnilise rikke tõttu",
+      "Juht on haige"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Kust Tartu rong täna väljub?",
+     "options": [
+      "Esimeselt teelt",
+      "Teiselt teelt",
+      "Neljandalt teelt"
+     ],
+     "answer": 2
+    },
+    {
+     "q": "Kes võivad minna Narva rongile?",
+     "options": [
+      "Tapale sõitjad",
+      "Tartusse sõitjad",
+      "Kõik reisijad"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Mida saab piletikassast tasuta?",
+     "options": [
+      "Kohvi",
+      "Vett",
+      "Ajalehte"
+     ],
+     "answer": 1
+    }
+   ]
+  },
+  {
+   "id": "lt-pidu",
+   "kind": "dialogue",
+   "title": "Sünnipäeva plaanid",
+   "lines": [
+    {
+     "voice": "m",
+     "text": "Kuule, Anna, laupäeval on Kati sünnipäev. Kas sa tuled?"
+    },
+    {
+     "voice": "f",
+     "text": "Muidugi tulen! Mis kell pidu algab?"
+    },
+    {
+     "voice": "m",
+     "text": "Kell seitse, aga ma lähen juba kell viis, sest ma aitan Katil süüa teha."
+    },
+    {
+     "voice": "f",
+     "text": "Mida me talle kingime? Raamatu?"
+    },
+    {
+     "voice": "m",
+     "text": "Raamatuid on tal palju. Ta tahaks hoopis teatrisse minna."
+    },
+    {
+     "voice": "f",
+     "text": "Siis ostame koos teatripiletid. Mina võin need täna internetist osta."
+    },
+    {
+     "voice": "m",
+     "text": "Väga hea. Ma maksan sulle poole raha tagasi."
+    },
+    {
+     "voice": "f",
+     "text": "Kas ma toon koogi ka?"
+    },
+    {
+     "voice": "m",
+     "text": "Kooki ei ole vaja, Kati ema teeb. Aga too palun mahla."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Miks mees varem läheb?",
+     "options": [
+      "Ta aitab süüa teha",
+      "Ta elab kaugel",
+      "Ta toob muusika"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Mida nad Katile kingivad?",
+     "options": [
+      "Raamatu",
+      "Teatripiletid",
+      "Lilled"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Kes kingituse ostab?",
+     "options": [
+      "Anna",
+      "Mees",
+      "Kati ema"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Mida Anna peole kaasa toob?",
+     "options": [
+      "Koogi",
+      "Mahla",
+      "Puuvilju"
+     ],
+     "answer": 1
+    }
+   ]
+  },
+  {
+   "id": "lt-ilm",
+   "kind": "announcement",
+   "title": "Ilmateade",
+   "lines": [
+    {
+     "voice": "m",
+     "text": "Tere hommikust! Siin on ilmateade."
+    },
+    {
+     "voice": "m",
+     "text": "Täna on Põhja-Eestis pilves ilm ja pärast lõunat hakkab vihma sadama. Sooja on kaksteist kraadi."
+    },
+    {
+     "voice": "m",
+     "text": "Lõuna-Eestis paistab päike ja sooja on kuni kuusteist kraadi."
+    },
+    {
+     "voice": "m",
+     "text": "Saartel on tugev tuul, seetõttu ei sõida Hiiumaa praam enne kella kahte."
+    },
+    {
+     "voice": "m",
+     "text": "Homme läheb ilm kogu Eestis külmemaks ja öösel võib tulla esimene lumi. Autojuhid, olge teedel ettevaatlikud!"
+    }
+   ],
+   "questions": [
+    {
+     "q": "Milline ilm on täna Lõuna-Eestis?",
+     "options": [
+      "Sajab vihma",
+      "Paistab päike",
+      "Sajab lund"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Miks Hiiumaa praam enne kella kahte ei sõida?",
+     "options": [
+      "Tuul on tugev",
+      "Praam on katki",
+      "Meri on jääs"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Mis juhtub homme?",
+     "options": [
+      "Ilm läheb soojemaks",
+      "Ilm läheb külmemaks",
+      "Ilm ei muutu"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Kes peavad olema ettevaatlikud?",
+     "options": [
+      "Jalgratturid",
+      "Kalurid",
+      "Autojuhid"
+     ],
+     "answer": 2
+    }
+   ]
+  },
+  {
+   "id": "lt-too",
+   "kind": "interview",
+   "title": "Intervjuu pagariga",
+   "lines": [
+    {
+     "voice": "m",
+     "text": "Täna on meil külas pagar Liis Kask. Liis, millal teie tööpäev algab?"
+    },
+    {
+     "voice": "f",
+     "text": "Ma tõusen kell kolm öösel ja kell neli olen juba tööl. Leib peab hommikuks valmis olema."
+    },
+    {
+     "voice": "m",
+     "text": "See on väga vara! Miks te pagariks õppisite?"
+    },
+    {
+     "voice": "f",
+     "text": "Minu vanaema küpsetas iga laupäev leiba ja mina aitasin teda. Kool oli hiljem, armastus leiva vastu tuli vanaemalt."
+    },
+    {
+     "voice": "m",
+     "text": "Mis on teie töös kõige raskem?"
+    },
+    {
+     "voice": "f",
+     "text": "Paljud arvavad, et vara tõusta on raske. Tegelikult on kõige raskem suvel, kui köögis on väga palav."
+    },
+    {
+     "voice": "m",
+     "text": "Ja millised on teie plaanid?"
+    },
+    {
+     "voice": "f",
+     "text": "Järgmisel aastal tahan avada väikese kohviku. Praegu otsin selle jaoks ruume."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Mis kell Liisi tööpäev algab?",
+     "options": [
+      "Kell kolm",
+      "Kell neli",
+      "Kell kuus"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Kellelt sai Liis armastuse leiva vastu?",
+     "options": [
+      "Vanaemalt",
+      "Õpetajalt",
+      "Emalt"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Mis on Liisi töös kõige raskem?",
+     "options": [
+      "Vara tõusta",
+      "Raskeid asju tõsta",
+      "Töötada suvel palavas"
+     ],
+     "answer": 2
+    },
+    {
+     "q": "Mida Liis järgmisel aastal teha tahab?",
+     "options": [
+      "Kohviku avada",
+      "Kooli minna",
+      "Raamatu kirjutada"
+     ],
+     "answer": 0
+    }
+   ]
+  }
+ ]
+}

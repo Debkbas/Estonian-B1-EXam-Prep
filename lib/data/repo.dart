@@ -282,6 +282,11 @@ class Repo {
       }
     }
     final a2 = await _a2Done();
+    final real = (await _sessions('mission').get())
+        .where((p) =>
+            (jsonDecode(p.payloadJson ?? '{}') as Map)['step'] == 'done')
+        .firstOrNull
+        ?.startedAt;
     // From the plan as well, since settings stay on the device they were made.
     final plan = await examPlan();
     final registered =
@@ -293,9 +298,17 @@ class Repo {
       if (mock != null) Milestone.mockPassed: mock,
       if (a2 != null) Milestone.a2: a2,
       if (missed != null) Milestone.missedDay: missed,
+      if (real != null) Milestone.realLife: real,
       if (registered != null) Milestone.registered: registered,
     };
   }
+
+  /// Oldest first.
+  SimpleSelectStatement<$PracticeSessionsTable, PracticeSession> _sessions(
+          String mode) =>
+      db.select(db.practiceSessions)
+        ..where((p) => p.mode.equals(mode) & p.deleted.equals(false))
+        ..orderBy([(p) => OrderingTerm.asc(p.startedAt)]);
 
   Future<DateTime?> _a2Done() async {
     final chapters = await (db.select(db.chapters).join([
@@ -394,8 +407,11 @@ class Repo {
     int section(String s) => mocks
         .where((m) => (jsonDecode(m.sectionsJson) as Map)['section'] == s)
         .length;
+    final exercises = sessions.where((p) =>
+        p.mode == 'listen' &&
+        (jsonDecode(p.payloadJson ?? '{}') as Map)['given'] != null);
     return {
-      PlanTask.listening: section('kuulamine'),
+      PlanTask.listening: section('kuulamine') + exercises.length,
       PlanTask.reading: section('lugemine'),
       PlanTask.writing: sessions.where((p) => p.mode == 'write').length,
       PlanTask.speaking: sessions.where((p) => p.mode == speakingMode).length,

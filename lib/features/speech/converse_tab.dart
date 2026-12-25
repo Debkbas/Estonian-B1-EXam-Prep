@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
+import '../../data/mistake_repo.dart';
 import '../../data/repo.dart';
 import '../../data/vocab_repo.dart';
 import '../../domain/corrections.dart';
@@ -12,7 +13,7 @@ import '../shared/tap_text.dart';
 import 'correction_list.dart';
 import 'speech_config.dart';
 
-const _tutorSystem = '''
+const tutorSystem = '''
 You are an Estonian language tutor for a B1-exam candidate (English native).
 Rules:
 - Reply in simple, natural Estonian at A2–B1 level, 1-3 sentences, then keep
@@ -33,6 +34,17 @@ class ConverseTab extends StatefulWidget {
   final SpeechConfig config;
   final Speaker speaker;
 
+  /// A rehearsal brings its own role, first line and hint.
+  final String system;
+  final String opening;
+  final String? hint;
+
+  /// Where a mistake was made, for the mistake profile.
+  final String source;
+
+  /// Hears how many times the learner has spoken.
+  final ValueChanged<int>? onReply;
+
   const ConverseTab({
     super.key,
     required this.repo,
@@ -40,6 +52,11 @@ class ConverseTab extends StatefulWidget {
     required this.l,
     required this.config,
     required this.speaker,
+    this.system = tutorSystem,
+    this.opening = '',
+    this.hint,
+    this.source = 'talk',
+    this.onReply,
   });
 
   @override
@@ -56,6 +73,22 @@ class _ConverseTabState extends State<ConverseTab>
   final _input = TextEditingController();
   final _scroll = ScrollController();
   final List<ChatMsg> _history = [];
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.opening.isEmpty) return;
+    _history.add(ChatMsg('assistant', widget.opening));
+    _say(widget.opening);
+  }
+
+  /// The conversation goes on without a voice.
+  Future<void> _say(String text) async {
+    try {
+      await widget.speaker.speak(text, voice: widget.config.ttsVoice);
+    } catch (_) {}
+  }
+
   bool _recording = false;
   bool _busy = false;
   String? _error;
@@ -81,8 +114,18 @@ class _ConverseTabState extends State<ConverseTab>
       final window = _history.length > 20
           ? _history.sublist(_history.length - 20)
           : List.of(_history);
-      final reply =
-          await widget.config.llm.chat(system: _tutorSystem, messages: window);
+      final llm = widget.config.llm;
+      final reply = await llm.chat(
+          // The Messages API wants the learner to speak first.
+          system: window.first.role == 'user'
+              ? widget.system
+              : '${widget.system}\nYou have already said: '
+                  '"${splitTutorReply(window.first.content).reply}"',
+          messages: window.first.role == 'user' ? window : window.sublist(1));
+      await MistakeRepo(widget.repo).collect(
+          parseCorrections(splitTutorReply(reply).notes),
+          source: widget.source,
+          verified: llm.backendLabel == 'cloud');
       if (!mounted) return;
       setState(() {
         _history.add(ChatMsg('assistant', reply));
@@ -90,13 +133,10 @@ class _ConverseTabState extends State<ConverseTab>
       });
       await widget.repo.logActivity(1, 'speech',
           detail: {'mode': 'converse', 'backend': widget.config.llm.backendLabel});
+      widget.onReply?.call(_history.where((m) => m.role == 'user').length);
       // speak only the Estonian part (before ---)
       final spoken = splitTutorReply(reply).reply;
-      if (spoken.isNotEmpty) {
-        try {
-          await widget.speaker.speak(spoken, voice: widget.config.ttsVoice);
-        } catch (_) {} // TTS failure shouldn't kill the chat
-      }
+      if (spoken.isNotEmpty) await _say(spoken);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -178,11 +218,11 @@ class _ConverseTabState extends State<ConverseTab>
             controller: _scroll,
             padding: const EdgeInsets.all(16),
             children: [
-              if (_history.isEmpty)
+              if (_history.every((m) => m.role != 'user'))
                 Padding(
                   padding: const EdgeInsets.all(24),
                   child: Text(
-                    l.t(
+                    widget.hint ?? l.t(
                         'Say tere and start a conversation — speak with the mic or type below. The tutor answers in Estonian and corrects you in English. Tap a word in the answer for its meaning.',
                         'Ütle tere ja alusta vestlust!'),
                     style: TextStyle(color: t.textSecondary),

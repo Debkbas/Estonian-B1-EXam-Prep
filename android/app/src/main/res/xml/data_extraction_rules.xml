@@ -1,11 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Preferences hold sign-ins and the encrypted keys, which no other device
-     could read anyway. -->
+     could read anyway. The voice can be fetched again and would push the
+     backup over Android's 25 MB, and recordings stay on the phone. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="."/>
+        <exclude domain="file" path="piper_et_1"/>
+        <exclude domain="file" path="tts_cache"/>
+        <exclude domain="file" path="speaking_exams"/>
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="."/>
+        <exclude domain="file" path="piper_et_1"/>
+        <exclude domain="file" path="tts_cache"/>
+        <exclude domain="file" path="speaking_exams"/>
     </device-transfer>
 </data-extraction-rules>

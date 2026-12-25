@@ -1,11 +1,12 @@
 import 'dart:convert';
 import 'dart:io' show Platform;
-
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../data/db.dart';
+import '../../data/mistake_repo.dart';
+import '../../data/practice_repo.dart';
 import '../../data/repo.dart';
 import '../../data/vocab_repo.dart';
 import '../../domain/dates.dart';
@@ -13,6 +14,8 @@ import '../../domain/exam_dates.dart';
 import '../../domain/final_stretch.dart';
 import '../../domain/l10n.dart';
 import '../../domain/milestones.dart';
+import '../../domain/missions.dart';
+import '../../domain/mistakes.dart';
 import '../../domain/readiness.dart';
 import '../../domain/reminder.dart';
 import '../../domain/streak.dart';
@@ -23,6 +26,9 @@ import '../../services/sync_service.dart';
 import '../../theme/themes.dart';
 import '../../theme/tokens.dart';
 import '../course/course_webview_screen.dart';
+import '../practice/listening_screen.dart';
+import '../practice/missions_screen.dart';
+import '../practice/mistakes_screen.dart';
 import '../speech/hub_server.dart';
 import '../speech/speech_home_screen.dart';
 import '../vault/full_mock_screen.dart';
@@ -33,6 +39,7 @@ import 'exam_card.dart';
 import 'exam_sheet.dart';
 import 'import_dialog.dart';
 import 'milestones_card.dart';
+import 'practice_card.dart';
 
 /// The Trail — signature home screen (spec §8.2).
 class TrailScreen extends StatefulWidget {
@@ -65,6 +72,9 @@ class _TrailScreenState extends State<TrailScreen>
     with WidgetsBindingObserver {
   late final Repo _repo = Repo(widget.db);
   late final VocabRepo _vocab = VocabRepo(_repo);
+  late final MistakeRepo _mistakes = MistakeRepo(_repo);
+  late final PracticeRepo _exercises = PracticeRepo(_repo);
+  PracticeSummary? _summary;
 
   TrailData? _trail;
   Map<DateTime, int> _minutes = {};
@@ -169,6 +179,7 @@ class _TrailScreenState extends State<TrailScreen>
     final milestones = await _repo.milestones(goal);
     final postcard = await _repo.weekPostcard(goal);
     final practice = await _practiced(plan);
+    final summary = await _summarize();
     if (!mounted) return;
     setState(() {
       _trail = trail;
@@ -182,8 +193,23 @@ class _TrailScreenState extends State<TrailScreen>
       _milestones = milestones;
       _postcard = postcard;
       _practice = practice;
+      _summary = summary;
     });
     await _tellOutside();
+  }
+
+  Future<PracticeSummary> _summarize() async {
+    final now = DateTime.now();
+    final monday = mondayOf(now);
+    final mistakes = await _mistakes.all();
+    return (
+      mistakes: mistakes.length,
+      mistakesDue: todaysDrills(mistakes, now).length,
+      listenedThisWeek: (await _exercises.listening())
+          .where((e) => e.given != null && !e.at!.isBefore(monday))
+          .length,
+      mission: nextMission(await _exercises.missions()),
+    );
   }
 
   Future<Map<PlanTask, int>> _practiced(ExamPlan? plan) async {
@@ -403,6 +429,20 @@ class _TrailScreenState extends State<TrailScreen>
                   ],
                   _questCard(t, trail),
                   const SizedBox(height: 12),
+                  if (_summary case final summary?) ...[
+                    PracticeCard(
+                      data: summary,
+                      tokens: t,
+                      l: _l,
+                      onMistakes: () => _open(MistakesScreen(
+                          repo: _mistakes, tokens: widget.tokens, l: _l)),
+                      onListening: () => _open(ListeningScreen(
+                          repo: _exercises, tokens: widget.tokens, l: _l)),
+                      onMissions: () => _open(MissionsScreen(
+                          repo: _exercises, tokens: widget.tokens, l: _l)),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   _readinessCard(t),
                   const SizedBox(height: 12),
                   MilestonesCard(

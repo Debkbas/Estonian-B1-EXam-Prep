@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/mistake_repo.dart';
 import '../../data/repo.dart';
 import '../../data/vocab_repo.dart';
 import '../../domain/corrections.dart';
@@ -87,6 +88,8 @@ class _LetterCheckState extends State<LetterCheck> {
         final found = await widget.nlp.grammar(text);
         _grammar = found;
         _checked = text;
+        await MistakeRepo(widget.repo)
+            .collect(found, source: 'letter', verified: false);
         return ('tartu', found.join('\n'));
       });
 
@@ -97,6 +100,10 @@ class _LetterCheckState extends State<LetterCheck> {
               'Task: ${widget.task}\n\nStudent letter:\n${widget.text}'),
         ]);
         _feedback = reply;
+        await MistakeRepo(widget.repo).collect(
+            parseCorrections(correctionsSection(reply)),
+            source: 'letter',
+            verified: llm.backendLabel == 'cloud');
         return (llm.backendLabel, reply);
       });
 

@@ -62,7 +62,9 @@ List<Correction> parseCorrections(String text) {
 
 /// The tutor's chat reply puts corrections after a `---` line.
 ({String reply, String notes}) splitTutorReply(String content) {
-  final m = RegExp(r'^\s*-{3,}\s*', multiLine: true).firstMatch(content);
+  // Some models put "--- ✓" right behind the last sentence.
+  final m = RegExp(r'^\s*-{3,}\s*|\s-{3,}\s*(?=✓)', multiLine: true)
+      .firstMatch(content);
   if (m == null) return (reply: content.trim(), notes: '');
   return (
     reply: content.substring(0, m.start).trim(),

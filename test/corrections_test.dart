@@ -2,6 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rada/domain/corrections.dart';
 
 void main() {
+  test('a tick behind the last sentence is no part of it', () {
+    final r = splitTutorReply('Võtke kolm korda päevas. --- ✓');
+    expect((r.reply, r.notes), ('Võtke kolm korda päevas.', '✓'));
+  });
+
   test('reads the shapes tutors actually write', () {
     expect(
       parseCorrections('''

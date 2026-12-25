@@ -1,4 +1,4 @@
-# Rada — status, 25 Dec 2026 (v0.7.0)
+# Rada — status, 25 Dec 2026 (v0.8.0)
 
 Passes refer to `REVIEW-2026-11.md` §6.
 
@@ -24,7 +24,14 @@ Passes refer to `REVIEW-2026-11.md` §6.
 - **Grammar check and tap-to-translate** through the University of Tartu's free services.
 - **Voices prepared ahead** for the speaking exam, drills and word reviews; **own sound files** for listening tasks; Claude Sonnet 5.6; TalTech's 2026 Whisper model in the README.
 
+- **Offline voice**: Piper's Estonian voice with four speakers, downloaded in the app. Used everywhere Rada speaks; Tartu's online voice is the fallback.
+- **My mistakes**: all corrections in one place, sorted by kind, with daily drills. Older letters and exams are read in once.
+- **Listening practice**: six built-in exercises and new ones from the learner's own model.
+- **Missions**: ten situations plus the learner's own: phrases, rehearsal, a report, and a milestone for the first one done for real.
+
 ### Found and fixed along the way
+
+- A tutor reply that ended in "--- ✓" on the same line showed those marks and had them read aloud.
 
 - The Claude connection read only the first block of a reply. Claude Sonnet 5.6 always thinks first, so every reply would have failed after changing the model name.
 - Scrolling down a listening task could stop its recording.
@@ -54,7 +61,7 @@ Passes refer to `REVIEW-2026-11.md` §6.
 - **Reminders are planned two weeks ahead, one by one**, each time Rada opens or closes. That way today's can be dropped once the goal is met, and they stop by themselves if Rada is not opened. The phone only knows about study on the Mac after a sync. Android may deliver them some minutes late.
 - **Milestones are worked out from the synced logs**, so past achievements count and all devices agree. A conversation means five replies in one day; a speaking exam counts when its last part was reached. "Exam registered" is kept when a later exam is chosen.
 - **The Mac keeps its keys in the database.** Without an Apple developer signature, macOS sees every update as a different app: in a test, the updated app was refused its own keychain entry, so it would mean entering the login password after each update. Revisit if Rada is ever signed. If a phone's secure storage fails, the key stays in the database rather than being lost.
-- **Android's backup leaves out app preferences** (sign-ins, encrypted keys). After moving to a new phone, enter the Claude key and pair with the Mac again.
+- **Android's backup leaves out app preferences** (sign-ins, encrypted keys), the offline voice, cached speech and exam recordings. Above 25 MB Android would back up nothing at all. After moving to a new phone, enter the Claude key and pair with the Mac again.
 - **Study time stops after 10 minutes without a tap, scroll, key press or sound**, and those minutes are dropped. With the app hidden, only sound counts. Someone who reads one page for longer than 10 minutes without touching it loses that stretch.
 - **Limits per task are our split.** Harno publishes 50 min for reading (33 questions) and 30–35 min for listening (30 questions); we share them out by question. The letter gets 20 of the 35 writing minutes, by points.
 - **Import takes no addresses, keys or pairings from a file**, even an edited one, and takes settings only on a device without study of its own.
@@ -66,6 +73,16 @@ Passes refer to `REVIEW-2026-11.md` §6.
 - **Tartu's voice service** needed 40 s or more per sentence on 25 Dec 2026, or gave up. Rada fetches two lines at a time and stops after three failures in a row.
 - **Material comes from the `material_ui` package** (moved 24 Dec 2026), not from Flutter itself. New files import `package:material_ui/material_ui.dart`; deprecation notices fail CI again.
 
+- **sherpa_onnx stays at 1.13.8.** Version 2 removed eSpeak NG, which turns Estonian text into sounds, and stops with an error on Piper models. That is why it is pinned without a caret.
+- **The voice model is downloaded, not bundled**, from a fixed revision and with its checksum verified. Rada appends the labels sherpa-onnx needs to the file, and leaves out five double sounds that the library cannot read; it says them as two sounds. Pauses between sentences are added by Rada.
+- **Licences of the voice**: eSpeak NG is GPL v3. That is fine for this app with its public source; an app under a closed licence could not include it.
+- **The Android file leaves out Intel devices** and is compressed: with the voice library for four processor types it would exceed GitHub's 100 MB per file.
+- **Every correction is collected, not only good ones**, because a mistake is worth one drill even when nobody made a card of it. Automatic ones are marked, and removing one also keeps it from coming back. Cards already in the deck are not drilled twice.
+- **The kind of a mistake is worked out by rules** from the words that changed and the tutor's reason. It can be wrong; it is not stored, so better rules also re-sort old mistakes.
+- **Exercises a model writes are checked by the model**: it answers its own questions without the key, and only those it gets right are kept (at least three). That finds unclear questions, not bad Estonian; local models are marked.
+- **Listening practice counts for the weekly plan, not for readiness**: it is not an official paper.
+- **Mistakes, exercises and missions are rows of `practice_sessions`**, so sync needs no change in Supabase.
+
 ## Left to do
 
 | What | Why it waits |
@@ -76,5 +93,5 @@ Passes refer to `REVIEW-2026-11.md` §6.
 
 ## Needs a person
 
-- A native speaker's look at `assets/seed/vocab.tsv` and `assets/seed/speaking.json`.
-- On real devices: the course page keeps its login, microphone + Whisper, Claude replies, a full spoken exam, a phone paired with the Mac over Wi-Fi, the daily reminder (also after a restart), the menu bar and closing the window, sharing a postcard, the pause on the real course pages, choosing a file to import or to listen to, the exam reminders, sync against a real Supabase project.
+- A native speaker's look at `vocab.tsv`, `speaking.json`, `listening.json` and `missions.json` in `assets/seed/`. The last two went through Tartu's grammar check only.
+- On real devices: the offline voice (download, sound, memory on an older phone), the course page keeps its login, microphone + Whisper, Claude replies, a full spoken exam, a phone paired with the Mac over Wi-Fi, the daily reminder (also after a restart), the menu bar and closing the window, sharing a postcard, the pause on the real course pages, choosing a file to import or to listen to, the exam reminders, sync against a real Supabase project.

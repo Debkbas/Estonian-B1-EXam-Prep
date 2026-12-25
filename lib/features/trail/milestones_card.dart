@@ -35,6 +35,12 @@ import '../../theme/tokens.dart';
           title: l.t('A2 chapters done', 'A2 peatükid tehtud'),
           how: l.t('Every Keeleklikk chapter', 'Kõik Keeleklikki peatükid'),
         ),
+      Milestone.realLife => (
+          icon: Icons.storefront,
+          title: l.t('First real-life mission', 'Esimene päris missioon'),
+          how: l.t('Estonian outside the app, from the missions',
+              'Eesti keel väljaspool äppi'),
+        ),
       Milestone.missedDay => (
           icon: Icons.local_fire_department,
           title: l.t('A missed day, streak intact', 'Vahepäev, seeria kestab'),
@@ -82,8 +88,8 @@ class MilestonesCard extends StatelessWidget {
               ),
               for (final m in Milestone.values)
                 Padding(
-                  padding: const EdgeInsets.only(left: 5),
-                  child: _dot(m, 26),
+                  padding: const EdgeInsets.only(left: 4),
+                  child: _dot(m, 23),
                 ),
             ]),
           ),

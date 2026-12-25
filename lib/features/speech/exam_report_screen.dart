@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/mistake_repo.dart';
 import '../../data/repo.dart';
 import '../../data/vocab_repo.dart';
 import '../../domain/corrections.dart';
@@ -90,6 +91,10 @@ class _ExamReportScreenState extends State<ExamReportScreen> {
         ..feedback = withoutScore(reply)
         ..backend = widget.host.backendLabel;
       await widget.repo.saveSpeakingExam(_r);
+      await MistakeRepo(widget.repo).collect(
+          parseCorrections(correctionsSection(_r.feedback!)),
+          source: 'exam',
+          verified: _r.backend == 'cloud');
     } catch (e) {
       _error = '$e';
     }

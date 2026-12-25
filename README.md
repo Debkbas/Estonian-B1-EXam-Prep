@@ -46,6 +46,20 @@ These use the University of Tartu's free services, without a key. Your text is s
 - **Speech studio → Write → Check grammar** corrects a text sentence by sentence.
 - Tap a word in the tutor's replies, exam reports, drills and example sentences to see its sentence in English and add the word to your deck. In written feedback, select text and choose **Translate**.
 
+### Practice
+
+A card on the home screen leads to three kinds of practice.
+
+- **My mistakes** collects every correction from your letters, grammar checks, conversations, rehearsals and speaking exams, sorted by kind (after a number, word order, -ma or -da…). Up to ten short drills a day come from your own sentences. A right answer comes back after 1, 3, 7, 16 and 35 days. If a correction was wrong, remove it with one tap.
+- **Listening** has six built-in exercises, and your own model (Claude or LM Studio) writes as many new ones as you like. As in the exam, you read the questions, hear the text twice and answer; then you can read it, tap words and replay single lines.
+- **Missions** are things to do in Estonian outside the app, such as a pharmacy visit or a call to the doctor. Learn the phrases, rehearse with your model in the other role, do it for real, and note how it went. What you could not say is translated and goes into your deck. You can add a situation of your own.
+
+### Offline voice
+
+**Speech studio → voice settings → Get the offline voice** (77 MB, once per device). Rada then speaks at once and without internet, with two women and two men. Until then it uses the University of Tartu's online service, which can be slow or not answer.
+
+The voice is [Piper's](https://huggingface.co/rhasspy/piper-voices) Estonian one, trained on the Speech corpus of Estonian news sentences (University of Tartu, CC BY). It runs in [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) with [eSpeak NG](https://github.com/espeak-ng/espeak-ng) (GPL v3).
+
 ### Speaking exam
 
 **Speech studio → Exam** runs both official B1 speaking tasks against the clock, about 15 minutes. Speak or type. With Whisper and a model running, the other candidate reacts to you and you get comments and corrections at the end; without them your answers are recorded for you to hear again. There is no score: Harno does not publish how the points are split.

@@ -11,6 +11,7 @@ import 'hub_panel.dart';
 import 'hub_server.dart';
 import 'pronounce_tab.dart';
 import 'speech_config.dart';
+import 'voice_panel.dart';
 import 'write_tab.dart';
 
 /// Speech studio hub (spec §6): pronunciation, conversation, writing.
@@ -156,16 +157,18 @@ class _SpeechHomeScreenState extends State<SpeechHomeScreen> {
                         isDense: true),
                   ),
                   const SizedBox(height: 12),
-                  Text(l.t('Voice (Neurokõne)', 'Hääl (Neurokõne)'),
+                  Text(l.t('Voice', 'Hääl'),
                       style: Theme.of(ctx).textTheme.titleSmall),
                   Wrap(spacing: 6, children: [
-                    for (final v in ['mari', 'tambet', 'liivika', 'kalev'])
+                    for (final (v, name) in studioVoices)
                       ChoiceChip(
-                        label: Text(v),
+                        label: Text(name),
                         selected: voice == v,
                         onSelected: (_) => setD(() => voice = v),
                       ),
                   ]),
+                  const SizedBox(height: 8),
+                  VoicePanel(tokens: widget.tokens, l: l),
                 ],
               ),
             ),

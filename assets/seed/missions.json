@@ -1,0 +1,454 @@
+{
+ "missions": [
+  {
+   "id": "kohvik",
+   "icon": "cafe",
+   "title": "Kohvikus",
+   "en": "Order in a café",
+   "do": "Order a drink and something to eat, and ask one question about it.",
+   "role": "a friendly waiter in a small café",
+   "opening": "Tere! Mida teile pakkuda?",
+   "goals": [
+    {
+     "en": "Order a drink and something to eat",
+     "et": "Telli jook ja midagi süüa"
+    },
+    {
+     "en": "Ask what is in something",
+     "et": "Küsi, mis toidu sees on"
+    },
+    {
+     "en": "Pay",
+     "et": "Maksa arve"
+    }
+   ],
+   "phrases": [
+    {
+     "et": "Ma sooviksin ühe kohvi piimaga.",
+     "en": "I would like a coffee with milk."
+    },
+    {
+     "et": "Mis selle koogi sees on?",
+     "en": "What is in this cake?"
+    },
+    {
+     "et": "Kas teil on midagi ilma lihata?",
+     "en": "Do you have anything without meat?"
+    },
+    {
+     "et": "Kas ma saaksin arve, palun?",
+     "en": "Could I have the bill, please?"
+    },
+    {
+     "et": "Ma maksan kaardiga.",
+     "en": "I will pay by card."
+    }
+   ]
+  },
+  {
+   "id": "pood",
+   "icon": "shop",
+   "title": "Turul või poes",
+   "en": "At the market or shop",
+   "do": "Ask a seller for something instead of looking for it yourself.",
+   "role": "a seller at a food market",
+   "opening": "Tere! Kuidas saan aidata?",
+   "goals": [
+    {
+     "en": "Ask for an amount of something",
+     "et": "Küsi kindel kogus kaupa"
+    },
+    {
+     "en": "Ask about the price",
+     "et": "Küsi hinda"
+    },
+    {
+     "en": "Ask where it comes from",
+     "et": "Küsi, kust kaup pärit on"
+    }
+   ],
+   "phrases": [
+    {
+     "et": "Palun pool kilo maasikaid.",
+     "en": "Half a kilo of strawberries, please."
+    },
+    {
+     "et": "Kui palju see maksab?",
+     "en": "How much does it cost?"
+    },
+    {
+     "et": "Kas need õunad on Eestist?",
+     "en": "Are these apples from Estonia?"
+    },
+    {
+     "et": "Kus ma leian leiba?",
+     "en": "Where can I find bread?"
+    },
+    {
+     "et": "Aitäh, see on kõik.",
+     "en": "Thank you, that is all."
+    }
+   ]
+  },
+  {
+   "id": "apteek",
+   "icon": "pharmacy",
+   "title": "Apteegis",
+   "en": "At the pharmacy",
+   "do": "Describe a small problem to a pharmacist and ask how to take the medicine.",
+   "role": "a pharmacist",
+   "opening": "Tere! Kuidas ma teid aidata saan?",
+   "goals": [
+    {
+     "en": "Say what is wrong",
+     "et": "Räägi, mis sul viga on"
+    },
+    {
+     "en": "Ask how often to take the medicine",
+     "et": "Küsi, kui tihti ravimit võtta"
+    },
+    {
+     "en": "Ask whether you need a prescription",
+     "et": "Küsi, kas retsepti on vaja"
+    }
+   ],
+   "phrases": [
+    {
+     "et": "Mul on nohu ja kurk valutab.",
+     "en": "I have a cold and a sore throat."
+    },
+    {
+     "et": "Mida te soovitate?",
+     "en": "What do you recommend?"
+    },
+    {
+     "et": "Kui tihti ma pean seda võtma?",
+     "en": "How often do I have to take it?"
+    },
+    {
+     "et": "Kas selle jaoks on retsepti vaja?",
+     "en": "Do I need a prescription for this?"
+    },
+    {
+     "et": "Ma olen penitsilliini suhtes allergiline.",
+     "en": "I am allergic to penicillin."
+    }
+   ]
+  },
+  {
+   "id": "arst",
+   "icon": "phone",
+   "title": "Arstile helistamine",
+   "en": "Call the doctor",
+   "do": "Call the surgery and make an appointment, or ask them to change one.",
+   "role": "a receptionist at a family doctor’s surgery, on the phone",
+   "opening": "Perearstikeskus, tere! Kuidas saan aidata?",
+   "goals": [
+    {
+     "en": "Say why you are calling",
+     "et": "Ütle, miks sa helistad"
+    },
+    {
+     "en": "Agree on a day and time",
+     "et": "Lepi kokku päev ja kellaaeg"
+    },
+    {
+     "en": "Repeat the time to be sure",
+     "et": "Korda aega üle"
+    }
+   ],
+   "phrases": [
+    {
+     "et": "Ma sooviksin panna aja arsti juurde.",
+     "en": "I would like to make an appointment with the doctor."
+    },
+    {
+     "et": "Mu selg valutab juba nädal aega.",
+     "en": "My back has hurt for a week."
+    },
+    {
+     "et": "Kas homme on vaba aega?",
+     "en": "Is there a free time tomorrow?"
+    },
+    {
+     "et": "Kas ma sain õigesti aru, et kell kolm?",
+     "en": "Did I understand correctly, at three?"
+    },
+    {
+     "et": "Palun rääkige natuke aeglasemalt.",
+     "en": "Please speak a little more slowly."
+    }
+   ]
+  },
+  {
+   "id": "naaber",
+   "icon": "people",
+   "title": "Jutt naabriga",
+   "en": "Chat with a neighbour",
+   "do": "Say more than “tere” to a neighbour: ask one question and answer one.",
+   "role": "a talkative neighbour in the stairwell",
+   "opening": "Tere! Ilus ilm täna, eks ole?",
+   "goals": [
+    {
+     "en": "Say something about the weather",
+     "et": "Räägi ilmast"
+    },
+    {
+     "en": "Ask how they are",
+     "et": "Küsi, kuidas naabril läheb"
+    },
+    {
+     "en": "Tell something about your day",
+     "et": "Räägi oma päevast"
+    }
+   ],
+   "phrases": [
+    {
+     "et": "Kuidas teil läheb?",
+     "en": "How are you?"
+    },
+    {
+     "et": "Täna on tõesti ilus ilm.",
+     "en": "The weather really is nice today."
+    },
+    {
+     "et": "Ma elan teisel korrusel.",
+     "en": "I live on the second floor."
+    },
+    {
+     "et": "Ma õpin praegu eesti keelt.",
+     "en": "I am learning Estonian at the moment."
+    },
+    {
+     "et": "Ilusat päeva teile!",
+     "en": "Have a nice day!"
+    }
+   ]
+  },
+  {
+   "id": "juuksur",
+   "icon": "cut",
+   "title": "Juuksuris",
+   "en": "At the hairdresser",
+   "do": "Book a haircut and say how you would like it.",
+   "role": "a hairdresser",
+   "opening": "Tere! Kuidas me täna lõikame?",
+   "goals": [
+    {
+     "en": "Say how you want your hair",
+     "et": "Ütle, millist soengut sa soovid"
+    },
+    {
+     "en": "Ask how long it takes",
+     "et": "Küsi, kui kaua see aega võtab"
+    },
+    {
+     "en": "Talk a little",
+     "et": "Aja natuke juttu"
+    }
+   ],
+   "phrases": [
+    {
+     "et": "Ma sooviksin juukseid lõigata.",
+     "en": "I would like a haircut."
+    },
+    {
+     "et": "Palun natuke lühemaks.",
+     "en": "A little shorter, please."
+    },
+    {
+     "et": "Külgedelt lühem, pealt pikem.",
+     "en": "Shorter at the sides, longer on top."
+    },
+    {
+     "et": "Kui kaua see aega võtab?",
+     "en": "How long does it take?"
+    },
+    {
+     "et": "Mulle väga meeldib, aitäh!",
+     "en": "I like it very much, thank you!"
+    }
+   ]
+  },
+  {
+   "id": "pakk",
+   "icon": "parcel",
+   "title": "Pakk ja post",
+   "en": "Parcel and post",
+   "do": "Send a parcel or ask about one at a counter.",
+   "role": "a clerk at a post office",
+   "opening": "Tere! Kas soovite pakki saata või kätte saada?",
+   "goals": [
+    {
+     "en": "Say what you want to send or collect",
+     "et": "Ütle, mida sa saata või kätte saada tahad"
+    },
+    {
+     "en": "Ask when it arrives",
+     "et": "Küsi, millal pakk kohale jõuab"
+    },
+    {
+     "en": "Ask about the price",
+     "et": "Küsi hinda"
+    }
+   ],
+   "phrases": [
+    {
+     "et": "Ma sooviksin selle paki Soome saata.",
+     "en": "I would like to send this parcel to Finland."
+    },
+    {
+     "et": "Millal see kohale jõuab?",
+     "en": "When does it arrive?"
+    },
+    {
+     "et": "Ma tulin oma pakile järele.",
+     "en": "I came to collect my parcel."
+    },
+    {
+     "et": "Kas ma pean midagi täitma?",
+     "en": "Do I have to fill in anything?"
+    },
+    {
+     "et": "Mu pakk ei ole kohale jõudnud.",
+     "en": "My parcel has not arrived."
+    }
+   ]
+  },
+  {
+   "id": "remont",
+   "icon": "repair",
+   "title": "Midagi on katki",
+   "en": "Something is broken",
+   "do": "Report a problem to your landlord, the building manager or a repair shop.",
+   "role": "the manager of the block of flats, on the phone",
+   "opening": "Tere! Mis teil juhtunud on?",
+   "goals": [
+    {
+     "en": "Explain what is broken",
+     "et": "Selgita, mis on katki"
+    },
+    {
+     "en": "Say since when",
+     "et": "Ütle, mis ajast"
+    },
+    {
+     "en": "Agree when somebody comes",
+     "et": "Lepi kokku, millal keegi tuleb"
+    }
+   ],
+   "phrases": [
+    {
+     "et": "Meie korteris ei ole sooja vett.",
+     "en": "There is no hot water in our flat."
+    },
+    {
+     "et": "Kraan tilgub juba kolm päeva.",
+     "en": "The tap has been dripping for three days."
+    },
+    {
+     "et": "Millal keegi vaatama saab tulla?",
+     "en": "When can somebody come and look?"
+    },
+    {
+     "et": "Ma olen kodus pärast kella viit.",
+     "en": "I am at home after five."
+    },
+    {
+     "et": "Kui palju remont maksab?",
+     "en": "How much does the repair cost?"
+    }
+   ]
+  },
+  {
+   "id": "tee",
+   "icon": "directions",
+   "title": "Tee küsimine",
+   "en": "Ask the way",
+   "do": "Ask somebody the way, even if you know it.",
+   "role": "a local person in the street who knows the town well",
+   "opening": "Tere! Kas saan teid aidata?",
+   "goals": [
+    {
+     "en": "Ask where something is",
+     "et": "Küsi, kus midagi asub"
+    },
+    {
+     "en": "Ask how to get there",
+     "et": "Küsi, kuidas sinna saab"
+    },
+    {
+     "en": "Repeat the way in your own words",
+     "et": "Korda teed oma sõnadega"
+    }
+   ],
+   "phrases": [
+    {
+     "et": "Vabandage, kus asub raudteejaam?",
+     "en": "Excuse me, where is the railway station?"
+    },
+    {
+     "et": "Kuidas ma sinna saan?",
+     "en": "How do I get there?"
+    },
+    {
+     "et": "Kas sinna saab jala minna?",
+     "en": "Can you walk there?"
+    },
+    {
+     "et": "Kas ma pean paremale või vasakule pöörama?",
+     "en": "Do I have to turn right or left?"
+    },
+    {
+     "et": "Suur aitäh abi eest!",
+     "en": "Thank you very much for your help!"
+    }
+   ]
+  },
+  {
+   "id": "too",
+   "icon": "work",
+   "title": "Tööl või kursusel",
+   "en": "At work or on a course",
+   "do": "Tell a colleague or classmate about your weekend in Estonian.",
+   "role": "a colleague at the coffee machine on Monday morning",
+   "opening": "Tere hommikust! Kuidas su nädalavahetus läks?",
+   "goals": [
+    {
+     "en": "Tell what you did",
+     "et": "Räägi, mida sa tegid"
+    },
+    {
+     "en": "Ask what they did",
+     "et": "Küsi, mida kolleeg tegi"
+    },
+    {
+     "en": "Agree on something for this week",
+     "et": "Lepi selleks nädalaks midagi kokku"
+    }
+   ],
+   "phrases": [
+    {
+     "et": "Mul oli väga tore nädalavahetus.",
+     "en": "I had a very nice weekend."
+    },
+    {
+     "et": "Laupäeval käisin sõpradega metsas.",
+     "en": "On Saturday I went to the forest with friends."
+    },
+    {
+     "et": "Mida sina tegid?",
+     "en": "What did you do?"
+    },
+    {
+     "et": "Kas lähme kolmapäeval koos lõunale?",
+     "en": "Shall we go for lunch together on Wednesday?"
+    },
+    {
+     "et": "Räägime palun eesti keeles.",
+     "en": "Let’s speak Estonian, please."
+    }
+   ]
+  }
+ ]
+}

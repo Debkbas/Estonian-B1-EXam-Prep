@@ -5,6 +5,7 @@ import 'package:record/record.dart';
 import '../../data/repo.dart';
 import '../../domain/hub.dart';
 import '../../services/llm_service.dart';
+import '../../services/piper_voice.dart';
 import '../../services/stt_service.dart';
 import '../../services/tts_service.dart';
 import 'hub_client.dart';
@@ -150,9 +151,12 @@ class LocalBrain implements HubBrain {
 
 /// TTS synthesize + play helper with the shared disk cache.
 class Speaker {
-  final TtsService tts = NeurokoneTts();
-  final AudioPlayer _player = AudioPlayer();
+  final TtsService tts;
+  AudioPlayer? _made;
+  AudioPlayer get _player => _made ??= AudioPlayer();
   late final VoicePrep prep = VoicePrep(tts);
+
+  Speaker([this.tts = const RadaTts()]);
 
   Future<void> speak(String text, {String voice = 'mari'}) async {
     await playFile(await tts.synthesize(text, voice: voice));
@@ -167,10 +171,10 @@ class Speaker {
     await _player.play();
   }
 
-  Future<void> stop() => _player.stop();
+  Future<void> stop() async => _made?.stop();
 
   void dispose() {
     prep.cancel();
-    _player.dispose();
+    _made?.dispose();
   }
 }

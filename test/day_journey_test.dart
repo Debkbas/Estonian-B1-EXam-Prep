@@ -89,8 +89,12 @@ void main() {
           RadaApp(db: db, syncConfigured: false, reminders: reminders)));
       await settle(tester);
       expect(reminders.planned, isEmpty); // off until switched on
-      expect(find.byType(MilestonesCard), findsOneWidget);
+      await tester.scrollUntilVisible(find.byType(MilestonesCard), 150,
+          scrollable: find.byType(Scrollable).first);
       await shot(tester, 'day-$lang-home');
+      await tester.drag(
+          find.byType(Scrollable).first, const Offset(0, 2000));
+      await settle(tester);
 
       await tester.tap(find.byIcon(Icons.settings_outlined));
       await settle(tester);

@@ -31,6 +31,16 @@ android {
         versionName = flutter.versionName
     }
 
+    packaging {
+        jniLibs {
+            // The voice library is large and compresses well; the APK has to
+            // stay below GitHub's 100 MB per file.
+            useLegacyPackaging = true
+            excludes += listOf(
+                "lib/x86/**", "lib/x86_64/**", "**/libsherpa-onnx-cxx-api.so")
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

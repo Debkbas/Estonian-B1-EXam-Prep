@@ -148,8 +148,10 @@ void main() {
       await settle(tester);
       expect(find.byIcon(Icons.check), findsOneWidget);
       // Fifteen words are a try, not a letter.
-      expect((await tester.runAsync(() => db.select(db.practiceSessions).get()))!,
-          isEmpty);
+      // Its mistakes are kept all the same.
+      final rows =
+          (await tester.runAsync(() => db.select(db.practiceSessions).get()))!;
+      expect([for (final r in rows) r.mode], ['mistake', 'mistake']);
 
       await tester.pumpWidget(page(Scaffold(
           body: Center(

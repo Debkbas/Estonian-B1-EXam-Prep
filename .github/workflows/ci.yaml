@@ -116,6 +116,8 @@ jobs:
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ci-logs-android
       - name: Publish to dist-android branch
         run: |
+          # GitHub refuses files over 100 MB.
+          test $(stat -c %s build/app/outputs/flutter-apk/app-release.apk) -lt 99000000
           mkdir -p /tmp/dist && cp build/app/outputs/flutter-apk/app-release.apk /tmp/dist/rada.apk
           echo "run=${GITHUB_RUN_NUMBER} sha=$(git rev-parse HEAD)" > /tmp/dist/STATUS
           cd /tmp/dist && git init -q -b dist-android

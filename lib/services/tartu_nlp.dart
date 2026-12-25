@@ -42,11 +42,15 @@ class TartuNlp {
   }
 
   /// Estonian to English.
-  Future<String> translate(String text) async {
-    final known = _known[text];
+  Future<String> translate(String text) => _translate(text, 'est', 'eng');
+
+  Future<String> toEstonian(String text) => _translate(text, 'eng', 'est');
+
+  Future<String> _translate(String text, String from, String to) async {
+    final known = _known['$to|$text'];
     if (known != null) return known;
     final r = await _post('translation/v2',
-        {'text': text, 'src': 'est', 'tgt': 'eng', 'domain': 'general'});
-    return _known[text] = (r['result'] as String).trim();
+        {'text': text, 'src': from, 'tgt': to, 'domain': 'general'});
+    return _known['$to|$text'] = (r['result'] as String).trim();
   }
 }

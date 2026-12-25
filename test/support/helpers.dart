@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:rada/data/db.dart';
 import 'package:rada/data/repo.dart';
 import 'package:rada/data/seed_loader.dart';
@@ -9,10 +10,13 @@ import 'package:rada/services/sync_service.dart';
 
 /// In-memory database seeded exactly like the app does on first launch.
 Future<RadaDb> seededDb() async {
+  // Texts kept from an earlier test belong to its clock, which has stopped.
+  rootBundle.clear();
   final db = RadaDb(NativeDatabase.memory());
   await seedSyllabus(db);
   await seedExamAssetsIfEmpty(db);
   await seedVocab(db);
+  rootBundle.clear();
   return db;
 }
 
