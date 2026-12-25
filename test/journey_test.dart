@@ -39,10 +39,12 @@ void main() {
         await settle(tester);
         expect(tester.takeException(), isNull);
         expect(find.textContaining('Keeleklikk 1 — Hello!'), findsOneWidget);
-        expect(
-            find.textContaining(
-                mode == 'et' ? 'Eksamivalmidus' : 'Exam readiness'),
-            findsOneWidget);
+        final ready = find
+            .textContaining(mode == 'et' ? 'Eksamivalmidus' : 'Exam readiness');
+        await tester.scrollUntilVisible(ready, 150,
+            scrollable: find.byType(Scrollable).first);
+        expect(ready, findsOneWidget);
+        expect(tester.takeException(), isNull);
       });
     }
   }
@@ -58,7 +60,7 @@ void main() {
     await settle(tester);
     expect(find.text('5 words to review'), findsOneWidget);
 
-    await tester.tap(find.text('Review'));
+    await tester.tap(find.text('5 words to review'));
     await settle(tester);
     await tester.tap(find.text('Review 5 words'));
     await settle(tester);

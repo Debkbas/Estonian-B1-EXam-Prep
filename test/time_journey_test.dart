@@ -229,7 +229,7 @@ void main() {
     await tester.tap(find.text('Import (Impordi)'));
     await settle(tester);
     expect(files.saved, hasLength(1));
-    expect(find.textContaining('(15/40)'), findsOneWidget);
+    expect(find.text('15/40 min'), findsOneWidget);
     expect(find.text('1/29'), findsWidgets);
     await tester.pump(const Duration(seconds: 5));
     await settle(tester);

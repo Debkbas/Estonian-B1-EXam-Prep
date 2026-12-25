@@ -1,0 +1,436 @@
+{
+ "tasks": [
+  {
+   "id": "rt-torud",
+   "kind": "notice",
+   "title": "Teade majaelanikele",
+   "lines": [
+    {
+     "voice": "f",
+     "text": "Lugupeetud majaelanikud! Kolmapäeval, 14. mail vahetatakse meie majas vanad veetorud. Seetõttu ei ole kella üheksast kuni kella viieni vett. Palun varuge joogivett juba teisipäeva õhtul."
+    },
+    {
+     "voice": "f",
+     "text": "Torumehed peavad pääsema kõikidesse korteritesse. Kui te ei saa kolmapäeval kodus olla, jätke võti naabri kätte või helistage maja esimehele."
+    },
+    {
+     "voice": "f",
+     "text": "Pärast tööde lõppu laske kraanist vett joosta umbes viis minutit. Alguses võib vesi olla pruun, kuid see ei ole tervisele ohtlik. Kuum vesi tuleb tagasi alles neljapäeva hommikul."
+    },
+    {
+     "voice": "f",
+     "text": "Täname mõistva suhtumise eest! Korteriühistu juhatus"
+    }
+   ],
+   "questions": [
+    {
+     "q": "Miks ei ole kolmapäeval vett?",
+     "options": [
+      "Arved on maksmata",
+      "Torud vahetatakse välja",
+      "Kraanid on katki"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Millal tuleks joogivett varuda?",
+     "options": [
+      "Teisipäeval",
+      "Kolmapäeval",
+      "Neljapäeval"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Mida teha, kui kedagi ei ole kodus?",
+     "options": [
+      "Uks lahti jätta",
+      "Torumehele kirjutada",
+      "Võti naabrile anda"
+     ],
+     "answer": 2
+    },
+    {
+     "q": "Mida öeldakse pruuni vee kohta?",
+     "options": [
+      "See ei ole ohtlik",
+      "See teeb haigeks",
+      "Sellest tuleb teatada"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Millal saab jälle kuuma vett?",
+     "options": [
+      "Kolmapäeval kell viis",
+      "Kolmapäeva õhtul",
+      "Neljapäeva hommikul"
+     ],
+     "answer": 2
+    }
+   ]
+  },
+  {
+   "id": "rt-suvila",
+   "kind": "email",
+   "title": "Kutse suvilasse",
+   "lines": [
+    {
+     "voice": "f",
+     "text": "Tere, Marko!"
+    },
+    {
+     "voice": "f",
+     "text": "Aitäh kirja eest! Mul on hea meel, et sa uue töö leidsid. Meil läheb ka hästi, ainult poeg oli eelmisel nädalal haige ja ma pidin temaga kodus olema."
+    },
+    {
+     "voice": "f",
+     "text": "Tahtsin sind kutsuda järgmisel nädalavahetusel meie suvilasse. Suvila asub mere ääres, Tallinnast umbes tunni aja kaugusel. Laupäeval läheme kalale ja õhtul teeme sauna. Kui ilm on halb, mängime toas lauamänge."
+    },
+    {
+     "voice": "f",
+     "text": "Toidu ostame meie, aga võta palun kaasa soojad riided ja käterätik. Magamiskotti ei ole vaja, sest voodeid on kõigile. Auto jaoks on ruumi vähe, nii et tule parem bussiga. Ma tulen sulle peatusesse vastu."
+    },
+    {
+     "voice": "f",
+     "text": "Anna mulle palun enne neljapäeva teada, kas saad tulla."
+    },
+    {
+     "voice": "f",
+     "text": "Tervitades Andres"
+    }
+   ],
+   "questions": [
+    {
+     "q": "Miks pidi Andres kodus olema?",
+     "options": [
+      "Ta ise oli haige",
+      "Tema poeg oli haige",
+      "Ta otsis uut tööd"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Mida tehakse halva ilmaga?",
+     "options": [
+      "Käiakse kalal",
+      "Sõidetakse koju",
+      "Mängitakse toas"
+     ],
+     "answer": 2
+    },
+    {
+     "q": "Mida peab Marko kaasa võtma?",
+     "options": [
+      "Soojad riided",
+      "Magamiskoti",
+      "Toidu"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Kuidas soovitab Andres tulla?",
+     "options": [
+      "Autoga",
+      "Bussiga",
+      "Rongiga"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Millal peab Marko vastama?",
+     "options": [
+      "Enne neljapäeva",
+      "Enne laupäeva",
+      "Enne pühapäeva"
+     ],
+     "answer": 0
+    }
+   ]
+  },
+  {
+   "id": "rt-too",
+   "kind": "advert",
+   "title": "Tööpakkumine kohvikus",
+   "lines": [
+    {
+     "voice": "f",
+     "text": "Kohvik Kaneel otsib oma meeskonda teenindajat. Kohvik asub Tartu kesklinnas, bussijaama lähedal."
+    },
+    {
+     "voice": "f",
+     "text": "Sinu ülesanded on klientide teenindamine, laudade koristamine ja kassas töötamine. Koogid ja saiad küpsetab meie pagar."
+    },
+    {
+     "voice": "f",
+     "text": "Ootame inimest, kes on sõbralik ja räägib hästi eesti keelt. Kasuks tuleb inglise keele oskus. Varasem töökogemus ei ole vajalik, sest õpetame sind ise."
+    },
+    {
+     "voice": "f",
+     "text": "Pakume tööd neljal päeval nädalas, ka nädalavahetustel. Palk on 9 eurot tunnis. Töötajad saavad iga päev tasuta lõunasöögi."
+    },
+    {
+     "voice": "f",
+     "text": "Kui oled huvitatud, saada oma CV hiljemalt 20. augustiks. Tööd saab alustada 1. septembril."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Mida peab teenindaja tegema?",
+     "options": [
+      "Kooke küpsetama",
+      "Toitu koju viima",
+      "Laudu koristama"
+     ],
+     "answer": 2
+    },
+    {
+     "q": "Mis on kindlasti vajalik?",
+     "options": [
+      "Eesti keele oskus",
+      "Inglise keele oskus",
+      "Töökogemus"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Millal tuleb tööl käia?",
+     "options": [
+      "Ainult tööpäeviti",
+      "Ka nädalavahetusel",
+      "Ainult õhtuti"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Mida saavad töötajad tasuta?",
+     "options": [
+      "Tööriided",
+      "Lõunasöögi",
+      "Bussipileti"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Mis ajaks tuleb CV saata?",
+     "options": [
+      "20. augustiks",
+      "1. septembriks",
+      "20. septembriks"
+     ],
+     "answer": 0
+    }
+   ]
+  },
+  {
+   "id": "rt-raamatukogu",
+   "kind": "article",
+   "title": "Uudis raamatukogust",
+   "lines": [
+    {
+     "voice": "f",
+     "text": "Alates oktoobrist on linnaraamatukogu avatud ka pühapäeviti kella kümnest kolmeni. Seni oli raamatukogu pühapäeviti suletud. Juhataja sõnul soovisid seda eelkõige lastega pered, kellel argipäeval aega ei ole."
+    },
+    {
+     "voice": "f",
+     "text": "Pühapäeviti kell üksteist loetakse lastele ette muinasjutte. Samal ajal saavad vanemad juua kohvi või lugeda ajalehti. Osaleda võivad kõik ja ette registreeruda ei ole vaja."
+    },
+    {
+     "voice": "f",
+     "text": "Raamatukogus on ka teisi muudatusi. Teisel korrusel on nüüd vaikne ruum, kus saab õppida või arvutiga töötada. Raamatuid saab tagastada ööpäev läbi, sest ukse kõrval on selleks eraldi kast."
+    },
+    {
+     "voice": "f",
+     "text": "Lugejate arv on viimastel aastatel kasvanud. Kõige rohkem laenutatakse endiselt kriminaalromaane, kuid üha populaarsemad on ka reisiraamatud."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Kes soovisid, et raamatukogu oleks pühapäeval avatud?",
+     "options": [
+      "Üliõpilased",
+      "Lastega pered",
+      "Raamatukogu töötajad"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Mida tuleb teha, et muinasjutte kuulata?",
+     "options": [
+      "Ette registreeruda",
+      "Pilet osta",
+      "Lihtsalt kohale tulla"
+     ],
+     "answer": 2
+    },
+    {
+     "q": "Mis on teisel korrusel?",
+     "options": [
+      "Vaikne ruum",
+      "Kohvik",
+      "Mängutuba"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Millal saab raamatuid tagastada?",
+     "options": [
+      "Ainult pühapäeval",
+      "Igal ajal",
+      "Kella kolmeni"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Milliseid raamatuid laenutatakse kõige rohkem?",
+     "options": [
+      "Reisiraamatuid",
+      "Lasteraamatuid",
+      "Kriminaalromaane"
+     ],
+     "answer": 2
+    }
+   ]
+  },
+  {
+   "id": "rt-ujula",
+   "kind": "notice",
+   "title": "Info ujula külastajale",
+   "lines": [
+    {
+     "voice": "f",
+     "text": "Ujula on avatud esmaspäevast reedeni kella seitsmest hommikul kuni kella kümneni õhtul ja nädalavahetusel kella üheksast hommikul kuni kella kaheksani õhtul. Kassa suletakse tund aega enne ujula sulgemist."
+    },
+    {
+     "voice": "f",
+     "text": "Pilet maksab 8 eurot, lastele ja pensionäridele 5 eurot. Tööpäeva hommikul enne kella üheksat on kõik piletid poole odavamad. Alla nelja-aastased lapsed saavad sisse tasuta."
+    },
+    {
+     "voice": "f",
+     "text": "Enne ujumist peab end duši all pesema. Ujumismütsi kandmine on kohustuslik. Mütsi saab osta või laenutada kassast. Alla kümneaastased lapsed tohivad ujuda ainult koos täiskasvanuga."
+    },
+    {
+     "voice": "f",
+     "text": "Väärtasjad palume jätta kappi. Ujula ei vastuta kadunud asjade eest."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Mis kell suletakse kassa laupäeval?",
+     "options": [
+      "Kell seitse õhtul",
+      "Kell kaheksa õhtul",
+      "Kell üheksa õhtul"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Millal on pilet odavam?",
+     "options": [
+      "Õhtul",
+      "Nädalavahetusel",
+      "Tööpäeva hommikul"
+     ],
+     "answer": 2
+    },
+    {
+     "q": "Kes saab ujulasse tasuta?",
+     "options": [
+      "Pensionärid",
+      "Kolmeaastased lapsed",
+      "Kõik lapsed"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Mida peab ujumisel kandma?",
+     "options": [
+      "Ujumismütsi",
+      "Ujumisprille",
+      "Ujumisrõngast"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Kuidas tohib kaheksa-aastane laps ujuda?",
+     "options": [
+      "Üksi",
+      "Koos emaga",
+      "Koos sõbraga"
+     ],
+     "answer": 1
+    }
+   ]
+  },
+  {
+   "id": "rt-uni",
+   "kind": "article",
+   "title": "Kuidas paremini magada?",
+   "lines": [
+    {
+     "voice": "f",
+     "text": "Täiskasvanu vajab öösel seitse kuni üheksa tundi und, kuid paljud inimesed magavad palju vähem. Arstide sõnul mõjutab halb uni nii tuju kui ka tervist."
+    },
+    {
+     "voice": "f",
+     "text": "Kõige tähtsam on minna magama ja ärgata iga päev samal ajal, ka nädalavahetusel. Magamistuba peaks olema pime, vaikne ja pigem jahe. Telefon ja arvuti tuleks kinni panna vähemalt tund aega enne magamaminekut."
+    },
+    {
+     "voice": "f",
+     "text": "Kohvi ei soovitata juua pärast lõunat, sest selle mõju kestab mitu tundi. Ka raske õhtusöök segab und. Kasulik on seevastu liikumine: juba pooletunnine jalutuskäik värskes õhus aitab kiiremini uinuda."
+    },
+    {
+     "voice": "f",
+     "text": "Kui uni ei tule, ärge jääge voodisse. Tõuske üles, lugege raamatut ja minge tagasi siis, kui olete väsinud. Kui probleem kestab üle kuu aja, pöörduge perearsti poole."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Mis on hea une jaoks kõige tähtsam?",
+     "options": [
+      "Pehme voodi",
+      "Kindel uneaeg",
+      "Soe tuba"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Milline peaks magamistuba olema?",
+     "options": [
+      "Jahe ja pime",
+      "Soe ja valge",
+      "Suur ja avar"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Millal ei ole hea kohvi juua?",
+     "options": [
+      "Hommikul",
+      "Enne lõunat",
+      "Õhtul"
+     ],
+     "answer": 2
+    },
+    {
+     "q": "Mida teha, kui uni ei tule?",
+     "options": [
+      "Vaadata telefoni",
+      "Tõusta ja lugeda",
+      "Süüa midagi"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Millal tuleks arsti poole pöörduda?",
+     "options": [
+      "Pärast üht halba ööd",
+      "Enne reisi",
+      "Kui mure kestab kaua"
+     ],
+     "answer": 2
+    }
+   ]
+  }
+ ]
+}

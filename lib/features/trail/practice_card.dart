@@ -4,11 +4,13 @@ import '../../domain/l10n.dart';
 import '../../domain/missions.dart';
 import '../../theme/tokens.dart';
 
-/// What the home screen knows about the three kinds of practice.
+/// What the home screen knows about the kinds of practice.
 typedef PracticeSummary = ({
   int mistakes,
   int mistakesDue,
-  int listenedThisWeek,
+  int listened,
+  int read,
+  int formsDue,
   MissionState? mission,
 });
 
@@ -16,7 +18,7 @@ class PracticeCard extends StatelessWidget {
   final PracticeSummary data;
   final RadaTokens tokens;
   final L10n l;
-  final VoidCallback onMistakes, onListening, onMissions;
+  final VoidCallback onMistakes, onListening, onReading, onForms, onMissions;
   const PracticeCard(
       {super.key,
       required this.data,
@@ -24,6 +26,8 @@ class PracticeCard extends StatelessWidget {
       required this.l,
       required this.onMistakes,
       required this.onListening,
+      required this.onReading,
+      required this.onForms,
       required this.onMissions});
 
   @override
@@ -52,9 +56,22 @@ class PracticeCard extends StatelessWidget {
         _row(
             Icons.headphones,
             l.t('Listening', 'Kuulamine'),
-            l.t('${d.listenedThisWeek} this week',
-                'Sel nädalal ${d.listenedThisWeek}'),
+            l.t('${d.listened} this week', 'Sel nädalal ${d.listened}'),
             onListening),
+        _row(
+            Icons.article_outlined,
+            l.t('Reading', 'Lugemine'),
+            l.t('${d.read} this week', 'Sel nädalal ${d.read}'),
+            onReading),
+        _row(
+            Icons.account_tree_outlined,
+            l.t('Word forms', 'Sõnavormid'),
+            d.formsDue > 0
+                ? l.t('${d.formsDue} to practise now',
+                    'Praegu harjutada: ${d.formsDue}')
+                : l.t('Come with the words you learn',
+                    'Tulevad koos õpitud sõnadega'),
+            onForms),
         _row(
             Icons.storefront,
             l.t('Missions', 'Missioonid'),

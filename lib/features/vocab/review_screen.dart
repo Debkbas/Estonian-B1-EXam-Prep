@@ -2,9 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../data/db.dart';
+import '../../data/forms_repo.dart';
 import '../../data/vocab_repo.dart';
 import '../../domain/l10n.dart';
 import '../../domain/srs.dart';
+import '../../domain/word_forms.dart';
 import '../../theme/tokens.dart';
 import '../shared/tap_text.dart';
 
@@ -40,6 +42,7 @@ class ReviewScreen extends StatefulWidget {
 
 class _ReviewScreenState extends State<ReviewScreen> {
   List<VocabItem>? _queue;
+  Map<String, WordForms> _forms = const {};
   final List<({GradedCard card, List<VocabItem> queue, bool missed})>
       _history = [];
   Map<Grade, SrsState>? _outcomes; // set once the answer is shown
@@ -54,6 +57,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
   @override
   void initState() {
     super.initState();
+    FormsRepo(widget.vocab.repo).all().then((forms) {
+      if (mounted) setState(() => _forms = forms);
+    });
     widget.vocab.session().then((cards) {
       if (mounted) setState(() => _queue = List.of(cards));
       _shownAt = DateTime.now();
@@ -264,6 +270,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
         Text(c.en,
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 20, color: t.textPrimary)),
+      if (_forms[c.et] case final f?) ...[
+        const SizedBox(height: 8),
+        Text(f.line,
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 17, color: t.accent)),
+      ],
       if (c.isCorrection && c.en.isNotEmpty) ...[
         const SizedBox(height: 8),
         Text(c.en, textAlign: TextAlign.center, style: secondary),

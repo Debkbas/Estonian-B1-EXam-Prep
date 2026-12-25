@@ -11,6 +11,7 @@ import 'package:rada/domain/corrections.dart';
 import 'package:rada/domain/dates.dart';
 import 'package:rada/domain/final_stretch.dart';
 import 'package:rada/domain/listening.dart';
+import 'package:rada/domain/reading.dart';
 import 'package:rada/domain/milestones.dart';
 import 'package:rada/domain/missions.dart';
 import 'package:rada/domain/mistakes.dart';
@@ -232,6 +233,48 @@ void main() {
       }
     });
 
+    test('built-in reading exercises are complete, answers not in one place', () {
+      final all = parseListening(seedFile('reading.json'));
+      expect(all, hasLength(6));
+      expect({for (final t in all) t.kind}, readingKinds.toSet());
+      final places = <int>{};
+      for (final t in all) {
+        expect(t.questions, hasLength(5), reason: t.id);
+        for (final q in t.questions) {
+          expect(q.options.toSet(), hasLength(3), reason: q.q);
+          places.add(q.answer);
+        }
+      }
+      expect(places, {0, 1, 2});
+    });
+
+    test('a written reading text: paragraphs, checks, wrong shapes', () {
+      Map<String, Object?> reply(Object? paragraphs) => {
+            'title': 'Uudis',
+            'paragraphs': paragraphs,
+            'questions': [
+              for (var i = 0; i < 5; i++)
+                {
+                  'q': 'Küsimus $i?',
+                  'options': ['õige$i', 'vale$i', 'muu$i'],
+                  'answer': 0
+                }
+            ],
+          };
+      final p = List.filled(40, 'sõna').join(' ');
+      final t = parseWrittenReading(
+          jsonEncode(reply([p, ' ', p])), 'x', 'article', Random(2));
+      expect(t.lines, hasLength(2));
+      expect(t.questions.first.options[t.questions.first.answer], 'õige0');
+      for (final wrong in [null, 'x', <String>[], [1, 2], [p], ['a', 'b']]) {
+        expect(
+            () => parseWrittenReading(
+                jsonEncode(reply(wrong)), 'x', 'article', Random(2)),
+            throwsFormatException,
+            reason: '$wrong');
+      }
+    });
+
     test('a written exercise is read, mixed and kept whole', () {
       final t = parseWritten('Here:\n```json\n${exercise()}\n```', 'x',
           'dialogue', Random(3));
@@ -289,15 +332,15 @@ void main() {
             ]
           });
       final llm = _Smart(['nonsense', exercise()], keyOf);
-      final e = await repo.write(llm, 'home', random: r);
+      final e = await repo.write(llm, Skill.listening, 'home', random: r);
       expect(e.task.questions, hasLength(5));
-      expect((await repo.listening()).first.task.title, 'Uus töö');
-      expect((await repo.listening()), hasLength(7));
+      expect((await repo.exercises(Skill.listening)).first.task.title, 'Uus töö');
+      expect((await repo.exercises(Skill.listening)), hasLength(7));
 
-      await expectLater(repo.write(Script(['x', 'y']), 'home'),
+      await expectLater(repo.write(Script(['x', 'y']), Skill.listening, 'home'),
           throwsFormatException);
       final dead = Script([Exception('offline'), exercise()]);
-      await expectLater(repo.write(dead, 'home'), throwsException);
+      await expectLater(repo.write(dead, Skill.listening, 'home'), throwsException);
       expect(dead.asked, hasLength(1));
     });
 
@@ -310,21 +353,21 @@ void main() {
       final own = ListenEntry(
           parseWritten(exercise(), 'own-1', 'interview', Random(1)),
           backend: 'local');
-      await repo.saveListening(own, null);
+      await repo.saveExercise(own, null);
       expect((await base.practiceSince(from))[PlanTask.listening], 0);
-      final first = (await repo.listening())
+      final first = (await repo.exercises(Skill.listening))
           .firstWhere((e) => e.backend == null);
-      await repo.saveListening(
+      await repo.saveExercise(
           first, [for (final q in first.task.questions) q.answer],
           seconds: 200);
-      await repo.saveListening(own, [null, 1, 2, 0, 0]);
+      await repo.saveExercise(own, [null, 1, 2, 0, 0]);
       expect((await base.practiceSince(from))[PlanTask.listening], 2);
-      final all = await repo.listening();
+      final all = await repo.exercises(Skill.listening);
       expect(all, hasLength(7));
       expect(all.where((e) => e.task.id == first.task.id).single.right,
           first.task.questions.length);
-      await repo.deleteListening(own);
-      expect(await repo.listening(), hasLength(6));
+      await repo.deleteExercise(own);
+      expect(await repo.exercises(Skill.listening), hasLength(6));
     });
   });
 

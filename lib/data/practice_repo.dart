@@ -6,11 +6,12 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import '../domain/listening.dart';
 import '../domain/missions.dart';
+import '../domain/reading.dart';
 import '../services/llm_service.dart';
 import 'db.dart';
 import 'repo.dart';
 
-/// Listening exercises and missions, as rows of practice_sessions.
+/// Listening and reading exercises and missions, as rows of practice_sessions.
 class PracticeRepo {
   final Repo repo;
   final Future<String> Function(String asset) _load;
@@ -18,7 +19,12 @@ class PracticeRepo {
       : _load = load ?? rootBundle.loadString;
 
   RadaDb get _db => repo.db;
-  static const listenMode = 'listen';
+
+  /// Also the start of each row's id.
+  static String modeOf(Skill s) => switch (s) {
+        Skill.listening => 'listen',
+        Skill.reading => 'read',
+      };
   static const missionMode = 'mission';
 
   Future<List<PracticeSession>> _rows(String mode) =>
@@ -42,36 +48,42 @@ class PracticeRepo {
             mode: InsertMode.insertOrReplace,
           );
 
-  // ---- listening ---------------------------------------------------------------
+  // ---- listening and reading -----------------------------------------------------
 
   /// The learner's own exercises first, newest on top, then the built-in ones.
-  Future<List<ListenEntry>> listening() async {
+  Future<List<ListenEntry>> exercises(Skill skill) async {
+    final mode = modeOf(skill);
     final own = <ListenEntry>[];
     final answered = <String, ListenEntry>{};
     final builtIn =
-        parseListening(await _load('assets/seed/listening.json'));
-    for (final p in await _rows(listenMode)) {
+        parseListening(await _load('assets/seed/${skill.name}.json'));
+    for (final p in await _rows(mode)) {
       final j = jsonDecode(p.payloadJson ?? '{}') as Map<String, dynamic>;
       final given = (j['given'] as List?)?.cast<int?>();
       if (j['task'] case final Map<String, dynamic> task) {
         own.add(ListenEntry(ListenTask.fromJson(task),
-            backend: p.llmBackend, given: given, at: p.startedAt));
+            backend: p.llmBackend,
+            given: given,
+            at: p.startedAt,
+            skill: skill));
       } else {
-        final task = builtIn.where((t) => 'listen-${t.id}' == p.id).firstOrNull;
+        final task = builtIn.where((t) => '$mode-${t.id}' == p.id).firstOrNull;
         if (task != null) {
-          answered[task.id] = ListenEntry(task, given: given, at: p.startedAt);
+          answered[task.id] = ListenEntry(task,
+              given: given, at: p.startedAt, skill: skill);
         }
       }
     }
-    return [...own, for (final t in builtIn) answered[t.id] ?? ListenEntry(t)];
+    return [...own, for (final t in builtIn) answered[t.id] ?? ListenEntry(t, skill: skill)];
   }
 
   /// One row per exercise, which keeps the latest answers.
-  Future<void> saveListening(ListenEntry e, List<int?>? given,
+  Future<void> saveExercise(ListenEntry e, List<int?>? given,
       {int seconds = 0}) async {
+    final mode = modeOf(e.skill);
     await _put(
-        'listen-${e.task.id}',
-        listenMode,
+        '$mode-${e.task.id}',
+        mode,
         {
           if (e.backend != null) 'task': e.task.toJson(),
           if (given != null) ...{
@@ -83,32 +95,36 @@ class PracticeRepo {
         seconds: seconds);
     if (given != null) {
       await repo.logActivity(max(1, (seconds / 60).round()), 'exam_prep',
-          detail: {'listen': e.task.id});
+          detail: {mode: e.task.id});
     }
   }
 
-  Future<void> deleteListening(ListenEntry e) =>
+  Future<void> deleteExercise(ListenEntry e) =>
       (_db.update(_db.practiceSessions)
-            ..where((p) => p.id.equals('listen-${e.task.id}')))
+            ..where((p) => p.id.equals('${modeOf(e.skill)}-${e.task.id}')))
           .write(PracticeSessionsCompanion(
               deleted: const Value(true), updatedAt: Value(DateTime.now())));
 
   /// A new exercise from the learner's model. A second try when the first
   /// reply is unusable; a dead connection is reported at once.
-  Future<ListenEntry> write(LlmService llm, String topic,
+  Future<ListenEntry> write(LlmService llm, Skill skill, String topic,
       {Random? random, void Function(bool checking)? onStep}) async {
     final r = random ?? Random();
+    final (kinds, system, parse) = switch (skill) {
+      Skill.listening => (listenKinds, listenSystem, parseWritten),
+      Skill.reading => (readingKinds, readingSystem, parseWrittenReading),
+    };
     final earlier = [
-      for (final e in await listening())
+      for (final e in await exercises(skill))
         if (e.backend != null) e.task.title
     ].take(12).toList();
     for (var attempt = 0;; attempt++) {
       try {
         onStep?.call(false);
-        final kind = listenKinds[r.nextInt(listenKinds.length)];
+        final kind = kinds[r.nextInt(kinds.length)];
         final id = 'own-${DateTime.now().microsecondsSinceEpoch}';
-        final task = parseWritten(
-            await llm.chat(system: listenSystem, messages: [
+        final task = parse(
+            await llm.chat(system: system, messages: [
               ChatMsg('user', listenRequest(kind, topic, earlier))
             ]),
             id,
@@ -120,8 +136,8 @@ class PracticeRepo {
             await llm.chat(system: listenCheckSystem, messages: [
               ChatMsg('user', listenCheckRequest(task))
             ]));
-        final entry = ListenEntry(checked, backend: llm.backendLabel);
-        await saveListening(entry, null);
+        final entry = ListenEntry(checked, backend: llm.backendLabel, skill: skill);
+        await saveExercise(entry, null);
         return entry;
       } on FormatException {
         if (attempt == 1) rethrow;

@@ -1,4 +1,4 @@
-# Rada — status, 25 Dec 2026 (v0.9.0)
+# Rada — status, 25 Dec 2026 (v0.10.0)
 
 Passes refer to `REVIEW-2026-11.md` §6.
 
@@ -31,6 +31,9 @@ Passes refer to `REVIEW-2026-11.md` §6.
 
 - **Progress over time** (spec §8.3): mocks, words known, speaking clarity, fixed mistakes and study time by week.
 - **A speaking drill that learns** (spec §6.3): the learner's own sentences, missed ones come back, and sounds that keep being misheard.
+- **Reading practice**: six built-in texts and new ones from the learner's own model, with the same checks as listening.
+- **Word forms**: the main forms of 344 starter words on the cards, and a drill that brings them back.
+- **One plan for today**: words, two or three pieces of practice that fit the minutes, and the course. It replaces "Today's goal".
 
 ### Found and fixed along the way
 
@@ -93,6 +96,10 @@ Passes refer to `REVIEW-2026-11.md` §6.
 - **Listening texts are read aloud only after they have been answered**, so that the drill does not give an exercise away.
 - **Misheard sounds need two occurrences and similar words.** A word heard as something quite different says nothing about one sound.
 - **No training of the three sound lengths.** The offline voice says the second and third length alike (*linna* "of the town" and "into the town"), so it would teach something wrong. It needs recordings of people.
+- **The plan depends on this morning, not on the last tap.** Practice done today only ticks things off; it does not change what was picked. Reading aloud appears once it has been used, since it needs Whisper.
+- **Word forms are built in for the starter deck only.** They were written by hand and compared with Vabamorf. Words the learner adds get none: guessing them on the device would sometimes teach a wrong form.
+- **Verbs said of things** (*toimuma*, *algama*) are drilled as *see toimub*, not *ma toimun*.
+- **Reading practice counts for the weekly plan, not for readiness**, like listening.
 
 ## Left to do
 
@@ -104,5 +111,5 @@ Passes refer to `REVIEW-2026-11.md` §6.
 
 ## Needs a person
 
-- A native speaker's look at `vocab.tsv`, `speaking.json`, `listening.json` and `missions.json` in `assets/seed/`. The last two went through Tartu's grammar check only.
+- A native speaker's look at `vocab.tsv`, `forms.tsv`, `speaking.json`, `listening.json`, `reading.json` and `missions.json` in `assets/seed/`. The last three went through Tartu's grammar check only.
 - On real devices: the speaking drill with a real voice and Whisper, the offline voice (download, sound, memory on an older phone), the course page keeps its login, microphone + Whisper, Claude replies, a full spoken exam, a phone paired with the Mac over Wi-Fi, the daily reminder (also after a restart), the menu bar and closing the window, sharing a postcard, the pause on the real course pages, choosing a file to import or to listen to, the exam reminders, sync against a real Supabase project.

@@ -15,14 +15,18 @@ import 'package:rada/data/mistake_repo.dart';
 import 'package:rada/data/practice_repo.dart';
 import 'package:rada/data/repo.dart';
 import 'package:rada/domain/corrections.dart';
+import 'package:rada/domain/final_stretch.dart';
 import 'package:rada/domain/l10n.dart';
+import 'package:rada/domain/listening.dart';
 import 'package:rada/domain/missions.dart';
 import 'package:rada/features/practice/drill_screen.dart';
-import 'package:rada/features/practice/listening_screen.dart';
+import 'package:rada/features/practice/exercises_screen.dart';
 import 'package:rada/features/practice/listening_task_screen.dart';
 import 'package:rada/features/practice/mission_screen.dart';
 import 'package:rada/features/practice/missions_screen.dart';
 import 'package:rada/features/practice/mistakes_screen.dart';
+import 'package:rada/features/practice/reading_task_screen.dart';
+import 'package:rada/features/shared/tap_text.dart';
 import 'package:rada/features/speech/speech_config.dart';
 import 'package:rada/features/speech/voice_panel.dart';
 import 'package:rada/features/trail/practice_card.dart';
@@ -240,7 +244,8 @@ void main() {
     testWidgets('listening: hear twice, answer, read ($lang)', (tester) async {
       await start(tester, lang);
       final l = L10n(lang);
-      await tester.pumpWidget(page(ListeningScreen(
+      await tester.pumpWidget(page(ExercisesScreen(
+          skill: Skill.listening,
           repo: practice,
           tokens: vaikus,
           l: l,
@@ -385,6 +390,7 @@ void main() {
       await tester.pumpWidget(RepaintBoundary(
           key: const Key('shot'), child: RadaApp(db: db, syncConfigured: false)));
       await settle(tester, 20);
+      await shot(tester, 'h-$lang-top');
       await reveal(tester, find.byType(PracticeCard));
       await Scrollable.ensureVisible(
           tester.element(find.byType(PracticeCard)), alignment: .4);
@@ -395,14 +401,16 @@ void main() {
       expect(find.text(l.t('At the market or shop', 'Turul või poes')),
           findsOneWidget);
       await shot(tester, 'h-$lang');
-      await tester.tap(find.byIcon(Icons.rule));
+      Finder inPractice(IconData icon) => find.descendant(
+          of: find.byType(PracticeCard), matching: find.byIcon(icon));
+      await tester.tap(inPractice(Icons.rule));
       await settle(tester, 15);
       expect(find.byType(MistakesScreen), findsOneWidget);
       await tester.pageBack();
       await settle(tester, 15);
-      await tester.tap(find.byIcon(Icons.headphones));
+      await tester.tap(inPractice(Icons.headphones));
       await settle(tester, 15);
-      expect(find.byType(ListeningScreen), findsOneWidget);
+      expect(find.byType(ExercisesScreen), findsOneWidget);
       await tester.pageBack();
       await settle(tester, 15);
       await reveal(tester, find.byIcon(Icons.show_chart));
@@ -413,6 +421,62 @@ void main() {
       await settle(tester, 15);
       expect(find.byType(ProgressScreen), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final (lang, size) in const [
+    ('both', Size(360, 740)),
+    ('et', Size(360, 740)),
+    ('en', Size(1200, 800)),
+  ]) {
+    testWidgets('reading: answer, then look words up ($lang)', (tester) async {
+      await start(tester, lang, size: size);
+      final l = L10n(lang);
+      await tester.pumpWidget(page(ExercisesScreen(
+          skill: Skill.reading,
+          repo: practice,
+          tokens: vaikus,
+          l: l,
+          config: FakeConfig(Script([])),
+          speaker: speaker)));
+      await settle(tester);
+      expect(find.byType(VoicePanel), findsNothing);
+      await shot(tester, 'rd-$lang-1-list');
+      await reveal(tester, find.text('Kutse suvilasse'));
+      await tester.tap(find.text('Kutse suvilasse'));
+      await settle(tester, 10);
+      expect(find.byType(ReadingTaskScreen), findsOneWidget);
+      await shot(tester, 'rd-$lang-2-text');
+      final check = find.text(l.short('Check', 'Kontrolli'));
+      final questions = find.byType(Scrollable).last;
+      for (final o in [
+        'Tema poeg oli haige',
+        'Mängitakse toas',
+        'Soojad riided',
+        'Autoga', // wrong
+        'Enne neljapäeva'
+      ]) {
+        await tester.scrollUntilVisible(find.text(o), 80,
+            scrollable: questions);
+        await tester.tap(find.text(o));
+        await tester.pump();
+      }
+      await tester.scrollUntilVisible(check, 80, scrollable: questions);
+      expect(find.byType(TapText), findsNothing);
+      await shot(tester, 'rd-$lang-3-answered');
+      await tester.tap(check);
+      await settle(tester, 10);
+      expect(find.text(l.t('4 of 5 right', 'Õigeid: 4/5')), findsOneWidget);
+      expect(find.byType(TapText), findsWidgets);
+      await shot(tester, 'rd-$lang-4-result');
+      await tester.tap(find.text(l.short('Close', 'Sulge')));
+      await settle(tester, 10);
+      expect(find.text('4/5'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      final counted = await tester
+          .runAsync(() => repo.practiceSince(DateTime(2020)));
+      expect(counted![PlanTask.reading], 1);
+      expect(counted[PlanTask.listening], 0);
     });
   }
 
@@ -437,7 +501,8 @@ void main() {
       ],
     };
     final llm = _Checks(jsonEncode(task));
-    await tester.pumpWidget(page(ListeningScreen(
+    await tester.pumpWidget(page(ExercisesScreen(
+          skill: Skill.listening,
         repo: practice,
         tokens: vaikus,
         l: const L10n('both'),
@@ -462,7 +527,7 @@ void main() {
   testWidgets('a voice that does not answer is no dead end', (tester) async {
     await start(tester, 'both');
     speaker.fake.works = false;
-    final entry = (await tester.runAsync(practice.listening))!.first;
+    final entry = (await tester.runAsync(() => practice.exercises(Skill.listening)))!.first;
     await tester.pumpWidget(page(ListeningTaskScreen(
         repo: practice,
         entry: entry,

@@ -8,7 +8,8 @@ import '../../theme/tokens.dart';
 import '../shared/tap_text.dart';
 import '../speech/speech_config.dart';
 import '../speech/voice_panel.dart';
-import 'listening_screen.dart' show listenKind;
+import 'exercises_screen.dart' show exerciseKind;
+import 'question_view.dart';
 
 /// One exercise as in the exam: read the questions, hear it twice, answer.
 /// The text shows only afterwards.
@@ -157,7 +158,7 @@ class _ListeningTaskScreenState extends State<ListeningTaskScreen> {
 
   Future<void> _check() async {
     await _stop();
-    await widget.repo.saveListening(widget.entry, _given,
+    await widget.repo.saveExercise(widget.entry, _given,
         seconds: DateTime.now().difference(_start).inSeconds);
     if (mounted) setState(() => _checked = true);
   }
@@ -183,7 +184,14 @@ class _ListeningTaskScreenState extends State<ListeningTaskScreen> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
               child: SizedBox(
                   width: double.infinity,
-                  child: _checked ? _result(t, l) : _player(t, l)),
+                  child: _checked
+                      ? ResultView(
+                          task: _task,
+                          given: _given,
+                          tokens: t,
+                          l: l,
+                          onAgain: _again)
+                      : _player(t, l)),
             ),
             if (_error != null)
               Padding(
@@ -194,7 +202,14 @@ class _ListeningTaskScreenState extends State<ListeningTaskScreen> {
             Expanded(
               child: ListView(padding: const EdgeInsets.all(16), children: [
                 for (final (i, q) in _task.questions.indexed)
-                  _question(t, l, i, q),
+                  QuestionView(
+                    number: i + 1,
+                    question: q,
+                    given: _given[i],
+                    checked: _checked,
+                    tokens: t,
+                    onPick: (n) => setState(() => _given[i] = n),
+                  ),
                 if (!_checked)
                   FilledButton(
                     onPressed: _given.contains(null) || _round == 0
@@ -238,7 +253,7 @@ class _ListeningTaskScreenState extends State<ListeningTaskScreen> {
           ''
         ),
       0 => (
-          listenKind(_task.kind, l),
+          exerciseKind(_task.kind, l),
           l.t('Read the questions first. You will hear it twice.',
               'Loe enne küsimusi. Kuuled teksti kaks korda.')
         ),
@@ -270,59 +285,6 @@ class _ListeningTaskScreenState extends State<ListeningTaskScreen> {
       ),
     ]);
   }
-
-  Widget _result(RadaTokens t, L10n l) {
-    final right = rightAnswers(_task, _given);
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(
-          l.t('$right of ${_task.questions.length} right',
-              'Õigeid: $right/${_task.questions.length}'),
-          style: Theme.of(context).textTheme.titleMedium),
-      const SizedBox(height: 6),
-      Wrap(spacing: 8, children: [
-      FilledButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l.short('Close', 'Sulge'))),
-      TextButton(
-          onPressed: _again, child: Text(l.short('Do it again', 'Uuesti'))),
-      ]),
-    ]);
-  }
-
-  Widget _question(RadaTokens t, L10n l, int i, ListenQuestion q) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('${i + 1}. ${q.q}',
-              style: const TextStyle(fontWeight: FontWeight.w600)),
-          for (final (n, o) in q.options.indexed)
-            InkWell(
-              onTap: _checked ? null : () => setState(() => _given[i] = n),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Row(children: [
-                  Icon(
-                      _checked && n == q.answer
-                          ? Icons.check_circle
-                          : _checked && n == _given[i]
-                              ? Icons.cancel
-                              : n == _given[i]
-                                  ? Icons.radio_button_checked
-                                  : Icons.radio_button_unchecked,
-                      size: 20,
-                      color: _checked && n == q.answer
-                          ? t.success
-                          : _checked && n == _given[i]
-                              ? t.warning
-                              : n == _given[i]
-                                  ? t.accent
-                                  : t.textSecondary),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text(o)),
-                ]),
-              ),
-            ),
-        ]),
-      );
 
   List<Widget> _transcript(RadaTokens t, L10n l) => [
         const Divider(),

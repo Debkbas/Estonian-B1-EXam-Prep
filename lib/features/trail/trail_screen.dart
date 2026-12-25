@@ -5,15 +5,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../data/db.dart';
+import '../../data/day_plan_repo.dart';
+import '../../data/forms_repo.dart';
 import '../../data/mistake_repo.dart';
 import '../../data/practice_repo.dart';
 import '../../data/progress_repo.dart';
 import '../../data/repo.dart';
 import '../../data/vocab_repo.dart';
 import '../../domain/dates.dart';
+import '../../domain/day_plan.dart';
 import '../../domain/exam_dates.dart';
 import '../../domain/final_stretch.dart';
 import '../../domain/l10n.dart';
+import '../../domain/listening.dart';
 import '../../domain/milestones.dart';
 import '../../domain/missions.dart';
 import '../../domain/mistakes.dart';
@@ -27,19 +31,21 @@ import '../../services/sync_service.dart';
 import '../../theme/themes.dart';
 import '../../theme/tokens.dart';
 import '../course/course_webview_screen.dart';
-import '../practice/listening_screen.dart';
+import '../practice/exercises_screen.dart';
 import '../practice/missions_screen.dart';
 import '../practice/mistakes_screen.dart';
 import '../speech/hub_server.dart';
 import '../speech/speech_home_screen.dart';
 import '../vault/full_mock_screen.dart';
 import '../vault/vault_screen.dart';
+import '../vocab/forms_screen.dart';
 import '../vocab/vocab_screen.dart';
 import 'day_settings.dart';
 import 'exam_card.dart';
 import 'exam_sheet.dart';
 import 'import_dialog.dart';
 import 'milestones_card.dart';
+import 'plan_card.dart';
 import 'practice_card.dart';
 import 'progress_screen.dart';
 
@@ -76,6 +82,10 @@ class _TrailScreenState extends State<TrailScreen>
   late final VocabRepo _vocab = VocabRepo(_repo);
   late final MistakeRepo _mistakes = MistakeRepo(_repo);
   late final PracticeRepo _exercises = PracticeRepo(_repo);
+  late final FormsRepo _forms = FormsRepo(_repo);
+  late final DayPlanRepo _dayPlans =
+      DayPlanRepo(_repo, practice: _exercises, forms: _forms);
+  List<PlanOption> _today = const [];
   PracticeSummary? _summary;
 
   TrailData? _trail;
@@ -147,11 +157,31 @@ class _TrailScreenState extends State<TrailScreen>
   void _openTask(PlanTask task) => switch (task) {
         PlanTask.fullMock => _openFullMock(),
         PlanTask.listening || PlanTask.reading => _openVault(),
-        PlanTask.writing => _open(SpeechHomeScreen(
-            repo: _repo, tokens: widget.tokens, l: _l, tab: 2)),
-        PlanTask.speaking => _open(SpeechHomeScreen(
-            repo: _repo, tokens: widget.tokens, l: _l, tab: 3)),
+        PlanTask.writing => _openStudio(2),
+        PlanTask.speaking => _openStudio(3),
       };
+
+  void _openPlan(PlanKind kind) => switch (kind) {
+        PlanKind.mistakes => _openMistakes(),
+        PlanKind.sentences => _openStudio(0),
+        PlanKind.listening => _openExercises(Skill.listening),
+        PlanKind.reading => _openExercises(Skill.reading),
+        PlanKind.forms => _openForms(),
+        PlanKind.writing => _openStudio(2),
+        PlanKind.speakingExam => _openStudio(3),
+      };
+
+  void _openStudio(int tab) => _open(SpeechHomeScreen(
+      repo: _repo, tokens: widget.tokens, l: _l, tab: tab));
+
+  void _openMistakes() =>
+      _open(MistakesScreen(repo: _mistakes, tokens: widget.tokens, l: _l));
+
+  void _openExercises(Skill skill) => _open(ExercisesScreen(
+      skill: skill, repo: _exercises, tokens: widget.tokens, l: _l));
+
+  void _openForms() =>
+      _open(FormsScreen(repo: _forms, tokens: widget.tokens, l: _l));
 
   void _openVocab() =>
       _open(VocabScreen(vocab: _vocab, tokens: widget.tokens, l: _l));
@@ -182,6 +212,8 @@ class _TrailScreenState extends State<TrailScreen>
     final postcard = await _repo.weekPostcard(goal);
     final practice = await _practiced(plan);
     final summary = await _summarize();
+    final today = await _dayPlans.load(
+        goal: goal, courseLeft: trail.currentChapter != null);
     if (!mounted) return;
     setState(() {
       _trail = trail;
@@ -196,6 +228,7 @@ class _TrailScreenState extends State<TrailScreen>
       _postcard = postcard;
       _practice = practice;
       _summary = summary;
+      _today = today;
     });
     await _tellOutside();
   }
@@ -207,12 +240,17 @@ class _TrailScreenState extends State<TrailScreen>
     return (
       mistakes: mistakes.length,
       mistakesDue: todaysDrills(mistakes, now).length,
-      listenedThisWeek: (await _exercises.listening())
-          .where((e) => e.given != null && !e.at!.isBefore(monday))
-          .length,
+      listened: await _answeredSince(Skill.listening, monday),
+      read: await _answeredSince(Skill.reading, monday),
+      formsDue: (await _forms.today(now: now)).length,
       mission: nextMission(await _exercises.missions()),
     );
   }
+
+  Future<int> _answeredSince(Skill skill, DateTime from) async =>
+      (await _exercises.exercises(skill))
+          .where((e) => e.given != null && !e.at!.isBefore(from))
+          .length;
 
   Future<Map<PlanTask, int>> _practiced(ExamPlan? plan) async {
     final now = DateTime.now();
@@ -429,17 +467,17 @@ class _TrailScreenState extends State<TrailScreen>
                     ),
                     const SizedBox(height: 12),
                   ],
-                  _questCard(t, trail),
+                  _planCard(t, trail),
                   const SizedBox(height: 12),
                   if (_summary case final summary?) ...[
                     PracticeCard(
                       data: summary,
                       tokens: t,
                       l: _l,
-                      onMistakes: () => _open(MistakesScreen(
-                          repo: _mistakes, tokens: widget.tokens, l: _l)),
-                      onListening: () => _open(ListeningScreen(
-                          repo: _exercises, tokens: widget.tokens, l: _l)),
+                      onMistakes: _openMistakes,
+                      onListening: () => _openExercises(Skill.listening),
+                      onReading: () => _openExercises(Skill.reading),
+                      onForms: _openForms,
                       onMissions: () => _open(MissionsScreen(
                           repo: _exercises, tokens: widget.tokens, l: _l)),
                     ),
@@ -537,109 +575,26 @@ class _TrailScreenState extends State<TrailScreen>
     );
   }
 
-  // ---- daily quest card (spec §8.1) -----------------------------------------
-
-  Widget _questCard(RadaTokens t, TrailData trail) {
+  Widget _planCard(RadaTokens t, TrailData trail) {
     final next = trail.currentChapter;
     final course = next == null ? null : trail.courseOf(next);
-    final minutesPct = (_todayMinutes / _goal).clamp(0.0, 1.0);
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(_l.t("Today's goal", 'Tänane siht'),
-                style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Icon(
-                    minutesPct >= 1.0
-                        ? Icons.check_circle
-                        : Icons.timer_outlined,
-                    color: minutesPct >= 1.0 ? t.success : t.accent),
-                const SizedBox(width: 8),
-                Expanded(
-                    child: Text(
-                        '${_l.t('Study $_goal min', 'Õpi $_goal min')} '
-                        '($_todayMinutes/$_goal)')),
-                IconButton(
-                  tooltip: _l.t('+15 min studied elsewhere',
-                      '+15 min mujal õpitud'),
-                  icon: const Icon(Icons.add_circle_outline),
-                  onPressed: () async {
-                    await _repo.logActivity(15, 'course',
-                        detail: {'manual': true});
-                    _refresh();
-                  },
-                ),
-              ],
-            ),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(t.radius),
-              child: LinearProgressIndicator(
-                value: minutesPct,
-                minHeight: 8,
-                color: minutesPct >= 1.0 ? t.success : t.accent,
-                backgroundColor: t.surface,
-              ),
-            ),
-            const SizedBox(height: 12),
-            if (next != null && course != null)
-              Row(
-                children: [
-                  Icon(Icons.school_outlined, color: t.accent),
-                  const SizedBox(width: 8),
-                  Expanded(
-                      child: Text(
-                          '${_l.t('Next', 'Järgmine')}: ${course.title} ${next.index} — ${_chapterTitle(next)}')),
-                  FilledButton(
-                    onPressed: () =>
-                        _openCourse(course, fragment: next.urlFragment),
-                    child: Text(_l.short('Continue', 'Jätka')),
-                  ),
-                ],
-              )
-            else
-              Row(children: [
-                Icon(Icons.emoji_events, color: t.success),
-                const SizedBox(width: 8),
-                Expanded(
-                    child: Text(_l.t('All chapters done — exam phase!',
-                        'Kõik peatükid tehtud — eksamifaas!'))),
-              ]),
-            if (_deck != null) ...[
-              const SizedBox(height: 12),
-              _wordsQuest(t, _deck!),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// Third quest item (spec §8.1): today's words.
-  Widget _wordsQuest(RadaTokens t, DeckStats deck) {
-    final done = deck.waiting == 0;
-    return Row(
-      children: [
-        Icon(done ? Icons.check_circle : Icons.style_outlined,
-            color: done ? t.success : t.accent),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(done
-              ? _l.t('Words done for today', 'Tänased sõnad tehtud')
-              : _l.t('${deck.waiting} words to review',
-                  '${deck.waiting} sõna korrata')),
-        ),
-        if (!done)
-          FilledButton(
-            onPressed: _openVocab,
-            child: Text(_l.short('Review', 'Korda')),
-          ),
-      ],
+    return PlanCard(
+      minutes: _todayMinutes,
+      goal: _goal,
+      deck: _deck,
+      plan: _today,
+      next: next == null || course == null
+          ? null
+          : '${course.title} ${next.index} — ${_chapterTitle(next)}',
+      tokens: t,
+      l: _l,
+      onAddMinutes: () async {
+        await _repo.logActivity(15, 'course', detail: {'manual': true});
+        _refresh();
+      },
+      onWords: _openVocab,
+      onCourse: () => _openCourse(course!, fragment: next!.urlFragment),
+      onPlan: _openPlan,
     );
   }
 

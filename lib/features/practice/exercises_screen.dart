@@ -9,16 +9,22 @@ import '../../theme/tokens.dart';
 import '../speech/speech_config.dart';
 import '../speech/voice_panel.dart';
 import 'listening_task_screen.dart';
+import 'reading_task_screen.dart';
 
-String listenKind(String kind, L10n l) => switch (kind) {
+String exerciseKind(String kind, L10n l) => switch (kind) {
       'announcement' => l.short('Announcement', 'Teadaanne'),
       'interview' => l.short('Interview', 'Intervjuu'),
       'phone call' => l.short('Phone call', 'Telefonikõne'),
+      'notice' => l.short('Notice', 'Teade'),
+      'email' => l.short('Email', 'E-kiri'),
+      'advert' => l.short('Advert', 'Kuulutus'),
+      'article' => l.short('Article', 'Artikkel'),
       _ => l.short('Dialogue', 'Dialoog'),
     };
 
-/// All listening exercises, and new ones from the learner's own model.
-class ListeningScreen extends StatefulWidget {
+/// All exercises of one skill, and new ones from the learner's own model.
+class ExercisesScreen extends StatefulWidget {
+  final Skill skill;
   final PracticeRepo repo;
   final RadaTokens tokens;
   final L10n l;
@@ -26,8 +32,9 @@ class ListeningScreen extends StatefulWidget {
   /// Loaded from the settings unless given.
   final SpeechConfig? config;
   final Speaker? speaker;
-  const ListeningScreen(
+  const ExercisesScreen(
       {super.key,
+      required this.skill,
       required this.repo,
       required this.tokens,
       required this.l,
@@ -35,10 +42,10 @@ class ListeningScreen extends StatefulWidget {
       this.speaker});
 
   @override
-  State<ListeningScreen> createState() => _ListeningScreenState();
+  State<ExercisesScreen> createState() => _ExercisesScreenState();
 }
 
-class _ListeningScreenState extends State<ListeningScreen> {
+class _ExercisesScreenState extends State<ExercisesScreen> {
   late final Speaker _speaker = widget.speaker ?? Speaker();
   SpeechConfig? _config;
   List<ListenEntry>? _all;
@@ -63,7 +70,7 @@ class _ListeningScreenState extends State<ListeningScreen> {
   Future<void> _load() async {
     final config =
         _config ?? widget.config ?? await SpeechConfig.load(widget.repo.repo);
-    final all = await widget.repo.listening();
+    final all = await widget.repo.exercises(widget.skill);
     if (mounted) {
       setState(() {
         _config = config;
@@ -88,7 +95,7 @@ class _ListeningScreenState extends State<ListeningScreen> {
       }
       final topic =
           listenTopics[_topic ?? Random().nextInt(listenTopics.length)].en;
-      final entry = await widget.repo.write(_config!.llm, topic,
+      final entry = await widget.repo.write(_config!.llm, widget.skill, topic,
           onStep: (checking) {
         if (!mounted) return;
         setState(() => _step = checking
@@ -114,17 +121,23 @@ class _ListeningScreenState extends State<ListeningScreen> {
 
   Future<void> _open(ListenEntry e) async {
     await Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => ListeningTaskScreen(
-            repo: widget.repo,
-            entry: e,
-            speaker: _speaker,
-            tokens: widget.tokens,
-            l: widget.l)));
+        builder: (_) => widget.skill == Skill.reading
+            ? ReadingTaskScreen(
+                repo: widget.repo,
+                entry: e,
+                tokens: widget.tokens,
+                l: widget.l)
+            : ListeningTaskScreen(
+                repo: widget.repo,
+                entry: e,
+                speaker: _speaker,
+                tokens: widget.tokens,
+                l: widget.l)));
     await _load();
   }
 
   Future<void> _delete(ListenEntry e) async {
-    await widget.repo.deleteListening(e);
+    await widget.repo.deleteExercise(e);
     await _load();
   }
 
@@ -135,7 +148,9 @@ class _ListeningScreenState extends State<ListeningScreen> {
     final all = _all;
     final small = TextStyle(color: t.textSecondary, fontSize: 13);
     return Scaffold(
-      appBar: AppBar(title: Text(l.t('Listening', 'Kuulamine'))),
+      appBar: AppBar(title: Text(widget.skill == Skill.reading
+          ? l.t('Reading', 'Lugemine')
+          : l.t('Listening', 'Kuulamine'))),
       body: all == null
           ? const Center(child: CircularProgressIndicator())
           : Align(
@@ -189,8 +204,10 @@ class _ListeningScreenState extends State<ListeningScreen> {
                           'Kirjutab sinu mudel. Allolevad ei vaja mudelit.'),
                       style: small),
                   const SizedBox(height: 12),
-                  VoicePanel(tokens: t, l: l, onlyIfMissing: true),
-                  const SizedBox(height: 4),
+                  if (widget.skill == Skill.listening) ...[
+                    VoicePanel(tokens: t, l: l, onlyIfMissing: true),
+                    const SizedBox(height: 4),
+                  ],
                   for (final e in all) _tile(t, l, e),
                 ]),
               ),
@@ -207,12 +224,16 @@ class _ListeningScreenState extends State<ListeningScreen> {
               'announcement' => Icons.campaign_outlined,
               'phone call' => Icons.call_outlined,
               'interview' => Icons.mic_none,
+              'notice' => Icons.push_pin_outlined,
+              'email' => Icons.mail_outline,
+              'advert' => Icons.sell_outlined,
+              'article' => Icons.article_outlined,
               _ => Icons.forum_outlined,
             },
             color: t.accent),
         title: Text(e.task.title),
         subtitle: Text([
-          listenKind(e.task.kind, l),
+          exerciseKind(e.task.kind, l),
           if (e.backend == 'cloud') 'Claude',
           if (e.backend == 'local') l.short('local model', 'kohalik mudel'),
         ].join(' · ')),

@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/db.dart';
+import '../../data/forms_repo.dart';
 import '../../data/vocab_repo.dart';
 import '../../domain/l10n.dart';
 import '../../domain/srs.dart';
+import '../../domain/word_forms.dart';
 import '../../theme/tokens.dart';
 import '../speech/speech_config.dart';
 import 'review_screen.dart';
@@ -36,6 +38,8 @@ class _VocabScreenState extends State<VocabScreen> {
   final _search = TextEditingController();
   List<VocabItem> _cards = [];
   DeckStats? _stats;
+  late final _formsRepo = FormsRepo(widget.vocab.repo);
+  Map<String, WordForms> _forms = const {};
   int _newPerDay = VocabRepo.defaultNewPerDay;
   bool _englishFirst = false;
   _Filter _filter = _Filter.all;
@@ -57,12 +61,14 @@ class _VocabScreenState extends State<VocabScreen> {
     final repo = widget.vocab.repo;
     final cards = await widget.vocab.all();
     final stats = await widget.vocab.stats();
+    final forms = await _formsRepo.all();
     final perDay = await widget.vocab.newPerDay();
     final englishFirst = await repo.getSetting('vocab_english_first') == '1';
     if (!mounted) return;
     setState(() {
       _cards = cards;
       _stats = stats;
+      _forms = forms;
       _newPerDay = perDay;
       _englishFirst = englishFirst;
     });
@@ -337,7 +343,7 @@ class _VocabScreenState extends State<VocabScreen> {
       subtitle: Text(
           c.isCorrection
               ? '× ${c.prompt}${c.en.isEmpty ? '' : ' · ${c.en}'}'
-              : c.en,
+              : [c.en, if (_forms[c.et] case final f?) f.line].join(' · '),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(color: t.textSecondary)),

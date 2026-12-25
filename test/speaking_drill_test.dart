@@ -5,6 +5,7 @@ import 'package:rada/data/practice_repo.dart';
 import 'package:rada/data/repo.dart';
 import 'package:rada/data/speaking_repo.dart';
 import 'package:rada/domain/corrections.dart';
+import 'package:rada/domain/listening.dart';
 import 'package:rada/domain/speaking_drill.dart';
 
 import 'support/helpers.dart';
@@ -148,9 +149,9 @@ void main() {
       Future<Set<SpeakSource>> sources() async =>
           {for (final i in await speaking.items()) i.source};
       expect(await sources(), {SpeakSource.mission, SpeakSource.basics});
-      final task = (await speaking.practice.listening()).first;
+      final task = (await speaking.practice.exercises(Skill.listening)).first;
       await speaking.practice
-          .saveListening(task, [for (final _ in task.task.questions) 0]);
+          .saveExercise(task, [for (final _ in task.task.questions) 0]);
       await MistakeRepo(repo).collect(const [
         Correction('Mul on kaks koer.', 'Mul on kaks koera.', ''),
       ], source: 'letter', verified: false);

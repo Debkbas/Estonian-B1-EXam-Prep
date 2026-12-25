@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../domain/drill_sentences.dart';
+import '../domain/listening.dart';
 import '../domain/missions.dart';
 import '../domain/speaking_drill.dart';
 import '../services/piper_voice.dart';
@@ -37,7 +38,7 @@ class SpeakingRepo {
         for (final p in m.mission.phrases)
           if (_speakable(p.et)) SpeakItem(p.et, p.en, SpeakSource.mission),
       // Only what has been answered: reading a text aloud gives it away.
-      for (final e in await practice.listening())
+      for (final e in await practice.exercises(Skill.listening))
         if (e.given != null)
           for (final line in e.task.lines)
             for (final s in PiperTts.sentences(line.text))

@@ -1,8 +1,11 @@
 /// Listening exercises: built in, or written by the learner's own model.
+/// Reading exercises share the questions and the checks (see reading.dart).
 library;
 
 import 'dart:convert';
 import 'dart:math';
+
+enum Skill { listening, reading }
 
 class ListenLine {
   /// 'f', 'm', and 'f2', 'm2' for a second woman or man.
@@ -76,7 +79,9 @@ class ListenEntry {
   final String? backend;
   final List<int?>? given;
   final DateTime? at;
-  const ListenEntry(this.task, {this.backend, this.given, this.at});
+  final Skill skill;
+  const ListenEntry(this.task,
+      {this.backend, this.given, this.at, this.skill = Skill.listening});
 
   int get right => given == null ? 0 : rightAnswers(task, given!);
 }
@@ -129,21 +134,25 @@ String listenRequest(String kind, String topic, List<String> earlier) => [
         'Already used, so write about something else: ${earlier.join('; ')}',
     ].join('\n');
 
-Map<String, dynamic> _object(String reply) {
+Map<String, dynamic> jsonObject(String reply) {
   final start = reply.indexOf('{'), end = reply.lastIndexOf('}');
   if (start < 0 || end < start) throw const FormatException('no exercise');
   return jsonDecode(reply.substring(start, end + 1)) as Map<String, dynamic>;
 }
 
+/// Where a model gave no title.
+const topicless = 'Harjutus';
+
 /// Throws a [FormatException] when the reply is no usable exercise. The
 /// options are mixed, since models like to put the right one first.
-ListenTask parseWritten(String reply, String id, String kind, Random random) {
+ListenTask parseWritten(String reply, String id, String kind, Random random,
+    {int minLines = 3, int minWords = 50}) {
   Never bad(String why) => throw FormatException(why);
   final Map<String, dynamic> j;
   final List<ListenLine> lines;
   final questions = <ListenQuestion>[];
   try {
-    j = _object(reply);
+    j = jsonObject(reply);
     lines = [
       for (final l in j['lines'] as List)
         ListenLine(l['voice'] as String, (l['text'] as String).trim())
@@ -171,16 +180,16 @@ ListenTask parseWritten(String reply, String id, String kind, Random random) {
   } catch (_) {
     bad('not an exercise');
   }
-  if (lines.length < 3 ||
+  if (lines.length < minLines ||
       lines.any((l) =>
           l.text.isEmpty || !const {'f', 'm', 'f2', 'm2'}.contains(l.voice))) {
     bad('lines');
   }
   final words = lines.fold(0, (n, l) => n + l.text.split(' ').length);
-  if (words < 50 || words > 320) bad('$words words');
+  if (words < minWords || words > 320) bad('$words words');
   if (questions.length < 3) bad('questions');
   final title = (j['title'] as String? ?? '').trim();
-  return ListenTask(id, kind, title.isEmpty ? 'Kuulamine' : title, lines,
+  return ListenTask(id, kind, title.isEmpty ? topicless : title, lines,
       questions.take(5).toList());
 }
 
@@ -204,7 +213,7 @@ String listenCheckRequest(ListenTask t) => [
 ListenTask keepAgreed(ListenTask t, String reply) {
   final List<Object?> answers;
   try {
-    answers = _object(reply)['answers'] as List;
+    answers = jsonObject(reply)['answers'] as List;
   } catch (_) {
     throw const FormatException('no answers');
   }

@@ -52,7 +52,13 @@ A card on the home screen leads to three kinds of practice.
 
 - **My mistakes** collects every correction from your letters, grammar checks, conversations, rehearsals and speaking exams, sorted by kind (after a number, word order, -ma or -da…). Up to ten short drills a day come from your own sentences. A right answer comes back after 1, 3, 7, 16 and 35 days. If a correction was wrong, remove it with one tap.
 - **Listening** has six built-in exercises, and your own model (Claude or LM Studio) writes as many new ones as you like. As in the exam, you read the questions, hear the text twice and answer; then you can read it, tap words and replay single lines.
+- **Reading** works the same way: six built-in texts (notices, emails, adverts, articles) and new ones from your own model. You can tap words once you have checked your answers.
+- **Word forms** asks for *raamatu, raamatut* or *lugeda, loen, lugesin*, for words you have met in your deck. What you get right comes back later and later. The forms are also on the back of each card.
 - **Missions** are things to do in Estonian outside the app, such as a pharmacy visit or a call to the doctor. Learn the phrases, rehearse with your model in the other role, do it for real, and note how it went. What you could not say is translated and goes into your deck. You can add a situation of your own.
+
+### Today's plan
+
+The card at the top of the home screen has your words, two or three things that fit your daily minutes, and the next chapter. It picks what you have left longest: mistakes, sentences to say, word forms, or listening or reading, whichever is weaker. In the last 60 days, a letter and a speaking exam come first until this week's are done.
 
 ### Reading aloud
 

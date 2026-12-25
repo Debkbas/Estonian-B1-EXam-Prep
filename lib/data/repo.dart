@@ -407,12 +407,14 @@ class Repo {
     int section(String s) => mocks
         .where((m) => (jsonDecode(m.sectionsJson) as Map)['section'] == s)
         .length;
-    final exercises = sessions.where((p) =>
-        p.mode == 'listen' &&
-        (jsonDecode(p.payloadJson ?? '{}') as Map)['given'] != null);
+    int answered(String mode) => sessions
+        .where((p) =>
+            p.mode == mode &&
+            (jsonDecode(p.payloadJson ?? '{}') as Map)['given'] != null)
+        .length;
     return {
-      PlanTask.listening: section('kuulamine') + exercises.length,
-      PlanTask.reading: section('lugemine'),
+      PlanTask.listening: section('kuulamine') + answered('listen'),
+      PlanTask.reading: section('lugemine') + answered('read'),
       PlanTask.writing: sessions.where((p) => p.mode == 'write').length,
       PlanTask.speaking: sessions.where((p) => p.mode == speakingMode).length,
       PlanTask.fullMock: [
