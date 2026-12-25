@@ -96,6 +96,20 @@ class ExamPaper {
     return ExamPaper(
         topic, [for (final i in picked) topic.questions[i]], cards[0], cards[1]);
   }
+
+  /// The paper of an exam that was cut off, or null if it was not, or if this
+  /// Rada does not have its tasks.
+  static ExamPaper? of(SpeakingBank bank, ExamRecord r) {
+    final rest = r.rest;
+    if (rest == null || r.taskIds.length != 3 || r.mine.isEmpty) return null;
+    final topic = bank.topics.where((t) => t.id == r.taskIds[0]).firstOrNull;
+    RoleCard? card(int i) =>
+        bank.cards.where((c) => c.id == r.taskIds[i]).firstOrNull;
+    final ask = card(1), answer = card(2);
+    return topic == null || ask == null || answer == null
+        ? null
+        : ExamPaper(topic, rest.questions, ask, answer);
+  }
 }
 
 enum ExamPart { warmup, questions, discussion, ask, answer }
@@ -132,7 +146,31 @@ class ExamTurn {
       );
 }
 
-/// One finished attempt, as stored in `practice_sessions.payload_json`.
+/// What it takes to go on with an exam that was cut off.
+class ExamRest {
+  final List<String> questions;
+
+  /// The discussion of task 1 is over, although task 2 has no answer yet.
+  final bool discussed;
+
+  /// How long the learner had been at it; logged once the exam is over.
+  final int spentSeconds;
+  const ExamRest(this.questions,
+      {this.discussed = false, this.spentSeconds = 0});
+
+  Map<String, Object> toJson() => {
+        'questions': questions,
+        'discussed': discussed,
+        'spent_s': spentSeconds,
+      };
+
+  factory ExamRest.fromJson(Map<String, dynamic> j) => ExamRest(
+      (j['questions'] as List).cast(),
+      discussed: j['discussed'] as bool,
+      spentSeconds: j['spent_s'] as int);
+}
+
+/// One attempt, as stored in `practice_sessions.payload_json`.
 class ExamRecord {
   final String id;
   final DateTime startedAt;
@@ -147,6 +185,9 @@ class ExamRecord {
   String? feedback;
   String? backend;
 
+  /// Null once the exam is over, whether finished or stopped early.
+  ExamRest? rest;
+
   ExamRecord({
     required this.id,
     required this.startedAt,
@@ -159,9 +200,14 @@ class ExamRecord {
     required this.turns,
     this.feedback,
     this.backend,
+    this.rest,
   });
 
   Iterable<ExamTurn> get mine => turns.where((t) => t.who == ExamVoice.you);
+
+  /// Went all the way to the last part.
+  bool get complete =>
+      rest == null && mine.any((t) => t.part == ExamPart.answer);
 
   /// Feedback needs words, not just recordings.
   bool get hasText => mine.any((t) => (t.text ?? '').isNotEmpty);
@@ -175,6 +221,7 @@ class ExamRecord {
         'task2_s': task2Seconds,
         'turns': [for (final t in turns) t.toJson()],
         if (feedback != null) 'feedback': feedback,
+        if (rest != null) 'rest': rest!.toJson(),
       });
 
   factory ExamRecord.fromPayload(
@@ -195,6 +242,10 @@ class ExamRecord {
           ExamTurn.fromJson(t as Map<String, dynamic>)
       ],
       feedback: j['feedback'] as String?,
+      rest: switch (j['rest']) {
+        final Map<String, dynamic> rest => ExamRest.fromJson(rest),
+        _ => null,
+      },
     );
   }
 }

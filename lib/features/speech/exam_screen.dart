@@ -22,6 +22,9 @@ class ExamScreen extends StatefulWidget {
   final ExamPaper paper;
   final bool typed, canTranscribe, canChat;
 
+  /// An exam that was cut off, to go on with.
+  final ExamRecord? cut;
+
   const ExamScreen({
     super.key,
     required this.repo,
@@ -32,6 +35,7 @@ class ExamScreen extends StatefulWidget {
     required this.typed,
     required this.canTranscribe,
     required this.canChat,
+    this.cut,
   });
 
   @override
@@ -39,14 +43,24 @@ class ExamScreen extends StatefulWidget {
 }
 
 class _ExamScreenState extends State<ExamScreen> {
-  late final ExamController _exam = ExamController(
-    paper: widget.paper,
-    io: widget.host,
-    typed: widget.typed,
-    canTranscribe: widget.canTranscribe,
-    canChat: widget.canChat,
-    onAnswer: _keep,
-  );
+  late final ExamController _exam = switch (widget.cut) {
+    null => ExamController(
+        paper: widget.paper,
+        io: widget.host,
+        typed: widget.typed,
+        canTranscribe: widget.canTranscribe,
+        canChat: widget.canChat,
+        onAnswer: _keep,
+      ),
+    final cut => ExamController.resume(
+        cut,
+        paper: widget.paper,
+        io: widget.host,
+        canTranscribe: widget.canTranscribe,
+        canChat: widget.canChat,
+        onAnswer: _keep,
+      ),
+  };
   late final AppLifecycleListener _life;
   final _input = TextEditingController();
   bool _showText = false;
@@ -85,13 +99,16 @@ class _ExamScreenState extends State<ExamScreen> {
     if (mounted) setState(() {});
   }
 
-  bool _kept = false;
+  late bool _kept = widget.cut != null;
   Future<void> _saving = Future.value();
 
   void _keep(ExamRecord soFar) {
     _kept = true;
     _saving = _saving
-        .then((_) => widget.repo.saveSpeakingExam(soFar))
+        .then((_) async {
+          await widget.repo.saveSpeakingExam(soFar);
+          await widget.repo.setExamOpen(soFar.id, soFar.rest != null);
+        })
         .catchError((_) {}); // tried again with the next answer
   }
 
@@ -105,6 +122,7 @@ class _ExamScreenState extends State<ExamScreen> {
               payloadJson: const Value(null),
               deleted: const Value(true),
               updatedAt: Value(DateTime.now())));
+      await widget.repo.setExamOpen(_exam.id, false);
     }
     await widget.host.deleteRecordings(_exam.id);
   }
@@ -118,6 +136,7 @@ class _ExamScreenState extends State<ExamScreen> {
     }
     await _saving;
     await widget.repo.saveSpeakingExam(record);
+    await widget.repo.setExamOpen(record.id, false);
     final seconds = _exam.spent.inSeconds;
     await widget.repo.logActivity(max(1, (seconds / 60).round()), 'speech',
         detail: {'mode': 'speaking_exam'});

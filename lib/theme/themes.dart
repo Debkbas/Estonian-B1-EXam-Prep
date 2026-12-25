@@ -12,7 +12,7 @@ const vaikus = RadaTokens(
   accent: Color(0xFF2E7D74), // muted teal
   accentAlt: Color(0xFF2E7D74),
   success: Color(0xFF3E8E5A),
-  warning: Color(0xFFC98A2B),
+  warning: Color(0xFF946010), // dark enough for small text, also on cards
 );
 
 /// Vaikus, dark variant.

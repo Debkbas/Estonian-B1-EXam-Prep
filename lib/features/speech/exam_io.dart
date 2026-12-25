@@ -21,8 +21,6 @@ abstract class ExamHost implements ExamIo {
       void Function(int ready, bool gaveUp) onProgress);
   void stopPreparing();
 
-  /// Null when the recording is not on this device (any more).
-  Future<String?> recordingPath(String examId, String file);
   Future<void> deleteRecordings(String examId);
 
   /// Deletes all but the newest [keptRecordings] attempts' recordings.

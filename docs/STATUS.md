@@ -1,4 +1,4 @@
-# Rada — status, 25 Dec 2026 (v0.11.0)
+# Rada — status, 25 Dec 2026 (v0.11.1)
 
 Passes refer to `REVIEW-2026-11.md` §6.
 
@@ -36,6 +36,12 @@ Passes refer to `REVIEW-2026-11.md` §6.
 - **One plan for today**: words, two or three pieces of practice that fit the minutes, and the course. It replaces "Today's goal".
 
 ### Found and fixed along the way
+
+v0.11.1:
+
+- **A speaking exam cut off by a crash or a closed app can be continued** from the last answer, with the time that was left, or finished where it is. Exams cut off before this version cannot: they did not note their remaining questions.
+- In the discussion and the phone call, an answer was saved only after Whisper had written it down, so closing the app at that moment lost it.
+- **Orange warning text** had a contrast of 2.8 : 1 in the light theme. It now has at least 4.5 : 1, also on cards, with a test for every theme.
 
 v0.11.0:
 
@@ -86,6 +92,7 @@ Earlier:
 - **Phones reach the Mac through Rada, not Whisper directly.** Whisper has no password. Rada's switch is off by default, a code pairs one phone, and afterwards both sides sign every request and answer with a shared key that is not sent again. The Mac has to keep that key in its database, so whoever can read the database can pose as the phone until it is removed there. The traffic is not encrypted, and someone listening during the pairing itself could copy the key, so it is meant for a home network. The phone finds the Mac by UDP broadcast (port 8787) instead of mDNS, which needs no extra plugin; typing the address is the fallback.
 - **Reminders are planned two weeks ahead, one by one**, each time Rada opens or closes. That way today's can be dropped once the goal is met, and they stop by themselves if Rada is not opened. The phone only knows about study on the Mac after a sync. Android may deliver them some minutes late.
 - **Words are merged in two parts**, text (with removal) and review progress, each from the device that changed it last. Two edits of the same word on two devices still leave only the later one. A server without the two new columns gets whole rows, as before.
+- **A cut-off speaking exam goes on only on its own device.** Another one may show it while it is still running, and does not have the recordings.
 - **Milestones are worked out from the synced logs**, so past achievements count and all devices agree. A conversation means five replies in one day; a speaking exam counts when its last part was reached. "Exam registered" is kept when a later exam is chosen.
 - **The Mac keeps its keys in the database.** Without an Apple developer signature, macOS sees every update as a different app: in a test, the updated app was refused its own keychain entry, so it would mean entering the login password after each update. Revisit if Rada is ever signed. If a phone's secure storage fails, the key stays in the database rather than being lost.
 - **Android's backup leaves out app preferences** (sign-ins, encrypted keys), the offline voice, cached speech and exam recordings. Above 25 MB Android would back up nothing at all. After moving to a new phone, enter the Claude key and pair with the Mac again.

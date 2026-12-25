@@ -254,6 +254,28 @@ class Repo {
     ];
   }
 
+  /// Exams that were cut off on this device. A synced one may still be going
+  /// on elsewhere, so only the device it was taken on can go on with it.
+  Future<List<ExamRecord>> cutExams() async {
+    final here = await _openExams();
+    return [
+      for (final r in await speakingExams())
+        if (r.rest != null && here.contains(r.id)) r
+    ];
+  }
+
+  Future<void> setExamOpen(String id, bool open) async {
+    final ids = await _openExams();
+    if (open ? ids.add(id) : ids.remove(id)) {
+      await setSetting('exams_open', ids.join(','));
+    }
+  }
+
+  Future<Set<String>> _openExams() async => {
+        for (final id in (await getSetting('exams_open') ?? '').split(','))
+          if (id.isNotEmpty) id
+      };
+
   // ---- milestones and postcard (spec §8.3) -------------------------------------
 
   /// Worked out from the synced logs, so every device shows the same.

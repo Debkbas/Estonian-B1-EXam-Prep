@@ -7,7 +7,6 @@ import '../../data/repo.dart';
 import '../../domain/exam_dates.dart';
 import '../../domain/full_mock.dart';
 import '../../domain/l10n.dart';
-import '../../domain/speaking_exam.dart';
 import '../../services/asset_service.dart';
 import '../../services/export_service.dart';
 import '../../theme/tokens.dart';
@@ -194,7 +193,11 @@ class _FullMockScreenState extends State<FullMockScreen> {
   }
 
   Future<void> _speak(FullMock m) async {
-    final before = {for (final r in await widget.repo.speakingExams()) r.id};
+    // One cut off earlier may be finished now, and then counts.
+    final before = {
+      for (final r in await widget.repo.speakingExams())
+        if (r.complete) r.id
+    };
     if (!mounted) return;
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => Scaffold(
@@ -207,9 +210,8 @@ class _FullMockScreenState extends State<FullMockScreen> {
       ),
     ));
     final fresh = (await widget.repo.speakingExams())
-        .where((r) => !before.contains(r.id))
         // One that was stopped early is not the whole part.
-        .where((r) => r.mine.any((t) => t.part == ExamPart.answer))
+        .where((r) => r.complete && !before.contains(r.id))
         .firstOrNull;
     if (fresh == null) return;
     m.speakingId = fresh.id;

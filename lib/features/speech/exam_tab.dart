@@ -52,6 +52,9 @@ class _ExamTabState extends State<ExamTab> {
   bool _starting = false;
   List<ExamRecord> _past = const [];
 
+  /// Exams that were cut off, with their tasks.
+  List<(ExamRecord, ExamPaper)> _cut = const [];
+
   /// The next exam, drawn early so that its voices can be prepared.
   ExamPaper? _paper;
   int _voicesReady = 0, _voicesTotal = 0;
@@ -86,8 +89,21 @@ class _ExamTabState extends State<ExamTab> {
 
   Future<void> _load() async {
     final past = await widget.repo.speakingExams();
+    final cut = await widget.repo.cutExams();
+    final bank = SpeakingBank.parse(
+        await rootBundle.loadString('assets/seed/speaking.json'));
     if (!mounted) return;
-    setState(() => _past = past);
+    setState(() {
+      _cut = [
+        for (final r in cut)
+          if (ExamPaper.of(bank, r) case final paper?) (r, paper)
+      ];
+      final ids = {for (final (r, _) in _cut) r.id};
+      _past = [
+        for (final r in past)
+          if (!ids.contains(r.id)) r
+      ];
+    });
     // The same draw until it has been used: opening this page often must not
     // fetch new voices each time.
     var seed = int.tryParse(await widget.repo.getSetting(_seedKey) ?? '');
@@ -95,8 +111,6 @@ class _ExamTabState extends State<ExamTab> {
       seed = Random().nextInt(1 << 30);
       await widget.repo.setSetting(_seedKey, '$seed');
     }
-    final bank = SpeakingBank.parse(
-        await rootBundle.loadString('assets/seed/speaking.json'));
     if (!mounted) return;
     setState(() => _paper = ExamPaper.draw(bank, Random(seed),
         avoid: {...?past.firstOrNull?.taskIds}));
@@ -127,12 +141,13 @@ class _ExamTabState extends State<ExamTab> {
     });
   }
 
-  Future<void> _start() async {
+  Future<void> _start([(ExamRecord, ExamPaper)? cut]) async {
+    final typed = cut?.$1.typed ?? _typed;
     setState(() {
       _starting = true;
       _error = null;
     });
-    if (!_typed && !await widget.host.micAllowed()) {
+    if (!typed && !await widget.host.micAllowed()) {
       if (!mounted) return;
       setState(() {
         _starting = false;
@@ -142,8 +157,15 @@ class _ExamTabState extends State<ExamTab> {
       });
       return;
     }
-    final paper = _paper!;
-    await widget.repo.setSetting(_seedKey, '');
+    final paper = cut?.$2 ?? _paper!;
+    if (cut == null) {
+      await widget.repo.setSetting(_seedKey, '');
+    } else {
+      widget.host.prepareVoices(
+          ExamScript(paper)
+              .lines(dialogue: (typed || _stt!) && _llm!),
+          (ready, gaveUp) {});
+    }
     if (!mounted) return;
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => ExamScreen(
@@ -152,9 +174,10 @@ class _ExamTabState extends State<ExamTab> {
         l: widget.l,
         host: widget.host,
         paper: paper,
-        typed: _typed,
+        typed: typed,
         canTranscribe: _stt!,
         canChat: _llm!,
+        cut: cut?.$1,
       ),
     ));
     if (!mounted) return;
@@ -162,14 +185,36 @@ class _ExamTabState extends State<ExamTab> {
     _load();
   }
 
-  Future<void> _open(ExamRecord r) async {
+  /// Ends a cut-off exam where it is; it counts as study like any other that
+  /// was stopped early.
+  Future<void> _finish(ExamRecord r) async {
+    setState(() {
+      _starting = true;
+      _cut = [
+        for (final c in _cut)
+          if (c.$1 != r) c
+      ];
+    });
+    final minutes = max(1, (r.rest!.spentSeconds / 60).round());
+    r.rest = null;
+    await widget.repo.saveSpeakingExam(r);
+    await widget.repo.setExamOpen(r.id, false);
+    await widget.repo.logActivity(minutes, 'speech',
+        detail: {'mode': 'speaking_exam'});
+    if (!mounted) return;
+    setState(() => _starting = false);
+    await _open(r, askFeedback: _llm ?? false);
+  }
+
+  Future<void> _open(ExamRecord r, {bool askFeedback = false}) async {
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => ExamReportScreen(
           repo: widget.repo,
           tokens: widget.tokens,
           l: widget.l,
           host: widget.host,
-          record: r),
+          record: r,
+          askFeedback: askFeedback),
     ));
     _load();
   }
@@ -188,6 +233,7 @@ class _ExamTabState extends State<ExamTab> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            for (final c in _cut) _cutCard(t, l, c, ready),
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -271,7 +317,7 @@ class _ExamTabState extends State<ExamTab> {
                       FilledButton.icon(
                         icon: const Icon(Icons.play_arrow),
                         label: Text(l.short('Start exam', 'Alusta')),
-                        onPressed: ready && !_starting ? _start : null,
+                        onPressed: ready && !_starting ? () => _start() : null,
                       ),
                       const SizedBox(width: 8),
                       IconButton(
@@ -280,7 +326,7 @@ class _ExamTabState extends State<ExamTab> {
                         onPressed: ready ? _check : null,
                       ),
                     ]),
-                    if (_error != null)
+                    if (_error != null && _cut.isEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(_error!,
@@ -302,7 +348,7 @@ class _ExamTabState extends State<ExamTab> {
                     dense: true,
                     title: Text(r.title),
                     subtitle: Text(
-                        '${_date(r.startedAt)} · 1: ${clockText(r.task1Seconds)} · 2: ${clockText(r.task2Seconds)}'),
+                        '${_date(r.startedAt)} · 1: ${clockText(r.task1Seconds)} · 2: ${clockText(r.task2Seconds)}${r.rest == null ? '' : ' · ${l.t('not finished', 'pooleli')}'}'),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => _open(r),
                   ),
@@ -310,6 +356,56 @@ class _ExamTabState extends State<ExamTab> {
             ],
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _cutCard(RadaTokens t, L10n l, (ExamRecord, ExamPaper) cut,
+      bool ready) {
+    final (r, _) = cut;
+    final part = r.mine.last.part;
+    final task2 = r.rest!.discussed ||
+        part == ExamPart.ask ||
+        part == ExamPart.answer;
+    final left = max(
+        0,
+        task2
+            ? task2Limit.inSeconds - r.task2Seconds
+            : task1Limit.inSeconds - r.task1Seconds);
+    final n = r.mine.length;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(l.t('This exam was cut off', 'See eksam jäi pooleli'),
+              style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 4),
+          Text(
+              '${r.title} · ${_date(r.startedAt)} · ${l.short('Task', 'Ülesanne')} ${task2 ? 2 : 1}'),
+          const SizedBox(height: 4),
+          Text(
+              l.t('${n == 1 ? '1 answer is' : '$n answers are'} saved, and ${clockText(left)} of this task is left. It goes on right after your last answer.',
+                  'Vastuseid on salvestatud $n, aega on selles ülesandes ${clockText(left)}. Eksam jätkub sealt, kus see katkes.'),
+              style: TextStyle(color: t.textSecondary, fontSize: 13)),
+          const SizedBox(height: 12),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            FilledButton.icon(
+              icon: const Icon(Icons.play_arrow),
+              label: Text(l.short('Continue', 'Jätka')),
+              onPressed: ready && !_starting ? () => _start(cut) : null,
+            ),
+            TextButton(
+              onPressed: _starting ? null : () => _finish(r),
+              child: Text(l.t('Finish and see report', 'Lõpeta')),
+            ),
+          ]),
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child:
+                  Text(_error!, style: const TextStyle(color: Colors.red)),
+            ),
+        ]),
       ),
     );
   }
