@@ -1,0 +1,1732 @@
+===== $ flutter --version
+Flutter 3.50.4 • channel stable • https://github.com/flutter/flutter.git
+Framework • revision fd84ba6db8 (7 days ago) • 2026-12-18 15:50:26 -0800
+Engine • hash 6aa67838bbe1e919781ec2a6ce134be17d726f7e (revision 9cd60c2018) (10 days ago) • 2026-12-15 23:03:13.000Z
+Tools • Dart 3.14.4 • DevTools 2.61.0
+===== $ flutter pub get
+Resolving dependencies...
+Downloading packages...
++ _fe_analyzer_shared 96.0.0 (112.0.0 available)
++ analyzer 10.2.0 (14.8.0 available)
++ app_links 7.2.2
++ app_links_linux 1.0.5
++ app_links_platform_interface 2.0.4
++ app_links_web 1.0.5
++ args 2.7.0
++ async 2.13.1
++ audio_session 0.1.25 (0.2.4 available)
++ boolean_selector 2.1.2
++ build 4.0.7 (5.0.0 available)
++ build_config 1.3.3 (1.4.0 available)
++ build_daemon 4.1.7
++ build_runner 2.15.1 (2.17.2 available)
++ built_collection 5.1.2 (6.0.0 available)
++ built_value 8.13.1
++ characters 1.4.1
++ charcode 1.4.0
++ checked_yaml 2.0.4
++ cli_util 0.4.2 (0.6.2 available)
++ clock 1.1.3
++ code_assets 2.2.0
++ collection 1.19.1
++ convert 3.1.2
++ cross_file 0.3.5+5 (0.4.1 available)
++ crypto 3.0.8
++ cupertino_ui 1.1.8
++ dart_jsonwebtoken 3.4.2
++ dart_style 3.1.7 (3.1.14 available)
++ dbus 0.8.1
++ drift 2.31.0 (2.36.0 available)
++ drift_dev 2.31.0 (2.36.0 available)
++ drift_flutter 0.2.8 (0.3.1 available)
++ fake_async 1.3.3
++ ffi 2.2.0
++ ffi_leak_tracker 0.1.2
++ file 7.0.1
++ file_selector 1.1.0
++ file_selector_android 0.5.2+13
++ file_selector_ios 0.5.3+7
++ file_selector_linux 0.9.4+1
++ file_selector_macos 0.9.5+2
++ file_selector_platform_interface 2.7.0
++ file_selector_web 0.9.5
++ file_selector_windows 0.9.3+6
++ fixnum 1.1.1
++ flutter 0.0.0 from sdk flutter
++ flutter_inappwebview 6.1.5
++ flutter_inappwebview_android 1.1.3
++ flutter_inappwebview_internal_annotations 1.3.0
++ flutter_inappwebview_ios 1.1.2
++ flutter_inappwebview_macos 1.1.2
++ flutter_inappwebview_platform_interface 1.3.0+1
++ flutter_inappwebview_web 1.1.2
++ flutter_inappwebview_windows 0.6.0
++ flutter_lints 4.0.0 (6.0.0 available)
++ flutter_local_notifications 23.2.0
++ flutter_local_notifications_linux 9.0.0
++ flutter_local_notifications_platform_interface 13.0.0
++ flutter_local_notifications_web 2.1.1
++ flutter_local_notifications_windows 4.1.0
++ flutter_localizations 0.0.0 from sdk flutter
++ flutter_secure_storage 11.2.0
++ flutter_secure_storage_darwin 0.4.3
++ flutter_secure_storage_linux 3.0.3
++ flutter_secure_storage_platform_interface 2.1.1
++ flutter_secure_storage_web 2.1.1
++ flutter_secure_storage_windows 4.2.2
++ flutter_test 0.0.0 from sdk flutter
++ flutter_web_plugins 0.0.0 from sdk flutter
++ fsrs 2.0.1
++ functions_client 2.7.2
++ glob 2.2.0
++ gotrue 2.27.4
++ graphs 2.3.2
++ hooks 2.2.0
++ http 1.7.0
++ http_multi_server 3.2.3
++ http_parser 4.1.3
++ intl 0.20.3
++ io 1.1.0
++ jni 1.3.0
++ jni_flutter 1.1.1
++ jni_util 1.0.0 (1.0.1 available)
++ json_annotation 4.12.0
++ just_audio 0.9.46 (0.10.6 available)
++ just_audio_platform_interface 4.6.0
++ just_audio_web 0.4.16
++ leak_tracker 11.0.2
++ leak_tracker_flutter_testing 3.0.10
++ leak_tracker_testing 3.0.2
++ lints 4.0.0 (6.1.0 available)
++ listen 1.0.1
++ logging 1.3.0
++ matcher 0.12.20
++ material_color_utilities 0.13.0 (0.13.1 available)
++ material_ui 1.14.0
++ meta 1.19.0
++ mime 2.1.0
++ objective_c 9.6.4
++ package_config 2.2.0 (3.0.0 available)
++ passkeys_platform_interface 2.11.0
++ path 1.9.1
++ path_provider 2.1.7
++ path_provider_android 2.3.2
++ path_provider_foundation 2.6.1
++ path_provider_linux 2.2.3
++ path_provider_platform_interface 2.1.3
++ path_provider_windows 2.3.1
++ petitparser 7.4.0
++ platform 3.2.0
++ plugin_platform_interface 2.1.8
++ pointycastle 4.0.0
++ pool 1.5.3
++ postgrest 2.9.2
++ pub_semver 2.2.1
++ pubspec_parse 1.7.0
++ realtime_client 2.13.2
++ recase 4.1.0
++ record 6.2.1 (7.2.0 available)
++ record_android 1.5.2 (2.3.0 available)
++ record_ios 1.2.1 (2.1.1 available)
++ record_linux 1.3.1 (2.2.0 available)
++ record_macos 1.2.2 (2.1.1 available)
++ record_platform_interface 1.6.0 (2.2.0 available)
++ record_use 1.1.1
++ record_web 1.3.0 (2.2.1 available)
++ record_windows 1.0.7 (2.4.0 available)
++ rxdart 0.28.0
++ share_plus 13.3.1
++ share_plus_platform_interface 7.2.0
++ shared_preferences 2.5.6
++ shared_preferences_android 2.5.5
++ shared_preferences_foundation 2.6.2
++ shared_preferences_linux 2.4.1
++ shared_preferences_platform_interface 2.4.2
++ shared_preferences_web 2.4.3
++ shared_preferences_windows 2.4.1
++ shelf 1.4.3
++ shelf_web_socket 3.0.0
++ sherpa_onnx 1.13.8 (2.0.4 available)
++ sherpa_onnx_android_arm64 1.13.8 (2.0.4 available)
++ sherpa_onnx_android_armeabi 1.13.8 (2.0.4 available)
++ sherpa_onnx_android_x86 1.13.8 (2.0.4 available)
++ sherpa_onnx_android_x86_64 1.13.8 (2.0.4 available)
++ sherpa_onnx_ios 1.13.8 (2.0.4 available)
++ sherpa_onnx_linux 1.13.8 (2.0.4 available)
++ sherpa_onnx_macos 1.13.8 (2.0.4 available)
++ sherpa_onnx_web 1.13.8 (2.0.4 available)
++ sherpa_onnx_windows 1.13.8 (2.0.4 available)
++ sky_engine 0.0.0 from sdk flutter
++ source_gen 4.2.4 (4.3.1 available)
++ source_span 1.10.2
++ sqlite3 2.9.4 (3.9.4 available)
++ sqlite3_flutter_libs 0.5.42 (0.6.0+eol available)
++ sqlparser 0.43.1 (0.46.0 available)
++ stack_trace 1.12.2
++ storage_client 2.8.1
++ stream_channel 2.1.4
++ stream_transform 2.1.2
++ string_scanner 1.4.1
++ supabase 2.16.7
++ supabase_common 0.1.2
++ supabase_flutter 2.18.6
++ synchronized 3.6.1+3
++ term_glyph 1.2.2
++ test_api 0.7.14 (0.7.16 available)
++ timezone 0.11.2
++ typed_data 1.4.0
++ url_launcher 6.3.3
++ url_launcher_android 6.3.35
++ url_launcher_ios 6.4.2
++ url_launcher_linux 3.2.3
++ url_launcher_macos 3.2.6
++ url_launcher_platform_interface 2.3.2
++ url_launcher_web 2.4.3
++ url_launcher_windows 3.1.7
++ uuid 4.7.0
++ vector_math 2.4.4
++ vm_service 15.4.0
++ watcher 1.2.1
++ web 1.1.2
++ web_socket 1.0.1
++ web_socket_channel 3.0.3
++ win32 6.4.0
++ xdg_directories 1.1.0
++ xml 7.4.0
++ yaml 3.1.4
++ yet_another_json_isolate 2.1.2
+Changed 189 dependencies!
+42 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+===== $ dart run build_runner build --delete-conflicting-outputs
+  1s compiling builders/aot
+  2s compiling builders/aot
+  3s compiling builders/aot
+  4s compiling builders/aot
+  5s compiling builders/aot
+  6s compiling builders/aot
+  7s compiling builders/aot
+  8s compiling builders/aot
+  9s compiling builders/aot
+  10s compiling builders/aot
+  11s compiling builders/aot
+  13s compiling builders/aot
+  14s compiling builders/aot
+  15s compiling builders/aot
+  16s compiling builders/aot
+  17s compiling builders/aot
+  18s compiling builders/aot
+  19s compiling builders/aot
+  20s compiling builders/aot
+  21s compiling builders/aot
+  22s compiling builders/aot
+  23s compiling builders/aot
+W These options have been removed and were ignored: --delete-conflicting-outputs
+  0s drift_dev on 692 inputs; lib/app.dart
+W SDK language version 3.14.0 is newer than `analyzer` language version 3.12.0. Run `flutter packages upgrade`.
+  13s drift_dev on 692 inputs: 1 output; spent 10s analyzing, 2s resolving, 1s sdk; lib/data/day_plan_repo.dart
+W drift_dev on lib/data/db.dart:
+  line 32, column 48 of package:rada/data/db.dart: This parameter should be a simple class name
+     ╷
+  32 │   TextColumn get courseId => text().references(Courses, #id)();
+     │                                                ^^^^^^^
+     ╵
+W drift_dev on lib/data/db.dart:
+  line 93, column 51 of package:rada/data/db.dart: This parameter should be a simple class name
+     ╷
+  93 │   TextColumn get vocabItemId => text().references(VocabItems, #id)();
+     │                                                   ^^^^^^^^^^
+     ╵
+W drift_dev on lib/data/db.dart:
+  line 127, column 51 of package:rada/data/db.dart: This parameter should be a simple class name
+      ╷
+  127 │   TextColumn get examAssetId => text().references(ExamAssets, #id)();
+      │                                                   ^^^^^^^^^^
+      ╵
+  14s drift_dev on 692 inputs: 176 output; spent 11s analyzing, 2s resolving, 1s sdk; lib/data/dictation_repo.dart
+  14s drift_dev on 692 inputs: 173 skipped, 331 output, 188 no-op; spent 11s analyzing, 2s resolving, 1s sdk
+  0s source_gen:combining_builder on 346 inputs; lib/app.dart
+  0s source_gen:combining_builder on 346 inputs: 173 skipped, 1 output, 172 no-op
+  Built with build_runner/aot in 38s; wrote 332 outputs.
+===== $ flutter analyze
+Analyzing Estonian-B1-EXam-Prep...                              
+No issues found! (ran in 11.6s)
+===== $ flutter test
+
+::group::✅ Passing tests
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speech_safety_test.dart: exam a hidden app does not listen, and that time is not speaking time
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speech_safety_test.dart: exam a question that ends while hidden does not open the microphone
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speech_safety_test.dart: exam discard works while Whisper hangs
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speech_safety_test.dart: exam a hanging Whisper cannot hold back a finished exam
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speech_safety_test.dart: minutes away from the exam are not study time
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speech_safety_test.dart: on screen an exam in progress survives the app being closed
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/progress_journey_test.dart: read aloud: missed words come back (en)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speech_safety_test.dart: on screen answers Whisper missed can still become text after feedback
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speech_safety_test.dart: on screen a letter under way is there after leaving the screen
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speech_safety_test.dart: on screen a checked letter is not brought back as a draft
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/progress_journey_test.dart: read aloud: missed words come back (both)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speech_safety_test.dart: on screen feedback is filed under the letter and task it is about
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speech_safety_test.dart: on screen a local correction stays unverified after a change of model
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/progress_journey_test.dart: read aloud: missed words come back (et)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speech_safety_test.dart: on screen read aloud: hidden stops listening, the sentence cannot change
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speech_safety_test.dart: on screen conversation: the tutor falls silent when you speak
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speech_safety_test.dart: a voice that arrives after leaving is not played
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speech_safety_test.dart: a notification sound does not end a recording for good
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speech_safety_test.dart: the Mac stops showing a code when it expires
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speech_safety_test.dart: the Mac shows its new address after a network change
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speech_safety_test.dart: something to add at the end or the start does not hang
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speech_safety_test.dart: a number in digits, heard in words, was said right
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/progress_journey_test.dart: progress over time (both 360.0 Vaikus)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speech_safety_test.dart: asking for the voice twice downloads it once
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/progress_journey_test.dart: progress over time (et 360.0 Vaikus (tume))
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/corrections_test.dart: a tick behind the last sentence is no part of it
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/corrections_test.dart: reads the shapes tutors actually write
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/corrections_test.dart: ignores praise, unchanged and unclear lines
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/corrections_test.dart: keeps hyphenated Estonian words whole
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/corrections_test.dart: splits a chat reply from its notes
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/corrections_test.dart: writing feedback: only the CORRECTIONS section
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/progress_journey_test.dart: progress over time (en 1200.0 Vaikus)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_resume_test.dart: typed: cut after any answer, it ends as if it had not been
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/progress_journey_test.dart: progress over time (both 1200.0 Põhjavalgus)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_resume_test.dart: spoken: cut after any answer, it ends as if it had not been
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_resume_test.dart: spoken without a model: cut after any answer, it ends as if it had not been
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_resume_test.dart: only recorded: cut after any answer, it ends as if it had not been
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_resume_test.dart: an answer Whisper had not finished is written down first
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_resume_test.dart: answers still get their text when a continued exam is ended at once
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_resume_test.dart: recordings that are gone do not stop the exam
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_resume_test.dart: an exam the learner stopped is over
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_resume_test.dart: records of earlier versions and unknown tasks are left as they are
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/streak_test.dart: empty log = 0 streak
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/streak_test.dart: today met counts immediately
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/streak_test.dart: unbroken run counts back
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/streak_test.dart: today not yet met does not break streak
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/streak_test.dart: one grace day per week survives
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/streak_test.dart: two misses in one week break the streak
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/streak_test.dart: below-goal minutes do not count
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/export_test.dart: exports the learner's data and never the keys
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/known_words_test.dart: a known word takes no place, moves the dates, is not mastered
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/known_words_test.dart: one right answer weeks later makes it mastered, a wrong one does not
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/known_words_test.dart: a hard right answer is enough as well
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/known_words_test.dart: undo, and changing your mind later
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/known_words_test.dart: the quick check goes on where it stopped
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/known_words_test.dart: many known words come back spread out
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/known_words_test.dart: known words reach the other device
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/known_words_test.dart:129:25)
+<asynchronous suspension>
+#7      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#8      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#9      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_resume_test.dart: on screen the app was closed: continue to the end, as one exam
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/import_test.dart: a new device ends up with exactly the same data
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/import_test.dart:19:16)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_resume_test.dart: on screen or finish it where it is
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/import_test.dart: newer wins either way, and own work stays
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/import_test.dart:19:16)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/import_test.dart: settings only for a device without study, and only harmless ones
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/import_test.dart:19:16)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_resume_test.dart: on screen discarding a continued exam removes all of it
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/import_test.dart: a text not handed in yet moves to a new device
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/import_test.dart:19:16)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/import_test.dart:137:25)
+<asynchronous suspension>
+#7      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#8      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#9      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/import_test.dart: other files are refused and change nothing
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/import_test.dart:19:16)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/import_test.dart: a failure halfway leaves everything as it was
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/import_test.dart:19:16)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/import_test.dart: letters from an older Rada bring their mistakes along
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/import_test.dart:19:16)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_resume_test.dart: on screen one cut off in a full mock still counts for that mock
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/import_test.dart: starter words from another time zone are not counted as new
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/import_test.dart:19:16)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/smoke_test.dart: all themes produce valid ThemeData
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/smoke_test.dart: Põhjavalgus is dark-native with distinct gradient stops
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_resume_test.dart: on screen another device shows it, but does not go on with it
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/sync_test.dart: untouched starter cards are not uploaded
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/sync_test.dart:23:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/sync_test.dart: tutor correction on the Mac is reviewed on the phone and back
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/sync_test.dart:23:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/sync_test.dart: the later change wins, and a settled pair stays quiet
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/sync_test.dart:23:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/sync_test.dart: chapters, minutes and removals travel too
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/sync_test.dart:23:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/sync_test.dart: an old server schema blocks only the new tables
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/sync_test.dart:23:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/sync_test.dart: being offline is an error, not a silent success
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/sync_test.dart:23:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/sync_test.dart: an answer given while a sync runs is not overwritten
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/sync_test.dart:23:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/typing_journey_test.dart: verbs and cases (en)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/sync_test.dart: a removed mistake stays removed when the other device finds it again
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/sync_test.dart:23:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/sync_test.dart: a new mistake reaches the other device, and its answer comes back
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/sync_test.dart:23:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/sync_test.dart: letters from an older Rada bring their mistakes along
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/sync_test.dart:23:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/migration_test.dart: 0.1 install upgrades: progress kept, links fixed, deck added
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/migration_test.dart: 0.10.1 install upgrades: every word kept, both parts dated
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/typing_journey_test.dart: type what you hear (en)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/verb_cases_test.dart: every verb is in the deck, once
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/verb_cases_test.dart: every answer is the form the question asks for
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/verb_cases_test.dart: with the deck only verbs met in the deck; wrong ones first and tomorrow
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/verb_cases_test.dart: with the deck eight at a time
+::endgroup::
+::group::⏭️ Skipped tests
+⏭️ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/piper_live_test.dart: installs the voice and speaks with all four speakers (skipped)
+::endgroup::
+::group::✅ Passing tests
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/piper_live_test.dart: sentences are told apart, dates are not
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/piper_live_test.dart: a damaged download is refused and leaves nothing behind
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/typing_journey_test.dart: writing: message, phrases, sample (en)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/typing_journey_test.dart: verbs and cases (both)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/known_words_journey_test.dart: the quick check, and changing your mind (en)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/typing_journey_test.dart: type what you hear (both)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/known_words_journey_test.dart: known already, in a review (en)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/typing_journey_test.dart: writing: message, phrases, sample (both)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/known_words_journey_test.dart: back after a break (en)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/typing_journey_test.dart: verbs and cases (et)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/known_words_journey_test.dart: the quick check, and changing your mind (both)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/typing_journey_test.dart: type what you hear (et)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/known_words_journey_test.dart: known already, in a review (both)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/known_words_journey_test.dart: back after a break (both)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/typing_journey_test.dart: writing: message, phrases, sample (et)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/typing_journey_test.dart: a task not written yet comes first, also after a mock
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/typing_journey_test.dart: plan the first message at a weekend, once there are words
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/typing_journey_test.dart: plan then two days in seven, not every day until it is done
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/typing_journey_test.dart: plan near the exam the exam tasks take over
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/typing_journey_test.dart: plan dictation only once tried
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/known_words_journey_test.dart: the quick check, and changing your mind (et)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/typing_journey_test.dart: from the home screen and back
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/known_words_journey_test.dart: known already, in a review (et)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/common_words_test.dart: the official list has both levels, whatever the case
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/common_words_test.dart: common words: the whole official list, once each, with a sentence
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/common_words_test.dart: in the deck fill the day once the chapter is used up, most frequent first
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/common_words_test.dart: in the deck B1 words come once those up to A2 are used up
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/common_words_test.dart: in the deck an update adds the new words and leaves the old ones alone
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/common_words_test.dart: in the deck a word the learner added is not offered twice
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/common_words_test.dart: in the deck mastered words count against the official list, each once
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/known_words_journey_test.dart: back after a break (et)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/milestones_test.dart: a missed day counts only if the streak went on
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/milestones_test.dart: the postcard is about this week only on Sunday
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/milestones_test.dart: postcard numbers, dates and sentence
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/milestones_test.dart: no postcard for an empty week
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/milestones_test.dart: from the database a streak longer than four months is not cut short
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/milestones_test.dart: from the database days and the exam stay put one time zone further west
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/milestones_test.dart: from the database nothing at the start
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_drill_test.dart: what was understood the same words, whatever the punctuation
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_drill_test.dart: what was understood digits are how the recogniser writes numbers
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_drill_test.dart: what was understood a compound written apart or together is not a mistake
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_drill_test.dart: what was understood a wrong, a missing and an extra word
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_drill_test.dart: what was understood ordinals and endings are written in digits too
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/milestones_test.dart: from the database five replies make a conversation, four do not
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_drill_test.dart: what was understood another number or a lost word still counts
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_drill_test.dart: what was understood numbers with endings
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_drill_test.dart: what was understood numbers in words
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_drill_test.dart: what comes back missed today, back tomorrow, then after three days, then done
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_drill_test.dart: what comes back one that never works comes less and less often
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_drill_test.dart: what comes back due first, then new ones from each source in turn, then the rest
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_drill_test.dart: sounds heard as others, with how often they were right
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/milestones_test.dart: from the database an exam stopped halfway does not count; the first full one does
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/milestones_test.dart: from the database a mock section counts from exactly 60%
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/milestones_test.dart: from the database A2 needs every Keeleklikk chapter, and can be unticked
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/milestones_test.dart: from the database raising the goal does not take the missed-day milestone away
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_drill_test.dart: sentences and attempts in the database from mistakes, missions and only the listening already answered
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/milestones_test.dart: from the database new words count in the week they were first seen
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_drill_test.dart: sentences and attempts in the database an attempt survives saving, and counts as speaking
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/milestones_test.dart: from the database a correction card is not a new word
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/time_journey_test.dart: course: a note while paused, and the right seconds at the end
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/time_journey_test.dart: listening: no clock and no result without the recording
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/time_journey_test.dart: letter: the optional clock fits and can be stopped
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_journey_test.dart: a whole typed exam on phone
+
+Warning: A call to tap() with finder "Found 1 widget with text "Type": [
+  Text("Type", dependencies: [DefaultSelectionStyle, DefaultTextStyle, MediaQuery]),
+]" derived an Offset (Offset(189.5, 273.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderParagraph#42b84 relayoutBoundary=up26
+The hit test result at that offset is: HitTestResult(RenderPointerListener#e796b@Offset(52.3, 19.0), RenderSemanticsAnnotations#83321@Offset(52.3, 19.0), RenderMouseRegion#f47af@Offset(52.3, 19.0), RenderSemanticsAnnotations#c5a86@Offset(52.3, 19.0), _RenderInkFeatures#ebb61@Offset(52.3, 19.0), RenderCustomPaint#6b17f@Offset(52.3, 19.0), RenderPhysicalShape#404eb@Offset(52.3, 19.0), RenderPositionedBox#6cc14@Offset(52.3, 24.0), RenderSemanticsAnnotations#4b893@Offset(52.3, 24.0), RenderWrap#a1124@Offset(153.5, 24.0), RenderFlex#7e997@Offset(153.5, 237.0), RenderPadding#646f6@Offset(169.5, 253.0), RenderSemanticsAnnotations#88736@Offset(169.5, 253.0), _RenderInkFeatures#d2e34@Offset(169.5, 253.0), RenderCustomPaint#df9c0@Offset(169.5, 253.0), RenderPhysicalShape#b7cfd@Offset(169.5, 253.0), RenderPadding#01000@Offset(173.5, 257.0), RenderSemanticsAnnotations#b3cd4@Offset(173.5, 257.0), RenderRepaintBoundary#55c2d@Offset(173.5, 257.0), RenderIndexedSemantics#f0c0b@Offset(173.5, 257.0), RenderSliverList@(mainAxis: 257.0, crossAxis: 173.49882793426514), RenderSliverPadding@(mainAxis: 273.0, crossAxis: 189.49882793426514), RenderViewport#f4590@Offset(189.5, 273.0), RenderIgnorePointer#e05d7@Offset(189.5, 273.0), RenderSemanticsAnnotations#7541d@Offset(189.5, 273.0), RenderPointerListener#d1ef9@Offset(189.5, 273.0), RenderSemanticsGestureHandler#3ec18@Offset(189.5, 273.0), RenderPointerListener#c44eb@Offset(189.5, 273.0), _RenderScrollSemantics#47c40@Offset(189.5, 273.0), RenderClipRect#24080@Offset(189.5, 273.0), RenderConstrainedBox#729dd@Offset(189.5, 273.0), RenderPositionedBox#c4377@Offset(189.5, 273.0), RenderCustomMultiChildLayoutBox#10dc7@Offset(189.5, 273.0), _RenderInkFeatures#ae175@Offset(189.5, 273.0), RenderPhysicalModel#e6dbc@Offset(189.5, 273.0), RenderSemanticsAnnotations#7add9@Offset(189.5, 273.0), RenderRepaintBoundary#e8d1b@Offset(189.5, 273.0), RenderIgnorePointer#3d9ca@Offset(189.5, 273.0), _RenderSnapshotWidget#1a6f1@Offset(189.5, 273.0), RenderAnimatedOpacity#8ac95@Offset(189.5, 273.0), _RenderSnapshotWidget#bbd08@Offset(189.5, 273.0), RenderAnimatedOpacity#c5f7f@Offset(189.5, 273.0), _RenderColoredBox#eaf87@Offset(189.5, 273.0), _RenderSnapshotWidget#9ef78@Offset(189.5, 273.0), RenderAnimatedOpacity#b034a@Offset(189.5, 273.0), RenderIgnorePointer#3b2e7@Offset(189.5, 273.0), _RenderSnapshotWidget#ea010@Offset(189.5, 273.0), RenderAnimatedOpacity#13994@Offset(189.5, 273.0), RenderRepaintBoundary#a9547@Offset(189.5, 273.0), RenderSemanticsAnnotations#b143a@Offset(189.5, 273.0), RenderOffstage#02f4e@Offset(189.5, 273.0), RenderSemanticsAnnotations#bb1f1@Offset(189.5, 273.0), _RenderTheater#ff85f@Offset(189.5, 273.0), RenderAbsorbPointer#44f76@Offset(189.5, 273.0), RenderPointerListener#5a885@Offset(189.5, 273.0), RenderSemanticsAnnotations#2da9c@Offset(189.5, 273.0), RenderSemanticsAnnotations#8735b@Offset(189.5, 273.0), RenderSemanticsAnnotations#fa415@Offset(189.5, 273.0), RenderSemanticsAnnotations#7e5f4@Offset(189.5, 273.0), RenderTapRegionSurface#dea1e@Offset(189.5, 273.0), RenderSemanticsAnnotations#d531c@Offset(189.5, 273.0), RenderSemanticsAnnotations#8e941@Offset(189.5, 273.0), RenderRepaintBoundary#74e93@Offset(189.5, 273.0), HitTestEntry<HitTestTarget>#8f0a6(_ReusableRenderView#2d881), HitTestEntry<HitTestTarget>#262ed(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2164:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1946:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1079:7)
+#3      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_journey_test.dart:80:20)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/time_journey_test.dart: import from settings: preview, backup, new data on screen
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/time_journey_test.dart:202:27)
+#7      AutomatedTestWidgetsFlutterBinding.runAsync.<anonymous closure> (package:flutter_test/src/binding.dart:2416:17)
+#8      Zone.run (dart:async/zone.dart:434:27)
+#9      AutomatedTestWidgetsFlutterBinding.runAsync (package:flutter_test/src/binding.dart:2412:26)
+#10     WidgetTester.runAsync (package:flutter_test/src/widget_tester.dart:838:17)
+#11     main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/time_journey_test.dart:201:31)
+<asynchronous suspension>
+#12     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#13     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+#14     StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_journey_test.dart: a whole typed exam on phone-both
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_journey_test.dart: a whole typed exam on desktop
+
+Warning: A call to tap() with finder "Found 1 widget with text "Type": [
+  Text("Type", dependencies: [DefaultSelectionStyle, DefaultTextStyle, MediaQuery]),
+]" derived an Offset (Offset(429.5, 214.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderParagraph#2ff1e relayoutBoundary=up26
+The hit test result at that offset is: HitTestResult(RenderPointerListener#9a08e@Offset(52.3, 19.0), RenderSemanticsAnnotations#4ad6b@Offset(52.3, 19.0), RenderMouseRegion#8fe2b@Offset(52.3, 19.0), RenderSemanticsAnnotations#7f813@Offset(52.3, 19.0), _RenderInkFeatures#9fb0f@Offset(52.3, 19.0), RenderCustomPaint#caa20@Offset(52.3, 19.0), RenderPhysicalShape#f08a0@Offset(52.3, 19.0), RenderPositionedBox#ef987@Offset(52.3, 24.0), RenderSemanticsAnnotations#096c4@Offset(52.3, 24.0), RenderWrap#72a37@Offset(153.5, 24.0), RenderFlex#58820@Offset(153.5, 178.0), RenderPadding#8ce8b@Offset(169.5, 194.0), RenderSemanticsAnnotations#e2c99@Offset(169.5, 194.0), _RenderInkFeatures#8b617@Offset(169.5, 194.0), RenderCustomPaint#5d467@Offset(169.5, 194.0), RenderPhysicalShape#724c3@Offset(169.5, 194.0), RenderPadding#a9897@Offset(173.5, 198.0), RenderSemanticsAnnotations#d94ee@Offset(173.5, 198.0), RenderRepaintBoundary#e9513@Offset(173.5, 198.0), RenderIndexedSemantics#ec4ad@Offset(173.5, 198.0), RenderSliverList@(mainAxis: 198.0, crossAxis: 173.49882793426514), RenderSliverPadding@(mainAxis: 214.0, crossAxis: 189.49882793426514), RenderViewport#a761e@Offset(189.5, 214.0), RenderIgnorePointer#7f44b@Offset(189.5, 214.0), RenderSemanticsAnnotations#a227f@Offset(189.5, 214.0), RenderPointerListener#bd28d@Offset(189.5, 214.0), RenderSemanticsGestureHandler#611c7@Offset(189.5, 214.0), RenderPointerListener#2ac8f@Offset(189.5, 214.0), _RenderScrollSemantics#9cfef@Offset(189.5, 214.0), RenderClipRect#a147c@Offset(189.5, 214.0), RenderConstrainedBox#11cca@Offset(189.5, 214.0), RenderPositionedBox#13b6f@Offset(429.5, 214.0), RenderCustomMultiChildLayoutBox#a6ee4@Offset(429.5, 214.0), _RenderInkFeatures#beff1@Offset(429.5, 214.0), RenderPhysicalModel#084a6@Offset(429.5, 214.0), RenderSemanticsAnnotations#d22e1@Offset(429.5, 214.0), RenderRepaintBoundary#b6336@Offset(429.5, 214.0), RenderIgnorePointer#aa4f5@Offset(429.5, 214.0), _RenderSnapshotWidget#0e5af@Offset(429.5, 214.0), RenderAnimatedOpacity#ff085@Offset(429.5, 214.0), _RenderSnapshotWidget#671fa@Offset(429.5, 214.0), RenderAnimatedOpacity#47fc8@Offset(429.5, 214.0), _RenderColoredBox#d443c@Offset(429.5, 214.0), _RenderSnapshotWidget#ea83c@Offset(429.5, 214.0), RenderAnimatedOpacity#d29cf@Offset(429.5, 214.0), RenderIgnorePointer#09d15@Offset(429.5, 214.0), _RenderSnapshotWidget#f5eed@Offset(429.5, 214.0), RenderAnimatedOpacity#baad4@Offset(429.5, 214.0), RenderRepaintBoundary#0af55@Offset(429.5, 214.0), RenderSemanticsAnnotations#03950@Offset(429.5, 214.0), RenderOffstage#48be5@Offset(429.5, 214.0), RenderSemanticsAnnotations#4de27@Offset(429.5, 214.0), _RenderTheater#ad78e@Offset(429.5, 214.0), RenderAbsorbPointer#7e802@Offset(429.5, 214.0), RenderPointerListener#187b7@Offset(429.5, 214.0), RenderSemanticsAnnotations#7f5dc@Offset(429.5, 214.0), RenderSemanticsAnnotations#17ec7@Offset(429.5, 214.0), RenderSemanticsAnnotations#dc317@Offset(429.5, 214.0), RenderSemanticsAnnotations#26eab@Offset(429.5, 214.0), RenderTapRegionSurface#ea758@Offset(429.5, 214.0), RenderSemanticsAnnotations#5b299@Offset(429.5, 214.0), RenderSemanticsAnnotations#778f5@Offset(429.5, 214.0), RenderRepaintBoundary#e0896@Offset(429.5, 214.0), HitTestEntry<HitTestTarget>#138fc(_ReusableRenderView#2d881), HitTestEntry<HitTestTarget>#42801(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2164:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1946:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1079:7)
+#3      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_journey_test.dart:80:20)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_journey_test.dart: recorded only: stop early and still get a report
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_journey_test.dart: discard leaves nothing behind
+
+Warning: A call to tap() with finder "Found 1 widget with text "Type": [
+  Text("Type", dependencies: [DefaultSelectionStyle, DefaultTextStyle, MediaQuery]),
+]" derived an Offset (Offset(189.5, 273.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderParagraph#07be8 relayoutBoundary=up26
+The hit test result at that offset is: HitTestResult(RenderPointerListener#57038@Offset(52.3, 19.0), RenderSemanticsAnnotations#1a203@Offset(52.3, 19.0), RenderMouseRegion#cf6ea@Offset(52.3, 19.0), RenderSemanticsAnnotations#dd3cb@Offset(52.3, 19.0), _RenderInkFeatures#d55a2@Offset(52.3, 19.0), RenderCustomPaint#41fb3@Offset(52.3, 19.0), RenderPhysicalShape#5f059@Offset(52.3, 19.0), RenderPositionedBox#500fa@Offset(52.3, 24.0), RenderSemanticsAnnotations#a7d25@Offset(52.3, 24.0), RenderWrap#fee4f@Offset(153.5, 24.0), RenderFlex#8b32c@Offset(153.5, 237.0), RenderPadding#634c9@Offset(169.5, 253.0), RenderSemanticsAnnotations#15b74@Offset(169.5, 253.0), _RenderInkFeatures#5e586@Offset(169.5, 253.0), RenderCustomPaint#a6112@Offset(169.5, 253.0), RenderPhysicalShape#fc48c@Offset(169.5, 253.0), RenderPadding#4bfe0@Offset(173.5, 257.0), RenderSemanticsAnnotations#146e8@Offset(173.5, 257.0), RenderRepaintBoundary#ea725@Offset(173.5, 257.0), RenderIndexedSemantics#fdf83@Offset(173.5, 257.0), RenderSliverList@(mainAxis: 257.0, crossAxis: 173.49882793426514), RenderSliverPadding@(mainAxis: 273.0, crossAxis: 189.49882793426514), RenderViewport#dcd6d@Offset(189.5, 273.0), RenderIgnorePointer#a3d1f@Offset(189.5, 273.0), RenderSemanticsAnnotations#f4f21@Offset(189.5, 273.0), RenderPointerListener#71b34@Offset(189.5, 273.0), RenderSemanticsGestureHandler#4a307@Offset(189.5, 273.0), RenderPointerListener#86d26@Offset(189.5, 273.0), _RenderScrollSemantics#76d98@Offset(189.5, 273.0), RenderClipRect#3e098@Offset(189.5, 273.0), RenderConstrainedBox#4e8db@Offset(189.5, 273.0), RenderPositionedBox#5613c@Offset(189.5, 273.0), RenderCustomMultiChildLayoutBox#59e8a@Offset(189.5, 273.0), _RenderInkFeatures#52e98@Offset(189.5, 273.0), RenderPhysicalModel#5bb0d@Offset(189.5, 273.0), RenderSemanticsAnnotations#948d8@Offset(189.5, 273.0), RenderRepaintBoundary#d82eb@Offset(189.5, 273.0), RenderIgnorePointer#a2e85@Offset(189.5, 273.0), _RenderSnapshotWidget#cec80@Offset(189.5, 273.0), RenderAnimatedOpacity#fd9e9@Offset(189.5, 273.0), _RenderSnapshotWidget#69afd@Offset(189.5, 273.0), RenderAnimatedOpacity#51f64@Offset(189.5, 273.0), _RenderColoredBox#d7950@Offset(189.5, 273.0), _RenderSnapshotWidget#c18cb@Offset(189.5, 273.0), RenderAnimatedOpacity#18490@Offset(189.5, 273.0), RenderIgnorePointer#5e3f7@Offset(189.5, 273.0), _RenderSnapshotWidget#9f4f9@Offset(189.5, 273.0), RenderAnimatedOpacity#8fb25@Offset(189.5, 273.0), RenderRepaintBoundary#52ff8@Offset(189.5, 273.0), RenderSemanticsAnnotations#7a87e@Offset(189.5, 273.0), RenderOffstage#b16c1@Offset(189.5, 273.0), RenderSemanticsAnnotations#6afb6@Offset(189.5, 273.0), _RenderTheater#fa864@Offset(189.5, 273.0), RenderAbsorbPointer#4c84d@Offset(189.5, 273.0), RenderPointerListener#b667a@Offset(189.5, 273.0), RenderSemanticsAnnotations#6edde@Offset(189.5, 273.0), RenderSemanticsAnnotations#1d6ac@Offset(189.5, 273.0), RenderSemanticsAnnotations#c2db0@Offset(189.5, 273.0), RenderSemanticsAnnotations#6467f@Offset(189.5, 273.0), RenderTapRegionSurface#417a1@Offset(189.5, 273.0), RenderSemanticsAnnotations#65105@Offset(189.5, 273.0), RenderSemanticsAnnotations#90e07@Offset(189.5, 273.0), RenderRepaintBoundary#d7346@Offset(189.5, 273.0), HitTestEntry<HitTestTarget>#9389c(_ReusableRenderView#2d881), HitTestEntry<HitTestTarget>#11b5e(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2164:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1946:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1079:7)
+#3      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_journey_test.dart:160:18)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_journey_test.dart: no microphone permission is explained
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_journey_test.dart: failed feedback can be tried again
+
+Warning: A call to tap() with finder "Found 1 widget with text "Type": [
+  Text("Type", dependencies: [DefaultSelectionStyle, DefaultTextStyle, MediaQuery]),
+]" derived an Offset (Offset(189.5, 273.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderParagraph#9464e relayoutBoundary=up26
+The hit test result at that offset is: HitTestResult(RenderPointerListener#5f9f3@Offset(52.3, 19.0), RenderSemanticsAnnotations#140dd@Offset(52.3, 19.0), RenderMouseRegion#0e78f@Offset(52.3, 19.0), RenderSemanticsAnnotations#61508@Offset(52.3, 19.0), _RenderInkFeatures#72341@Offset(52.3, 19.0), RenderCustomPaint#0ec76@Offset(52.3, 19.0), RenderPhysicalShape#b189b@Offset(52.3, 19.0), RenderPositionedBox#00d1e@Offset(52.3, 24.0), RenderSemanticsAnnotations#dc2d5@Offset(52.3, 24.0), RenderWrap#1260a@Offset(153.5, 24.0), RenderFlex#534a5@Offset(153.5, 237.0), RenderPadding#f1550@Offset(169.5, 253.0), RenderSemanticsAnnotations#ea287@Offset(169.5, 253.0), _RenderInkFeatures#396f5@Offset(169.5, 253.0), RenderCustomPaint#58082@Offset(169.5, 253.0), RenderPhysicalShape#c7b35@Offset(169.5, 253.0), RenderPadding#7e2c7@Offset(173.5, 257.0), RenderSemanticsAnnotations#c4d58@Offset(173.5, 257.0), RenderRepaintBoundary#ac4a4@Offset(173.5, 257.0), RenderIndexedSemantics#2cdc9@Offset(173.5, 257.0), RenderSliverList@(mainAxis: 257.0, crossAxis: 173.49882793426514), RenderSliverPadding@(mainAxis: 273.0, crossAxis: 189.49882793426514), RenderViewport#f1901@Offset(189.5, 273.0), RenderIgnorePointer#85370@Offset(189.5, 273.0), RenderSemanticsAnnotations#a2bd6@Offset(189.5, 273.0), RenderPointerListener#1e2e4@Offset(189.5, 273.0), RenderSemanticsGestureHandler#688ab@Offset(189.5, 273.0), RenderPointerListener#18ecf@Offset(189.5, 273.0), _RenderScrollSemantics#fb4c8@Offset(189.5, 273.0), RenderClipRect#1afd2@Offset(189.5, 273.0), RenderConstrainedBox#84b37@Offset(189.5, 273.0), RenderPositionedBox#7588e@Offset(189.5, 273.0), RenderCustomMultiChildLayoutBox#527ec@Offset(189.5, 273.0), _RenderInkFeatures#f8c99@Offset(189.5, 273.0), RenderPhysicalModel#314c5@Offset(189.5, 273.0), RenderSemanticsAnnotations#e6d24@Offset(189.5, 273.0), RenderRepaintBoundary#5df52@Offset(189.5, 273.0), RenderIgnorePointer#3884a@Offset(189.5, 273.0), _RenderSnapshotWidget#47e84@Offset(189.5, 273.0), RenderAnimatedOpacity#86028@Offset(189.5, 273.0), _RenderSnapshotWidget#3d1fa@Offset(189.5, 273.0), RenderAnimatedOpacity#d982a@Offset(189.5, 273.0), _RenderColoredBox#94890@Offset(189.5, 273.0), _RenderSnapshotWidget#e8f40@Offset(189.5, 273.0), RenderAnimatedOpacity#75710@Offset(189.5, 273.0), RenderIgnorePointer#c0179@Offset(189.5, 273.0), _RenderSnapshotWidget#734ce@Offset(189.5, 273.0), RenderAnimatedOpacity#0bd68@Offset(189.5, 273.0), RenderRepaintBoundary#0e8ca@Offset(189.5, 273.0), RenderSemanticsAnnotations#63e98@Offset(189.5, 273.0), RenderOffstage#ee411@Offset(189.5, 273.0), RenderSemanticsAnnotations#9a00d@Offset(189.5, 273.0), _RenderTheater#ea2a9@Offset(189.5, 273.0), RenderAbsorbPointer#21169@Offset(189.5, 273.0), RenderPointerListener#18d87@Offset(189.5, 273.0), RenderSemanticsAnnotations#74fbd@Offset(189.5, 273.0), RenderSemanticsAnnotations#620d7@Offset(189.5, 273.0), RenderSemanticsAnnotations#c7b7c@Offset(189.5, 273.0), RenderSemanticsAnnotations#ae033@Offset(189.5, 273.0), RenderTapRegionSurface#546c6@Offset(189.5, 273.0), RenderSemanticsAnnotations#332a0@Offset(189.5, 273.0), RenderSemanticsAnnotations#f8ada@Offset(189.5, 273.0), RenderRepaintBoundary#aa390@Offset(189.5, 273.0), HitTestEntry<HitTestTarget>#066a7(_ReusableRenderView#2d881), HitTestEntry<HitTestTarget>#6d516(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2164:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1946:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1079:7)
+#3      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_journey_test.dart:185:18)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/dictation_test.dart: capitals, commas and spaces do not count, letters do
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/dictation_test.dart: marks exactly the missed letters
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/dictation_test.dart: says what was mixed up
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/dictation_test.dart: only short sentences without numbers
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/dictation_test.dart: word and sentence take turns after a right answer
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/dictation_test.dart: with the deck takes met words, some as sentences, and brings them back
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/dictation_test.dart: with the deck leaves out corrections, numbers and long texts
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/screens_fit_test.dart: fits: 360x640 1.0 both
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/audio_player_test.dart: a recording can be heard again once it has ended
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/writing_test.dart: sixteen of each, with phrases and a sample of the right length
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/writing_test.dart: the first five kept their places, which unfinished mocks remember
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/day_plan_test.dart: fits the minutes, never empty, three at most
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/day_plan_test.dart: what was left longest comes first
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/day_plan_test.dart: ticking something off does not change the plan
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/day_plan_test.dart: exam tasks lead when they are due
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/day_plan_test.dart: the weaker skill, but not three times running
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/day_plan_test.dart: from what was logged a new learner gets one exercise and nothing impossible
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/day_plan_test.dart: from what was logged mistakes come, get done and stay ticked
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/day_plan_test.dart: from what was logged mistakes made today are for tomorrow's plan
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/day_plan_test.dart: from what was logged sentences only once tried; five make a sitting
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/day_plan_test.dart: from what was logged today's listening is ticked and does not swap to reading
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/day_plan_test.dart: from what was logged today's work stays ticked one time zone further west
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/day_plan_test.dart: from what was logged an old exercise done again today is ticked, not swapped
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/day_plan_test.dart: from what was logged near the exam a letter and a speaking exam are asked for
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/align_test.dart: normalize strips punctuation and case
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/align_test.dart: perfect match
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/align_test.dart: one wrong word
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/align_test.dart: empty heard = 0
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/align_test.dart: order matters (LCS, not bag of words)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_journey_test.dart: pair a phone, see it work, unpair ("en")
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_journey_test.dart:77:25)
+<asynchronous suspension>
+#7      _AsyncCompleter.complete (dart:async/future_impl.dart:96:3)
+<asynchronous suspension>
+#8      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_journey_test.dart:75:7)
+<asynchronous suspension>
+#9      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#10     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+#11     StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/screens_fit_test.dart: fits: 360x640 1.3 both
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_journey_test.dart: pair a phone, see it work, unpair ("both")
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_journey_test.dart:77:25)
+<asynchronous suspension>
+#7      _AsyncCompleter.complete (dart:async/future_impl.dart:96:3)
+<asynchronous suspension>
+#8      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_journey_test.dart:75:7)
+<asynchronous suspension>
+#9      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#10     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+#11     StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_journey_test.dart: an old pairing says what to do ("en")
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_journey_test.dart: an old pairing says what to do ("et")
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_journey_test.dart: an exam recorded away from home becomes text later
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_journey_test.dart: mistakes: profile, drills, dismiss (en)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_journey_test.dart: listening: hear twice, answer, read (en)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_journey_test.dart: mission: phrases, rehearsal, for real (en)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/screens_fit_test.dart: fits: 360x640 2.0 both
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_journey_test.dart: practice on the home screen (en)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_journey_test.dart: mistakes: profile, drills, dismiss (both)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_journey_test.dart: listening: hear twice, answer, read (both)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_journey_test.dart: mission: phrases, rehearsal, for real (both)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_journey_test.dart: practice on the home screen (both)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/screens_fit_test.dart: fits: 360x640 2.0 en
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_journey_test.dart: mistakes: profile, drills, dismiss (et)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_journey_test.dart: listening: hear twice, answer, read (et)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_journey_test.dart: mission: phrases, rehearsal, for real (et)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_journey_test.dart: practice on the home screen (et)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_journey_test.dart: reading: answer, then look words up (both)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_journey_test.dart: reading: answer, then look words up (et)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_journey_test.dart: reading: answer, then look words up (en)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/screens_fit_test.dart: fits: 360x640 2.0 et
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_journey_test.dart: a new exercise is written, checked and opened
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_journey_test.dart: a voice that does not answer is no dead end
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_journey_test.dart: a wrong answer can be called right, or no mistake at all
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_journey_test.dart: what could not be said goes into the deck
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_journey_test.dart: a word Rada has already is asked for, not added again
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_journey_test.dart: the offline voice: download, failure, removal
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/reminder_test.dart: two weeks of evenings, then quiet
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/reminder_test.dart: not today once the goal is met or the hour has passed
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/reminder_test.dart: stays at seven across a clock change
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/reminder_test.dart: time settings
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/reminder_test.dart: the message states facts and stays short
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/dates_test.dart: addDays always lands on midnight, across both clock changes
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/dates_test.dart: daysBetween counts calendar days
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/dates_test.dart: streak does not lose a day when clocks go forward
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/dates_test.dart: ISO weeks
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/language_help_test.dart: grammar whole sentences, and an emoji does not shift them
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/language_help_test.dart: grammar a word to leave out, and two sentences joined
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/language_help_test.dart: grammar nonsense positions are ignored
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/language_help_test.dart: grammar a server error is an error, not "no mistakes"
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/language_help_test.dart: a translation is fetched once
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/language_help_test.dart: the word and the sentence under a finger
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/language_help_test.dart: Claude the text after a thinking block
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/language_help_test.dart: Claude declined or empty is an error the learner sees
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/language_help_test.dart: Claude an old saved default moves on, a chosen model stays
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/language_help_test.dart: voices ahead of time each once, two at a time, with progress
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/language_help_test.dart: voices ahead of time stops asking when the service is down
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/language_help_test.dart: voices ahead of time a new list replaces the old one
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/forms_test.dart: inflected words have their forms
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/forms_test.dart: right answers come back later and later, a wrong one tomorrow
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/forms_test.dart: with the deck only words met in the deck, wrong ones again tomorrow
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/screens_fit_test.dart: fits: 800x600 1.0 both
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/forms_test.dart: with the deck drill, card and list (en)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/forms_test.dart: with the deck drill, card and list (both)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/screens_fit_test.dart: fits: 1400x900 1.0 en
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/forms_test.dart: with the deck drill, card and list (et)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/common_words_journey_test.dart: words bar, word list and a tapped word (en)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/common_words_journey_test.dart: a pace for the exam, and a word Rada has already (en)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/day_journey_test.dart: reminder: refused, allowed, goal met, off (en)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/common_words_journey_test.dart: words bar, word list and a tapped word (both)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/common_words_journey_test.dart: a pace for the exam, and a word Rada has already (both)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/day_journey_test.dart: reminder: refused, allowed, goal met, off (both)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/common_words_journey_test.dart: words bar, word list and a tapped word (et)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/common_words_journey_test.dart: a pace for the exam, and a word Rada has already (et)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/day_journey_test.dart: reminder: refused, allowed, goal met, off (et)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_pace_test.dart: the dates today counts what is left of today
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_pace_test.dart: the dates no new words, no date
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_pace_test.dart: the dates over the clock change
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_pace_test.dart: the exam needed a day, keeping to it is enough
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_pace_test.dart: the exam on pace
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_pace_test.dart: the exam a faster pace would do
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_pace_test.dart: the exam too many for B1: a pace for A2, if that one is sensible
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_pace_test.dart: the exam never fewer than the learner chose
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_pace_test.dart: the exam too close, over, or nothing left
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_pace_test.dart: the deck what is left goes down with every new word
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/day_journey_test.dart: menu bar follows the day and can be switched off
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_pace_test.dart: the deck a removed word, or one with an own card, is not counted
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_pace_test.dart: the deck a word asked for comes next, once, also with its forms and sentence
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_pace_test.dart: the deck asked for in this order, and before its chapter is open
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_pace_test.dart: the deck asking syncs to the other device
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_pace_test.dart:138:27)
+#7      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:25)
+<asynchronous suspension>
+#8      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#9      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_pace_test.dart: the deck a card that was answered is no longer waiting or next
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/day_journey_test.dart: milestones and last week from the home screen
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/contrast_test.dart: Vaikus: every text colour can be read on the page and on cards
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/contrast_test.dart: Vaikus (tume): every text colour can be read on the page and on cards
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/contrast_test.dart: Põhjavalgus: every text colour can be read on the page and on cards
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/day_journey_test.dart: sharing hands over a picture; a failure is explained
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/secret_store_test.dart: without a store everything stays as it was
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/secret_store_test.dart: only secrets go to the store
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/secret_store_test.dart: speech settings and the Mac pairing use it
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/secret_store_test.dart: an unreadable store means entering the key again, not a crash
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/secret_store_test.dart: moving: kept until the store has it
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/secret_store_test.dart: after moving, the key is gone from the database file
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/secret_store_test.dart:115:20)
+<asynchronous suspension>
+#6      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#7      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#8      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: kinds of mistakes Mul on kaks raamatud. → Mul on kaks raamatut.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: kinds of mistakes Ostsin viis suur õun. → Ostsin viis suurt õuna.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: kinds of mistakes Ma olen 25 aasta vana. → Ma olen 25 aastat vana.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: kinds of mistakes Ma lähen kool. → Ma lähen kooli.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: kinds of mistakes Ma elan Tallinn. → Ma elan Tallinnas.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: kinds of mistakes Ma nägin sina. → Ma nägin sind.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: kinds of mistakes Ma läheb koju. → Ma lähen koju.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: kinds of mistakes Nad elab siin. → Nad elavad siin.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: kinds of mistakes Ma pean minna koju. → Ma pean minema koju.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: kinds of mistakes Ma tahan magama. → Ma tahan magada.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: kinds of mistakes Ma ei lähen tööle. → Ma ei lähe tööle.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: kinds of mistakes Homme ma lähen tööle. → Homme lähen ma tööle.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: kinds of mistakes Ma arvan see on hea. → Ma arvan, et see on hea.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: kinds of mistakes Ma võtan bussi koju. → Ma sõidan bussi koju.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: kinds of mistakes Ma lähen tööle ja siis koju → Ma lähen tööle, ja siis koju.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: kinds of mistakes ma elan siin → Ma elan siin.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: kinds of mistakes Kohtume kell kuus õhtu. → Kohtume kell kuus õhtul.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: kinds of mistakes the reason decides where the words cannot
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: drills a gap keeps the punctuation around it
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: drills a gap at the start and at the end
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: drills an extra word means writing the sentence again
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: drills words to order never start in the right order
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: drills one word cannot be put in order
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: drills capitals and commas do not count
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: drills right answers come back later each time, a wrong one tomorrow
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: collecting mistakes once, however often it is found, and never after it was removed
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: collecting mistakes an answer keeps the kind and moves the date
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: collecting mistakes a card in the deck is not drilled twice
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: collecting mistakes letters, exams and cards from before are taken over once
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: listening built-in exercises are complete
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: listening built-in reading exercises are complete, answers not in one place
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: listening a written reading text: paragraphs, checks, wrong shapes
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: listening a written exercise is read, mixed and kept whole
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: listening unusable replies are refused
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: listening questions the model answers differently itself are dropped
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: listening a second try after a bad reply, none after a dead connection
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: listening answers count for the week, an unopened exercise does not
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/practice_test.dart: missions: rehearsed, done, own, and the milestone
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/vocab_repo_test.dart: day one: ten words from chapter 1 only
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/vocab_repo_test.dart: the daily limit counts words started today, not answers
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/vocab_repo_test.dart: finishing a chapter opens the next one
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/vocab_repo_test.dart: due cards come before new ones, even with new cards off
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/vocab_repo_test.dart: undo restores the card and forgets the answer
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/vocab_repo_test.dart: a relaunch never resets progress, edits or removals
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_exam_test.dart: task bank is complete
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/vocab_repo_test.dart: the same correction is one card, first in line
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_exam_test.dart: task bank draws two different cards and nothing from last time
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_exam_test.dart: exam runs both tasks in order and keeps every answer
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_exam_test.dart: exam slow answers cannot eat the discussion or the second card
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_exam_test.dart: exam at zero you may finish your sentence, then it moves on
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_exam_test.dart: exam typed text counts when time runs out
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_exam_test.dart: exam speech costs time, waiting for the model does not
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_exam_test.dart: exam the clock stands still while the app is in the background
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_exam_test.dart: exam repeat plays the question again and restarts the recording
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_exam_test.dart: exam without Whisper: recordings only, scripted partner
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_exam_test.dart: exam a failing partner, transcript or microphone never stops the exam
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_exam_test.dart: exam no sound: the text is shown and the exam goes on
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_exam_test.dart: exam ending early keeps the answers so far
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_exam_test.dart: exam leaving at any moment switches the microphone off
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_exam_test.dart: exam ending before any answer leaves nothing to report
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_exam_test.dart: exam the partner hears the talk so far, starting with the learner
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_exam_test.dart: report is stored, found again, and updated in place
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_exam_test.dart: report the model is told what it cannot know
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/speaking_exam_test.dart: report a score is removed even if the model adds one
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/progress_test.dart: weeks start on Monday, also across the clock change
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/progress_test.dart: running totals include what came before
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/progress_test.dart: clarity: weekly mean with gaps, and a change only with enough
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/progress_test.dart: duration
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/progress_test.dart: the word history ends where the deck stands
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_plan_test.dart: official dates exams on Sundays, deadlines on the first, consultations between
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_plan_test.dart: official dates registration: not yet, open, last days, closed, done
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_plan_test.dart: official dates no deadline is claimed for a date that is not official
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_plan_test.dart: official dates reminders stop once registered, and never lie in the past
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_plan_test.dart: final 60 days phases by days left
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_plan_test.dart: final 60 days advice needs both sections and follows 45 and 60
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_plan_test.dart: answer keys the booklet is a complete paper: 30 and 33 questions
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_plan_test.dart: answer keys sample tasks keep their printed numbers
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_plan_test.dart: answer keys any accepted wording counts, spelling of numbers too
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_plan_test.dart: saved an official date brings its own deadline and consultation
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_plan_test.dart: saved registered: kept for a later exam, taken back after a slip
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_plan_test.dart: saved registered on another device shows here as well
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_plan_test.dart: saved Harno answers are there, but your own key wins
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/exam_plan_test.dart: saved a full mock survives saving and counts once finished
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/srs_test.dart: a new card answered Good twice graduates to day spacing
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/srs_test.dart: better answers never come back sooner
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/srs_test.dart: a card due tonight is due all day; tomorrow is not
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/srs_test.dart: interval labels
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/study_minutes_test.dart: listening: the night does not count, nor the first try twice
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_link_test.dart: after pairing the key never travels again
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_link_test.dart: a recorded request does not work a second time
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_link_test.dart: a kept-back request expires, also when the Mac restarts
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_link_test.dart: many requests at once each get their own answer
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_link_test.dart: a changed request is refused
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_link_test.dart: sound changed on the way is not written down
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_link_test.dart: passing on the proof of the real Mac gains nothing
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_link_test.dart: a forged answer is not shown to the learner
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_link_test.dart: a false "not paired" does not end the pairing
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_link_test.dart: strangers are refused before their sound is read
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/study_minutes_test.dart: reading: the night does not count, nor the first try twice
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_link_test.dart: a silent caller is cut off, a slow phone is not
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_link_test.dart: versions up to 0.10.1 old phone, new Mac: its old pairing is over, and says so
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_link_test.dart: versions up to 0.10.1 old phone, new Mac: pairing sends no key, the Mac explains
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_link_test.dart: versions up to 0.10.1 new phone, old pairing: nothing is sent, and it says so
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_link_test.dart: versions up to 0.10.1 new phone, old Mac: no code is spent, and it says so
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_link_test.dart: versions up to 0.10.1 pairing again replaces the old entry
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_link_test.dart: versions up to 0.10.1 the new messages come in both languages
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/study_minutes_test.dart: drill and word forms: the night does not count
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart: an edit survives a later review elsewhere (Mac first)
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart:26:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/study_minutes_test.dart: full mock writing: the night does not count
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart: a removed word stays removed after a later review (Mac first)
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart:26:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart: a review survives a later edit elsewhere (Mac first)
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart:26:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/study_minutes_test.dart: course: the minutes are kept when the app goes out of sight
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart: of two edits and two reviews the later ones win (Mac first)
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart:26:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart: changes within the same second still converge (Mac first)
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart:26:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/seed_test.dart: every chapter has a title, a link and starter words
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart: an undone answer stays undone, even after an edit (Mac first)
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart:26:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart: an edit survives a later review elsewhere (phone first)
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart:26:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/catch_up_test.dart: the rules a portion fits the learner
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/catch_up_test.dart: the rules a little more than a portion is no pile
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/catch_up_test.dart: the rules days
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/catch_up_test.dart: the rules checks fill up one day after another
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart: a removed word stays removed after a later review (phone first)
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart:26:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/catch_up_test.dart: after a break up to one and a half portions nothing changes
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/catch_up_test.dart: after a break a portion a day, shakiest first, no new words
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart: a review survives a later edit elsewhere (phone first)
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart:26:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/catch_up_test.dart: after a break the portion holds during the day
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart: of two edits and two reviews the later ones win (phone first)
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart:26:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/catch_up_test.dart: after a break forgotten words of today stay, beyond the portion
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/catch_up_test.dart: after a break everything at once: caught up, new words tomorrow
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart: changes within the same second still converge (phone first)
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart:26:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/catch_up_test.dart: after a break new words begun today do not tip a normal day over
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart: an undone answer stays undone, even after an edit (phone first)
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart:26:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart: undo takes back the answer, not an edit made since
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart:26:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart: a second change within the second is not lost to the first
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart:26:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart: a removed correction added again starts afresh everywhere
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart:26:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/catch_up_test.dart: after a break the number of days is about right
+200 words: told 4, took 3
+400 words: told 10, took 10
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart: the same correction added on both devices keeps its reviews
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart:26:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart: an edit made while a sync runs keeps the review it brings
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart:26:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/journey_test.dart: home shows the day on phone in "en"
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/journey_test.dart: home shows the day on phone in "both"
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/journey_test.dart: home shows the day on phone in "et"
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/journey_test.dart: home shows the day on desktop in "en"
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/journey_test.dart: home shows the day on desktop in "both"
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/journey_test.dart: home shows the day on desktop in "et"
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart: any mix of changes and syncs ends the same everywhere
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart:26:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart: a server without the new columns takes words as before, first into an empty table
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart:26:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart: a server without the new columns keeps the old rule: the later row wins as a whole
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart:26:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart: a server without the new columns works by parts once schema.sql has been run
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart:26:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart: a phone still on 0.10.1 has its later edit taken over, over the older dates
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart:26:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart: a phone still on 0.10.1 has its later answer and undo taken over
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart:26:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart: a phone still on 0.10.1 cannot overwrite a newer edit with a row sent too late
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart:26:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/journey_test.dart: home → words → full session → quest done
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart: import takes the newer text and the newer review from either side
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart:26:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart: import a file does not bring a removed word back
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart:26:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/journey_test.dart: keyboard review with undo; no sound is explained
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart: import a file from 0.10.1 counts as a whole
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/word_merge_test.dart:26:19)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      Zone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:620:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/journey_test.dart: add, find and remove a word
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/journey_test.dart: a tutor correction becomes a "fix this" card
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/undo_and_time_test.dart: undo an exercise comes back with its answers
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_test.dart: is off until it is switched on, and stays on after a restart
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_test.dart: speech and chat go through, and the sound is deleted
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_test.dart: a code works once, for ten minutes, with five tries
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_test.dart: strangers and web pages get nothing
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_test.dart: odd requests are refused without harm
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_test.dart: removing on either side ends it
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_test.dart: pairing the same phone again replaces it
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_test.dart: a new address is found again and remembered
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_test.dart: a restarted Mac is found in the middle of a session
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_test.dart: an impostor is not even asked
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_test.dart: a Whisper failure is reported as that, not as a lost Mac
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_test.dart: the broadcast finds the Mac by name
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_test.dart: settings: a paired phone uses the Mac unless told otherwise
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/hub_test.dart: addresses as people type them
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/undo_and_time_test.dart: undo a mission comes back with its reports
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/undo_and_time_test.dart: a tap beside the word window asks before the text goes
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/work_kept_test.dart: full mock: the letters are there after the app was closed
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/undo_and_time_test.dart: study time a conversation counts its minutes, not its replies
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/work_kept_test.dart: mock section: the answers are there after the app was closed
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/work_kept_test.dart: listening: going back asks before answers are lost
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/undo_and_time_test.dart: study time reading aloud counts its minutes, not its sentences
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/work_kept_test.dart: reading: going back asks before answers are lost
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/readiness_test.dart: finishing the course is not a pass prediction
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/readiness_test.dart: averages the last two per section, then across sections
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/work_kept_test.dart: mission: going back asks before a note is lost, and one report stays one
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/work_kept_test.dart: drill: two quick taps go one on; leaving keeps the minutes
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/work_kept_test.dart: forms: two quick taps go one on; leaving keeps the minutes, not the tick
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/final_journey_test.dart: final 60 days on the home screen (en)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/work_kept_test.dart: settings: two quick taps on Save do not close the app too
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/work_kept_test.dart: full mock: speaking stopped after the warm-up is not done
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/final_journey_test.dart: grammar check and translation (en)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/work_kept_test.dart: full mock: the time shown is the time the clock gives
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/work_kept_test.dart: a paper that was only left out has not been done before
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/work_kept_test.dart: just under 45 or 60 is not rounded up onto the line
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/final_journey_test.dart: a full mock from start to finish (en)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/work_kept_test.dart: a tapped word that is sent away says so, also when the sentence is known
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/final_journey_test.dart: final 60 days on the home screen (both)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/work_kept_test.dart: mission: a translation of what has been changed since is not used
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/work_kept_test.dart: questions: a screen reader hears what was picked and what was right
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/work_kept_test.dart: words and review: every control has a name
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/final_journey_test.dart: grammar check and translation (both)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/work_kept_test.dart: drill and forms: right and wrong are more than a colour
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/work_kept_test.dart: readiness names the section in English
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/work_kept_test.dart: mission in Estonian only: no English line
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/study_clock_test.dart: reading quietly counts, walking away does not
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/study_clock_test.dart: nobody asked in between: the gap is still found
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/study_clock_test.dart: hidden: silence stops at once, sound goes on
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/study_clock_test.dart: a clock set back never takes minutes away
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/study_clock_test.dart: limits share out the official section times
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/final_journey_test.dart: a full mock from start to finish (both)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/final_journey_test.dart: final 60 days on the home screen (et)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/final_journey_test.dart: grammar check and translation (et)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/final_journey_test.dart: a full mock from start to finish (et)
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/final_journey_test.dart: choosing an official exam plans its reminders
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/final_journey_test.dart: the sheet through 2027: open, closed, none left
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/final_journey_test.dart: the card of the March exam, from December to February
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/final_journey_test.dart: the registration deadline sits in the Mac menu bar
+✅ /home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/final_journey_test.dart: vault on a phone and on a Mac
+WARNING (drift): It looks like you've created the database class RadaDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$RadaDb (package:rada/data/db.g.dart:6431:31)
+#4      new RadaDb (package:rada/data/db.dart:163:9)
+#5      seededDb (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/support/helpers.dart:18:14)
+#6      AutomatedTestWidgetsFlutterBinding.runAsync.<anonymous closure> (package:flutter_test/src/binding.dart:2416:17)
+#7      Zone.run (dart:async/zone.dart:434:27)
+#8      AutomatedTestWidgetsFlutterBinding.runAsync (package:flutter_test/src/binding.dart:2412:26)
+#9      WidgetTester.runAsync (package:flutter_test/src/widget_tester.dart:838:17)
+#10     main.start (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/final_journey_test.dart:54:24)
+#11     main.<anonymous closure> (file:///home/runner/work/Estonian-B1-EXam-Prep/Estonian-B1-EXam-Prep/test/final_journey_test.dart:384:13)
+<asynchronous suspension>
+#12     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#13     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+#14     StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+::endgroup::
+
+🎉 501 tests passed, 1 skipped.
+===== EXIT STATUS: 0
