@@ -107,6 +107,15 @@ class VocabRepo {
         ]))
       .get();
 
+  /// Words reviewed at least once: a few hundred instead of the whole deck.
+  Future<List<VocabItem>> met() => (_db.select(_db.vocabItems)
+        ..where((v) => v.deleted.equals(false) & v.fsrsState.isNotValue('new'))
+        ..orderBy([
+          (v) => OrderingTerm.asc(v.chapterId),
+          (v) => OrderingTerm.asc(v.rowId),
+        ]))
+      .get();
+
   /// Starter cards open up with the course: finished chapters + current one.
   /// Common words fill what is left of the day's new ones.
   Future<Set<String>> _openChapters() async {

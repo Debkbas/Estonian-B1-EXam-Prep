@@ -1,0 +1,161 @@
+# Which form a verb asks for: verb<TAB>question<TAB>sentence with the {answer}<TAB>given word<TAB>English
+# "/" between two answers that are both right; "verb=deck word=meaning" for a verb that is not in the deck itself.
+armastama	keda?	Ma armastan oma {venda}.	vend	I love my brother.
+ootama	mida?	Me ootame {bussi}.	buss	We are waiting for the bus.
+aitama	keda?	Ma aitan homme {sõpra}.	sõber	I am helping a friend tomorrow.
+vaatama	mida?	Õhtul vaatame {filmi}.	film	In the evening we are watching a film.
+kuulama	mida?	Bussis kuulan {muusikat}.	muusika	On the bus I listen to music.
+õppima	mida?	Ma õpin eesti {keelt}.	keel	I am learning Estonian.
+otsima	mida?	Mu õde otsib {tööd}.	töö	My sister is looking for work.
+mängima	mida?	Mu vend mängib {jalgpalli}.	jalgpall	My brother plays football.
+kartma	keda?	Laps kardab {koera}.	koer	The child is afraid of the dog.
+vajama	mida?	Ta on väsinud ja vajab {puhkust}.	puhkus	He is tired and needs a holiday.
+kasutama	mida?	Tööl kasutan {arvutit}.	arvuti	At work I use a computer.
+külastama	mida?	Homme külastame {muuseumi}.	muuseum	Tomorrow we are visiting a museum.
+toetama	keda?	Naine toetab oma {meest}.	mees	The woman supports her husband.
+usaldama	keda?	Ma usaldan oma {arsti}.	arst	I trust my doctor.
+tänama	keda?	Me täname {õpetajat}.	õpetaja	We thank the teacher.
+juhtima	mida?	Mu ema juhib {autot}.	auto	My mother drives a car.
+mäletama	keda?	Kas sa mäletad seda {tüdrukut}?	tüdruk	Do you remember this girl?
+kiitma	keda?	Ülemus kiitis {töötajat}.	töötaja	The boss praised the employee.
+harjutama	mida?	Laps harjutab uut {laulu}.	laul	The child is practising a new song.
+vihkama	mida?	Ta vihkab {talve}.	talv	He hates winter.
+nautima	mida?	Vanaisa naudib {vaikust}.	vaikus	Grandfather enjoys the silence.
+vältima	mida?	Arst käskis {suhkrut} vältida.	suhkur	The doctor told me to avoid sugar.
+austama	keda?	Õpilased austavad {direktorit}.	direktor	The pupils respect the head teacher.
+jälgima	keda?	Arst jälgib {patsienti}.	patsient	The doctor is observing the patient.
+pildistama	mida?	Turist pildistab {kirikut}.	kirik	The tourist is photographing the church.
+teenindama	keda?	Müüja teenindab {klienti}.	klient	The shop assistant is serving a customer.
+häirima	keda?	Muusika häirib {naabrit}.	naaber	The music disturbs the neighbour.
+arutama	mida?	Täna arutame tähtsat {teemat}.	teema	Today we are discussing an important topic.
+mõjutama	mida?	Uni mõjutab {tervist}.	tervis	Sleep affects health.
+valvama	mida?	Koer valvab {aeda}.	aed	The dog guards the garden.
+helistama	kellele?	Ma helistan homme {arstile}.	arst	I will call the doctor tomorrow.
+ütlema	kellele?	Ütle {õpetajale}, et ma hilinen.	õpetaja	Tell the teacher that I will be late.
+kirjutama	kellele?	Ma kirjutan {sõbrale} kirja.	sõber	I am writing a letter to a friend.
+andma	kellele?	Anna palun {lapsele} vett.	laps	Please give the child some water.
+vastama	millele?	Palun vasta {küsimusele}.	küsimus	Please answer the question.
+meeldima	kellele?	Mu {õele} meeldib tantsida.	õde	My sister likes dancing.
+näitama	kellele?	Näita {sõbrale} pilti.	sõber	Show your friend the picture.
+kinkima	kellele?	Ma kingin {vennale} raamatu.	vend	I am giving my brother a book.
+soovitama	kellele?	Arst soovitas {patsiendile} puhkust.	patsient	The doctor recommended the patient a rest.
+mõtlema	millele?	Ära mõtle kogu aeg {tööle}!	töö	Don't think about work all the time!
+sõitma	kuhu?	Suvel sõidame {saarele}.	saar	In summer we are going to the island.
+kuuluma	kellele?	See auto kuulub {naabrile}.	naaber	This car belongs to the neighbour.
+seletama	kellele?	Õpetaja seletas {õpilasele} reeglit.	õpilane	The teacher explained the rule to the pupil.
+teatama	kellele?	Teata {ülemusele}, et oled haige.	ülemus	Let your boss know that you are ill.
+lootma	kellele?	Sa võid alati {vennale} loota.	vend	You can always rely on your brother.
+keskenduma	millele?	Nüüd pean ma keskenduma {eksamile}.	eksam	Now I have to concentrate on the exam.
+alla kirjutama	millele?	Palun kirjuta {lepingule} alla.	leping	Please sign the contract.
+vastu tulema	kellele?	Ma tulen {õele} jaama vastu.	õde	I will come to the station to meet my sister.
+reageerima	millele?	Kuidas ta reageeris {uudisele}?	uudis	How did she react to the news?
+lähenema	millele?	Rong läheneb {jaamale}.	jaam	The train is approaching the station.
+järgnema	millele?	{Kevadele} järgneb suvi.	kevad	Spring is followed by summer.
+naeratama	kellele?	Tüdruk naeratas {müüjale}.	müüja	The girl smiled at the shop assistant.
+valetama	kellele?	Ära valeta {emale}!	ema	Don't lie to your mother!
+andestama	kellele?	Ta andestas {mehele}.	mees	She forgave her husband.
+meenuma	kellele?	{Vanaemale} meenus üks vana lugu.	vanaema	Grandmother remembered an old story.
+panema	kuhu?	Pane raamat {riiulile}.	riiul	Put the book on the shelf.
+kutsuma	kuhu?	Ta kutsus mind {peole}.	pidu	She invited me to the party.
+küsima	kellelt?	Küsi {õpetajalt}, millal tund algab.	õpetaja	Ask the teacher when the lesson starts.
+saama	kellelt?	Ma sain {sõbralt} kirja.	sõber	I got a letter from a friend.
+ostma	kellelt?	Ostsin {naabrilt} vana jalgratta.	naaber	I bought an old bicycle from the neighbour.
+paluma	kellelt?	Poiss palus {isalt} abi.	isa	The boy asked his father for help.
+kuulma	kellelt?	Ma kuulsin seda {kolleegilt}.	kolleeg	I heard it from a colleague.
+tulema	kust?	Ma tulen {töölt} kell kuus.	töö	I come home from work at six.
+rääkima	kellest? millest?	Räägi mulle oma {perest}.	pere	Tell me about your family.
+arvama	millest?	Mida sa sellest {filmist} arvad?	film	What do you think of this film?
+aru saama	millest?	Ma ei saa {küsimusest} aru.	küsimus	I don't understand the question.
+osa võtma	millest?	Kõik võtsid {koosolekust} osa.	koosolek	Everyone took part in the meeting.
+huvituma=huvitama=to be interested	millest?	Ma huvitun {muusikast}.	muusika	I am interested in music.
+unistama	millest?	Ta unistab pikast {reisist}.	reis	She dreams of a long trip.
+sõltuma	millest?	Kõik sõltub {ilmast}.	ilm	Everything depends on the weather.
+loobuma	millest?	Isa loobus {kohvist}.	kohv	Father gave up coffee.
+hoolima	millest?	Nad hoolivad {loodusest}.	loodus	They care about nature.
+koosnema	millest?	Eksam koosneb neljast {osast}.	osa	The exam consists of four parts.
+erinema	millest?	Eesti keel erineb inglise {keelest}.	keel	Estonian differs from English.
+puudust tundma	millest?	Ma tunnen {kodust} puudust.	kodu	I miss home.
+väsima	millest?	Ma väsisin sellest {tööst}.	töö	I got tired of this work.
+lahkuma	kust?	Rong lahkus {jaamast} õigel ajal.	jaam	The train left the station on time.
+väljuma	kust?	Palun väljuge {bussist}.	buss	Please get off the bus.
+piisama	millest?	Kas {rahast} piisab?	raha	Is there enough money?
+lugu pidama	millest?	Ma pean sinu {arvamusest} lugu.	arvamus	I value your opinion.
+kinni pidama	millest?	Me peame {lepingust} kinni.	leping	We are keeping to the contract.
+keelduma	millest?	Vanaema keeldus {abist}.	abi	Grandmother refused help.
+pärinema	millest?	See sõna pärineb saksa {keelest}.	keel	This word comes from German.
+tulenema	millest?	Probleem tuleneb {veast}.	viga	The problem results from a mistake.
+osalema	millel?	Ma osalen homme {kursusel}.	kursus	I am taking part in the course tomorrow.
+põhinema	millel?	See film põhineb {raamatul}.	raamat	This film is based on a book.
+kahtlema	milles?	Kas sa kahtled minu {vastuses}?	vastus	Do you doubt my answer?
+pettuma	milles?	Ma pettusin selles {filmis}.	film	I was disappointed in this film.
+kohtuma	kellega?	Ma kohtun täna {sõbraga}.	sõber	I am meeting a friend today.
+tutvuma	kellega?	Eile tutvusin uue {naabriga}.	naaber	Yesterday I got to know the new neighbour.
+abielluma	kellega?	Mu õde abiellus {arstiga}.	arst	My sister married a doctor.
+maksma	millega?	Ma maksan {kaardiga}.	kaart	I am paying by card.
+lõikama	millega?	Ta lõikab leiba {noaga}.	nuga	He is cutting bread with a knife.
+pesema	millega?	Pese käsi {seebiga}.	seep	Wash your hands with soap.
+tegelema	millega?	Mu vend tegeleb {spordiga}.	sport	My brother does sport.
+harjuma	millega?	Ma harjusin uue {korteriga}.	korter	I got used to the new flat.
+rahul olema	millega?	Ma olen {tulemusega} rahul.	tulemus	I am satisfied with the result.
+nõus olema	millega?	Me oleme selle {plaaniga} nõus.	plaan	We agree with this plan.
+nõustuma	millega?	Ma nõustun sinu {arvamusega}.	arvamus	I agree with your opinion.
+kokku leppima	kellega?	Leppisin {arstiga} aja kokku.	arst	I made an appointment with the doctor.
+alustama	millega?	Alustame {tunniga} kell üheksa.	tund	We start the lesson at nine.
+jätkama	millega?	Pärast lõunat jätkame {tööga}.	töö	After lunch we continue with the work.
+suhtlema	kellega?	Ma suhtlen iga päev {kolleegiga}.	kolleeg	I talk to a colleague every day.
+tülitsema	kellega?	Poiss tülitses {vennaga}.	vend	The boy quarrelled with his brother.
+vaidlema	kellega?	Ära vaidle {ülemusega}!	ülemus	Don't argue with your boss!
+arvestama	millega?	Matkal peab {ilmaga} arvestama.	ilm	On a hike you have to take the weather into account.
+hakkama saama	millega?	Ta saab {tööga} hästi hakkama.	töö	She manages the work well.
+läbi saama	kellega?	Ma saan {õega} hästi läbi.	õde	I get on well with my sister.
+leppima	millega?	Me pidime {olukorraga} leppima.	olukord	We had to accept the situation.
+liituma	millega?	Mu sõbranna liitus {kooriga}.	koor	My friend joined a choir.
+võrdlema	millega?	Võrdle seda hinda teise {hinnaga}.	hind	Compare this price with the other price.
+võitlema	millega?	Mees võitleb raske {haigusega}.	haigus	The man is fighting a serious illness.
+sarnanema	kellega?	Poiss sarnaneb {isaga}.	isa	The boy is like his father.
+jagama	kellega?	Ma jagan tuba {vennaga}.	vend	I share a room with my brother.
+vestlema	kellega?	Ajakirjanik vestles {direktoriga}.	direktor	The journalist talked to the director.
+kohanema	millega?	Pere kohanes kiiresti uue {linnaga}.	linn	The family adapted quickly to the new town.
+pahandama	kellega?	Isa pahandas {pojaga}.	poeg	Father scolded his son.
+valmistuma	milleks?	Ma valmistun {eksamiks}.	eksam	I am preparing for the exam.
+muutuma	milleks?	Vesi muutus {jääks}.	jää	The water turned into ice.
+töötama	kellena?	Mu ema töötab {õpetajana}.	õpetaja	My mother works as a teacher.
+jääma	kuhu?	Täna jään ma {koju}.	kodu	Today I am staying at home.
+unustama	kuhu?	Unustasin võtmed {autosse}.	auto	I left the keys in the car.
+jätma	kuhu?	Ta jättis koti {bussi/bussisse}.	buss	She left her bag on the bus.
+jõudma	kuhu?	Me jõudsime {linna/linnasse} alles õhtul.	linn	We only got to the town in the evening.
+kolima	kuhu?	Sügisel kolime uude {korterisse}.	korter	In autumn we are moving to a new flat.
+saabuma	kuhu?	Rong saabus {jaama/jaamasse} hilja.	jaam	The train arrived at the station late.
+suhtuma	millesse?	Kuidas sa suhtud sellesse {plaani/plaanisse}?	plaan	What do you think about this plan?
+armuma	kellesse?	Poiss armus {tüdrukusse}.	tüdruk	The boy fell in love with the girl.
+sattuma	kuhu?	Mees sattus {haiglasse}.	haigla	The man ended up in hospital.
+sisenema	kuhu?	Õpetaja sisenes {klassi/klassisse}.	klass	The teacher entered the classroom.
+hoolitsema	kelle eest?	Vanaema hoolitseb {lapse} eest.	laps	Grandmother takes care of the child.
+vastutama	mille eest?	Kes vastutab {projekti} eest?	projekt	Who is responsible for the project?
+muretsema	kelle pärast?	Ema muretseb {poja} pärast.	poeg	Mother worries about her son.
+rõõmustama	mille üle?	Kõik rõõmustasid {võidu} üle.	võit	Everyone was happy about the victory.
+naerma	mille üle?	Me naersime tema {nalja} üle.	nali	We laughed at his joke.
+vabandama	mille pärast?	Ta vabandas oma {vea} pärast.	viga	He apologised for his mistake.
+pöörduma	kelle poole?	Valu korral pöördu {arsti} poole.	arst	If you have pain, see a doctor.
+õnnitlema	mille puhul?	Õnnitlen sind {sünnipäeva} puhul!	sünnipäev	Congratulations on your birthday!
+tahtma	mida teha?	Ma tahan natuke {magada}.	magama	I want to sleep a little.
+oskama	mida teha?	Kas sa oskad {ujuda}?	ujuma	Can you swim?
+suutma	mida teha?	Ma ei suuda nii kiiresti {joosta}.	jooksma	I can't run so fast.
+soovima	mida teha?	Ma soovin teiega {rääkida}.	rääkima	I would like to talk to you.
+proovima	mida teha?	Proovi natuke {puhata}.	puhkama	Try to rest a little.
+püüdma	mida teha?	Ma püüan iga päev {lugeda}.	lugema	I try to read every day.
+otsustama	mida teha?	Nad otsustasid maale {kolida}.	kolima	They decided to move to the country.
+lubama	mida teha?	Ema lubas mul peole {minna}.	minema	Mother allowed me to go to the party.
+kavatsema	mida teha?	Ma kavatsen homme {töötada}.	töötama	I intend to work tomorrow.
+eelistama	mida teha?	Me eelistame kodus {süüa}.	sööma	We prefer to eat at home.
+julgema	mida teha?	Ta ei julge {küsida}.	küsima	He doesn't dare to ask.
+plaanima	mida teha?	Suvel plaanime palju {reisida}.	reisima	In summer we plan to travel a lot.
+viitsima	mida teha?	Ma ei viitsi täna {koristada}.	koristama	I can't be bothered to clean today.
+jaksama	mida teha?	Laps ei jaksa enam {kõndida}.	kõndima	The child can't walk any further.
+keelama	mida teha?	Arst keelas mul {suitsetada}.	suitsetama	The doctor forbade me to smoke.
+pidama	mida tegema?	Homme pean ma {töötama}.	töötama	Tomorrow I have to work.
+hakkama	mida tegema?	Sügisel hakkan ma eesti keelt {õppima}.	õppima	In autumn I will start to learn Estonian.
+minema	mida tegema?	Lapsed lähevad kell üheksa {magama}.	magama	The children go to bed at nine.
+õpetama	mida tegema?	Isa õpetas mind {ujuma}.	ujuma	My father taught me to swim.
+sundima	mida tegema?	Keegi ei sunni sind {sööma}.	sööma	Nobody is forcing you to eat.
+käima	mida tegemas?	Laupäeviti käime {ujumas}.	ujuma	On Saturdays we go swimming.

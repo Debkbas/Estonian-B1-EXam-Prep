@@ -8,6 +8,12 @@ enum PlanKind {
   listening(minutes: 8, weight: 2),
   reading(minutes: 8, weight: 2),
   forms(minutes: 4, weight: 1),
+  verbs(minutes: 4, weight: 1),
+  dictation(minutes: 4, weight: 1),
+
+  /// About once a week, as soon as there are enough words for it. It must
+  /// lead then: after anything else there is no time left for it.
+  message(minutes: 12, weight: 3),
 
   /// Exam tasks, in the last 60 days only.
   writing(minutes: 20, weight: 6),

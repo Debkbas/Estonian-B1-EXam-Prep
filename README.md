@@ -54,17 +54,23 @@ These use the University of Tartu's free services, without a key. Your text is s
 
 ### Practice
 
-A card on the home screen leads to three kinds of practice.
+A card on the home screen leads to seven kinds of practice.
 
 - **My mistakes** collects every correction from your letters, grammar checks, conversations, rehearsals and speaking exams, sorted by kind (after a number, word order, -ma or -da…). Up to ten short drills a day come from your own sentences. A right answer comes back after 1, 3, 7, 16 and 35 days. If a correction was wrong, remove it with one tap.
 - **Listening** has twelve built-in exercises, and your own model (Claude or LM Studio) writes as many new ones as you like. As in the exam, you read the questions, hear the text twice and answer; then you can read it, tap words and replay single lines.
 - **Reading** works the same way: twelve built-in texts (notices, emails, adverts, articles) and new ones from your own model. You can tap words once you have checked your answers.
 - **Word forms** asks for *raamatu, raamatut* or *lugeda, loen, lugesin*, for words you have met in your deck; 3,761 of them have forms. What you get right comes back later and later. The forms are also on the back of each card.
+- **Verbs and cases** asks which form a verb needs: *Ma helistan ___ (ema)* → *emale*. There are 159 verbs, each with one sentence; a verb comes up once you have met it in your deck. After each answer Rada names the question and the case, and missed ones come back the next day.
+- **Type what you hear** says a word or a short sentence from your deck, and you write it down. The letters you missed are marked, such as õ for ö or a single for a double letter. It works offline once the offline voice is there.
 - **Missions** are things to do in Estonian outside the app, such as a pharmacy visit or a call to the doctor. Learn the phrases, rehearse with your model in the other role, do it for real, and note how it went. What you could not say is translated and goes into your deck. You can add a situation of your own.
 
 ### Today's plan
 
-The card at the top of the home screen has your words, two or three things that fit your daily minutes, and the next chapter. It picks what you have left longest: mistakes, sentences to say, word forms, or listening or reading, whichever is weaker. In the last 60 days, a letter and a speaking exam come first until this week's are done.
+The card at the top of the home screen has your words, two or three things that fit your daily minutes, and the next chapter. It picks what you have left longest: mistakes, sentences to say, word forms, verbs, dictation, or listening or reading, whichever is weaker. Once you have met 100 words, it also suggests a short message to write, about once a week. In the last 60 days, a letter and a speaking exam come first until this week's are done.
+
+### Writing
+
+**Speech studio → Write** has 16 messages (about 50 words) and 16 letters (about 100 words), the two kinds of text in the exam, with an optional clock. Each has a few useful phrases, and a sample answer that opens once you have written about half of the text yourself.
 
 ### Reading aloud
 

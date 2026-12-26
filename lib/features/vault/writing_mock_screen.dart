@@ -94,7 +94,7 @@ class _WritingMockScreenState extends State<WritingMockScreen> {
     Navigator.of(context).pop<WritingResult>((
       texts: [
         for (final (i, c) in _texts.indexed)
-          (task: _tasks[i].$1, text: c.text.trim())
+          (task: _tasks[i].et, text: c.text.trim())
       ],
       seconds: _before + _clock.seconds,
     ));
@@ -206,7 +206,7 @@ class _WritingMockScreenState extends State<WritingMockScreen> {
         .length;
     // Estonian only: in the exam nobody translates the task.
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('${i + 1}. ${_tasks[i].$1}',
+      Text('${i + 1}. ${_tasks[i].et}',
           style: Theme.of(context).textTheme.titleMedium),
       const SizedBox(height: 8),
       TextField(

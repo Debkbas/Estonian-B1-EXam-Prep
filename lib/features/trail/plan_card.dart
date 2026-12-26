@@ -104,6 +104,9 @@ class PlanCard extends StatelessWidget {
         PlanKind.listening => Icons.headphones,
         PlanKind.reading => Icons.article_outlined,
         PlanKind.forms => Icons.account_tree_outlined,
+        PlanKind.verbs => Icons.link,
+        PlanKind.dictation => Icons.hearing,
+        PlanKind.message => Icons.chat_outlined,
         PlanKind.writing => Icons.edit_outlined,
         PlanKind.speakingExam => Icons.record_voice_over_outlined,
       };
@@ -122,6 +125,10 @@ class PlanCard extends StatelessWidget {
           l.t('A listening exercise', 'Kuulamisülesanne'),
         PlanKind.reading => l.t('A reading exercise', 'Lugemisülesanne'),
         PlanKind.forms => l.t('Word forms', 'Sõnavormid'),
+        PlanKind.verbs => l.t('Verbs and cases', 'Verbid ja käänded'),
+        PlanKind.dictation => l.t('Type what you hear', 'Etteütlus'),
+        PlanKind.message =>
+          l.t('Write a short message', 'Kirjuta lühike sõnum'),
         PlanKind.writing => l.t('Write an exam letter', 'Kirjuta eksamikiri'),
         PlanKind.speakingExam =>
           l.t('A speaking exam', 'Suuline proovieksam'),

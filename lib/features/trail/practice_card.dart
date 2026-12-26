@@ -11,6 +11,8 @@ typedef PracticeSummary = ({
   int listened,
   int read,
   int formsDue,
+  int verbsDue,
+  int toHear,
   MissionState? mission,
 });
 
@@ -18,7 +20,13 @@ class PracticeCard extends StatelessWidget {
   final PracticeSummary data;
   final RadaTokens tokens;
   final L10n l;
-  final VoidCallback onMistakes, onListening, onReading, onForms, onMissions;
+  final VoidCallback onMistakes,
+      onListening,
+      onReading,
+      onForms,
+      onVerbs,
+      onDictation,
+      onMissions;
   const PracticeCard(
       {super.key,
       required this.data,
@@ -28,6 +36,8 @@ class PracticeCard extends StatelessWidget {
       required this.onListening,
       required this.onReading,
       required this.onForms,
+      required this.onVerbs,
+      required this.onDictation,
       required this.onMissions});
 
   @override
@@ -66,12 +76,12 @@ class PracticeCard extends StatelessWidget {
         _row(
             Icons.account_tree_outlined,
             l.t('Word forms', 'Sõnavormid'),
-            d.formsDue > 0
-                ? l.t('${d.formsDue} to practise now',
-                    'Praegu harjutada: ${d.formsDue}')
-                : l.t('Come with the words you learn',
-                    'Tulevad koos õpitud sõnadega'),
+            _due(d.formsDue),
             onForms),
+        _row(Icons.link, l.t('Verbs and cases', 'Verbid ja käänded'),
+            _due(d.verbsDue), onVerbs),
+        _row(Icons.hearing, l.t('Type what you hear', 'Etteütlus'),
+            _due(d.toHear), onDictation),
         _row(
             Icons.storefront,
             l.t('Missions', 'Missioonid'),
@@ -85,6 +95,11 @@ class PracticeCard extends StatelessWidget {
       ]),
     );
   }
+
+  /// For drills that take their words from the deck.
+  String _due(int n) => n > 0
+      ? l.t('$n to practise now', 'Praegu harjutada: $n')
+      : l.t('Come with the words you learn', 'Tulevad koos õpitud sõnadega');
 
   Widget _row(IconData icon, String title, String detail, VoidCallback onTap) =>
       InkWell(

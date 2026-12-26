@@ -1,4 +1,4 @@
-# Rada — status, 25 Dec 2026 (v0.15.0)
+# Rada — status, 26 Dec 2026 (v0.16.0)
 
 Passes refer to `REVIEW-2026-11.md` §6.
 
@@ -47,6 +47,10 @@ Passes refer to `REVIEW-2026-11.md` §6.
 
 - **Skip the words you know** (v0.15.0): a quick check goes through the coming words, one tap each. Known ones take no place among the day's new words, the A2 and B1 dates move closer, and each comes back once, after three weeks or more, to be checked. New words have the same button in a review. Every answer can be undone, also later in the word's window.
 - **A gentle return after a break** (v0.15.0): when far more reviews wait than on a normal day, they are spread over several days and new words pause until then. The Words screen says for about how long; one tap gives them all at once.
+
+- **Which form a verb needs** (v0.16.0): 159 common verbs with a sentence each, in a drill that brings missed ones back.
+- **More writing** (v0.16.0): 16 messages and 16 letters instead of 5 of each, with useful phrases and a sample answer. Messages can be written in the speech studio too, and the plan suggests one about once a week.
+- **Type what you hear** (v0.16.0): words and short sentences from the deck by ear, with the missed letters marked.
 
 ### Found and fixed along the way
 
@@ -161,6 +165,11 @@ Earlier:
 - **After a break, a day's portion** is five times the new words a day, at least 50, or the usual number of the last ten study days if that is higher. Up to one and a half portions are done in one go. In a simulation of breaks from 4 to 30 days, spreading the pile cost no more words than doing it at once, and the order made no clear difference; the ones closest to forgetting come first.
 - **Rada only adds the words that are missing** when it opens, instead of trying all of them again.
 
+- **A verb comes up in the drill once it was met in the deck**, so that the drill asks about the form and not about the word. Verbs with two right forms accept both; anything else can be marked as right by the learner.
+- **Dictation marks spelling only.** Capitals and punctuation do not count. The offline voice says the second and third length alike, which only matters for *k*, *p*, *t* (*kapi*, *kappi*); the deck's words are basic forms, where that is rare, and **Mine was right too** is there for the rest. It comes into the plan once it was used, since it needs sound.
+- **The weekly message** starts at 100 words met. It is suggested on a weekend first, then seven days after the last writing, on two days of each week: every day until done would push out all other practice. In the last 60 days the exam's own weekly letter takes over.
+- **Sample answers open after half the words**, so they are compared with one's own text instead of copied. New tasks go at the end of their lists, because unfinished mock exams remember positions.
+
 ## Left to do
 
 | What | Why it waits |
@@ -171,5 +180,5 @@ Earlier:
 
 ## Needs a person
 
-- A native speaker's look at `vocab.tsv`, `common.tsv`, `forms.tsv`, `speaking.json`, `listening.json`, `reading.json` and `missions.json` in `assets/seed/`. All but `forms.tsv`, which was compared with Vabamorf, went through Tartu's grammar check or a spelling check only.
+- A native speaker's look at `vocab.tsv`, `common.tsv`, `verbs.tsv`, `forms.tsv`, `speaking.json`, `listening.json`, `reading.json` and `missions.json` in `assets/seed/`, and at the tasks and sample answers in `lib/domain/writing_tasks.dart`. All but `forms.tsv`, which was compared with Vabamorf, went through Tartu's grammar check or a spelling check only.
 - On real devices: a notification sound during a recording on Android, the speaking drill with a real voice and Whisper, the offline voice (download, sound, memory on an older phone), the course page keeps its login, microphone + Whisper, Claude replies, a full spoken exam, a phone paired with the Mac over Wi-Fi, the daily reminder (also after a restart), the menu bar and closing the window, sharing a postcard, the pause on the real course pages, choosing a file to import or to listen to, the exam reminders, sync against a real Supabase project.

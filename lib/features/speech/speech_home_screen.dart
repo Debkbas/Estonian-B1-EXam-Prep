@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/repo.dart';
 import '../../domain/l10n.dart';
+import '../../domain/writing_tasks.dart';
 import '../../services/llm_service.dart';
 import '../../theme/tokens.dart';
 import 'converse_tab.dart';
@@ -22,12 +23,16 @@ class SpeechHomeScreen extends StatefulWidget {
 
   /// Which tab to open: 0 pronounce, 1 converse, 2 write, 3 exam.
   final int tab;
+
+  /// What to write first; null: a letter.
+  final WritingKind? writing;
   const SpeechHomeScreen(
       {super.key,
       required this.repo,
       required this.tokens,
       required this.l,
-      this.tab = 0});
+      this.tab = 0,
+      this.writing});
 
   @override
   State<SpeechHomeScreen> createState() => _SpeechHomeScreenState();
@@ -246,7 +251,11 @@ class _SpeechHomeScreenState extends State<SpeechHomeScreen> {
               config: config,
               speaker: _speaker),
           WriteTab(
-              repo: widget.repo, tokens: widget.tokens, l: l, config: config),
+              repo: widget.repo,
+              tokens: widget.tokens,
+              l: l,
+              config: config,
+              kind: widget.writing ?? WritingKind.letter),
           ExamTab(
               repo: widget.repo,
               tokens: widget.tokens,

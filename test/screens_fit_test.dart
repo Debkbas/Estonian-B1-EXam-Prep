@@ -5,11 +5,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rada/app.dart';
+import 'package:rada/data/dictation_repo.dart';
 import 'package:rada/data/forms_repo.dart';
 import 'package:rada/data/mistake_repo.dart';
 import 'package:rada/data/practice_repo.dart';
 import 'package:rada/data/progress_repo.dart';
 import 'package:rada/data/repo.dart';
+import 'package:rada/data/verb_case_repo.dart';
 import 'package:rada/data/vocab_repo.dart';
 import 'package:rada/domain/answer_keys.dart';
 import 'package:rada/domain/corrections.dart';
@@ -19,6 +21,8 @@ import 'package:rada/domain/l10n.dart';
 import 'package:rada/domain/listening.dart';
 import 'package:rada/domain/milestones.dart';
 import 'package:rada/domain/srs.dart';
+import 'package:rada/domain/writing_tasks.dart';
+import 'package:rada/features/practice/dictation_screen.dart';
 import 'package:rada/features/practice/drill_screen.dart';
 import 'package:rada/features/practice/exercises_screen.dart';
 import 'package:rada/features/practice/listening_task_screen.dart';
@@ -26,6 +30,8 @@ import 'package:rada/features/practice/mission_screen.dart';
 import 'package:rada/features/practice/missions_screen.dart';
 import 'package:rada/features/practice/mistakes_screen.dart';
 import 'package:rada/features/practice/reading_task_screen.dart';
+import 'package:rada/features/practice/verb_cases_screen.dart';
+import 'package:rada/features/speech/write_tab.dart';
 import 'package:rada/features/trail/exam_sheet.dart';
 import 'package:rada/features/trail/milestones_card.dart';
 import 'package:rada/features/trail/progress_screen.dart';
@@ -83,6 +89,7 @@ void main() {
       final l = L10n(lang);
       final practice =
           PracticeRepo(repo, (a) async => seedFile(a.split('/').last));
+      final verbs = VerbCaseRepo(repo, (a) async => seedFile(a.split('/').last));
       final forms = FormsRepo(repo, (a) async => seedFile(a.split('/').last));
       final vocab = VocabRepo(repo);
       final mistakes = MistakeRepo(repo);
@@ -198,6 +205,19 @@ void main() {
         await tester.tap(find.byIcon(Icons.volume_up));
         await tester.sendKeyEvent(LogicalKeyboardKey.space);
         await look('$state check meaning');
+        await show('$state verbs', VerbCasesScreen(repo: verbs, tokens: theme, l: l));
+        if (find.byType(TextField).evaluate().isNotEmpty) {
+          await tester.enterText(find.byType(TextField), 'kuulilennuteetunneliluuk');
+          await tester.testTextInput.receiveAction(TextInputAction.done);
+          await look('$state verbs answer');
+        }
+        await show('$state dictation', DictationScreen(
+            repo: DictationRepo(repo), tokens: theme, l: l, speaker: speaker));
+        if (find.byType(TextField).evaluate().isNotEmpty) {
+          await tester.enterText(find.byType(TextField), 'kuulilennuteetunneliluuk');
+          await tester.testTextInput.receiveAction(TextInputAction.done);
+          await look('$state dictation answer');
+        }
         await show('$state forms', FormsScreen(repo: forms, tokens: theme, l: l));
         if (find.byType(TextField).evaluate().isNotEmpty) {
           for (var i = 0; i < 2; i++) {
@@ -277,6 +297,12 @@ void main() {
           show: (await tester.runAsync(repo.fullMocks))!.first,
           assets: FakeAssets(db), host: FakeExamHost()));
       await show('writing', WritingMockScreen(tokens: theme, l: l));
+      for (final kind in WritingKind.values) {
+        await show('write ${kind.name}', Scaffold(
+            body: WriteTab(repo: repo, tokens: theme, l: l, config: config, kind: kind)));
+        await tester.tap(find.byIcon(Icons.lightbulb_outline));
+        await look('write ${kind.name} phrases');
+      }
       final assets = (await tester.runAsync(repo.examAssets))!;
       for (final s in ['kuulamine', 'lugemine']) {
         await show('run $s', MockRunScreen(

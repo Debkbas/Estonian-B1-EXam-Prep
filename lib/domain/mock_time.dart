@@ -14,6 +14,9 @@ Duration mockLimit(String section, int questions) {
 /// The letter is worth 12 of the 20 writing points: about 20 of 35 minutes.
 const letterLimit = Duration(minutes: 20);
 
+/// What is left of the 35 minutes.
+const messageLimit = Duration(minutes: 15);
+
 String minutesSeconds(int seconds) =>
     '${(seconds ~/ 60).toString().padLeft(2, '0')}:'
     '${(seconds % 60).toString().padLeft(2, '0')}';

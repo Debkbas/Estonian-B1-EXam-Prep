@@ -138,6 +138,7 @@ void main() {
           'Tere, Mari! 🙂 Ma lähen homme kool.\n\nMul on kaks koer ja ma armastan nende.');
       await settle(tester);
       await tester.ensureVisible(find.byIcon(Icons.spellcheck));
+      await settle(tester);
       await tester.tap(find.byIcon(Icons.spellcheck));
       await settle(tester);
       expect(asked, ['/grammar']);

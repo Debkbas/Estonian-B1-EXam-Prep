@@ -6,11 +6,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../data/db.dart';
 import '../../data/day_plan_repo.dart';
+import '../../data/dictation_repo.dart';
 import '../../data/forms_repo.dart';
 import '../../data/mistake_repo.dart';
 import '../../data/practice_repo.dart';
 import '../../data/progress_repo.dart';
 import '../../data/repo.dart';
+import '../../data/verb_case_repo.dart';
 import '../../data/vocab_repo.dart';
 import '../../domain/dates.dart';
 import '../../domain/day_plan.dart';
@@ -26,6 +28,7 @@ import '../../domain/official_words.dart';
 import '../../domain/readiness.dart';
 import '../../domain/reminder.dart';
 import '../../domain/streak.dart';
+import '../../domain/writing_tasks.dart';
 import '../../services/day_status.dart';
 import '../../services/export_service.dart';
 import '../../services/import_service.dart';
@@ -33,9 +36,11 @@ import '../../services/sync_service.dart';
 import '../../theme/themes.dart';
 import '../../theme/tokens.dart';
 import '../course/course_webview_screen.dart';
+import '../practice/dictation_screen.dart';
 import '../practice/exercises_screen.dart';
 import '../practice/missions_screen.dart';
 import '../practice/mistakes_screen.dart';
+import '../practice/verb_cases_screen.dart';
 import '../speech/hub_server.dart';
 import '../speech/speech_home_screen.dart';
 import '../vault/full_mock_screen.dart';
@@ -85,8 +90,10 @@ class _TrailScreenState extends State<TrailScreen>
   late final MistakeRepo _mistakes = MistakeRepo(_repo);
   late final PracticeRepo _exercises = PracticeRepo(_repo);
   late final FormsRepo _forms = FormsRepo(_repo);
+  late final VerbCaseRepo _verbs = VerbCaseRepo(_repo);
   late final DayPlanRepo _dayPlans =
-      DayPlanRepo(_repo, practice: _exercises, forms: _forms);
+      DayPlanRepo(_repo, practice: _exercises, forms: _forms, verbs: _verbs);
+  late final DictationRepo _dictation = DictationRepo(_repo);
   List<PlanOption> _today = const [];
   PracticeSummary? _summary;
 
@@ -169,12 +176,15 @@ class _TrailScreenState extends State<TrailScreen>
         PlanKind.listening => _openExercises(Skill.listening),
         PlanKind.reading => _openExercises(Skill.reading),
         PlanKind.forms => _openForms(),
+        PlanKind.verbs => _openVerbs(),
+        PlanKind.dictation => _openDictation(),
+        PlanKind.message => _openStudio(2, writing: WritingKind.message),
         PlanKind.writing => _openStudio(2),
         PlanKind.speakingExam => _openStudio(3),
       };
 
-  void _openStudio(int tab) => _open(SpeechHomeScreen(
-      repo: _repo, tokens: widget.tokens, l: _l, tab: tab));
+  void _openStudio(int tab, {WritingKind? writing}) => _open(SpeechHomeScreen(
+      repo: _repo, tokens: widget.tokens, l: _l, tab: tab, writing: writing));
 
   void _openMistakes() =>
       _open(MistakesScreen(repo: _mistakes, tokens: widget.tokens, l: _l));
@@ -184,6 +194,12 @@ class _TrailScreenState extends State<TrailScreen>
 
   void _openForms() =>
       _open(FormsScreen(repo: _forms, tokens: widget.tokens, l: _l));
+
+  void _openVerbs() =>
+      _open(VerbCasesScreen(repo: _verbs, tokens: widget.tokens, l: _l));
+
+  void _openDictation() =>
+      _open(DictationScreen(repo: _dictation, tokens: widget.tokens, l: _l));
 
   void _openVocab() =>
       _open(VocabScreen(vocab: _vocab, tokens: widget.tokens, l: _l));
@@ -245,6 +261,8 @@ class _TrailScreenState extends State<TrailScreen>
       listened: await _answeredSince(Skill.listening, monday),
       read: await _answeredSince(Skill.reading, monday),
       formsDue: (await _forms.today(now: now)).length,
+      verbsDue: (await _verbs.today(now: now)).length,
+      toHear: (await _dictation.today(now: now)).length,
       mission: nextMission(await _exercises.missions()),
     );
   }
@@ -484,6 +502,8 @@ class _TrailScreenState extends State<TrailScreen>
                       onListening: () => _openExercises(Skill.listening),
                       onReading: () => _openExercises(Skill.reading),
                       onForms: _openForms,
+                      onVerbs: _openVerbs,
+                      onDictation: _openDictation,
                       onMissions: () => _open(MissionsScreen(
                           repo: _exercises, tokens: widget.tokens, l: _l)),
                     ),

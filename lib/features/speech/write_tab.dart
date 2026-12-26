@@ -26,6 +26,9 @@ class WriteTab extends StatefulWidget {
   final SpeechConfig config;
   final TartuNlp nlp;
 
+  /// Where to start, unless an unfinished text waits.
+  final WritingKind kind;
+
   const WriteTab({
     super.key,
     required this.repo,
@@ -33,6 +36,7 @@ class WriteTab extends StatefulWidget {
     required this.l,
     required this.config,
     this.nlp = const TartuNlp(),
+    this.kind = WritingKind.letter,
   });
 
   @override
@@ -56,7 +60,12 @@ class _WriteTabState extends State<WriteTab>
   @override
   bool get wantKeepAlive => true;
 
-  int _index = Random().nextInt(letterTasks.length);
+  late WritingKind _kind = widget.kind;
+  late int _index = Random().nextInt(writingTasks(_kind).length);
+  WritingTask get _task => writingTasks(_kind)[_index];
+
+  /// Tasks written before, by their Estonian text.
+  Set<String> _written = const {};
   final _text = TextEditingController();
 
   _Letter _letter = _Letter();
@@ -85,7 +94,7 @@ class _WriteTabState extends State<WriteTab>
   void initState() {
     super.initState();
     _life; // starts listening
-    _findDraft().ignore();
+    _begin().ignore();
   }
 
   static const _draftKey = 'letter_draft';
@@ -98,7 +107,7 @@ class _WriteTabState extends State<WriteTab>
         text.trim().isEmpty || text == _letter.saved
             ? ''
             : jsonEncode({
-                'prompt': letterTasks[_index].$1,
+                'prompt': _task.et,
                 'text': text,
                 'id': _letter.sessionId,
                 'started': _letter.startedAt?.toIso8601String(),
@@ -107,14 +116,43 @@ class _WriteTabState extends State<WriteTab>
               }));
   }
 
+  Future<void> _begin() async {
+    final rows = await (widget.repo.db.select(widget.repo.db.practiceSessions)
+          ..where((p) => p.mode.equals('write') & p.deleted.equals(false)))
+        .get();
+    _written = {
+      for (final p in rows)
+        // A mock holds both of its tasks.
+        ...?(jsonDecode(p.payloadJson ?? '{}')['prompt'] as String?)?.split('\n')
+    };
+    if (!mounted) return;
+    if (_text.text.isEmpty) setState(_pick);
+    await _findDraft();
+  }
+
+  /// One not written yet, as long as there are any.
+  void _pick() {
+    final all = writingTasks(_kind);
+    final open = [
+      for (final (i, t) in all.indexed)
+        if (!_written.contains(t.et)) i
+    ];
+    _index = open.isEmpty
+        ? Random().nextInt(all.length)
+        : open[Random().nextInt(open.length)];
+  }
+
   Future<void> _findDraft() async {
     final draft = await widget.repo.getSetting(_draftKey) ?? '';
     if (draft.isEmpty || !mounted || _text.text.isNotEmpty) return;
     final j = jsonDecode(draft) as Map<String, dynamic>;
-    final index = letterTasks.indexWhere((t) => t.$1 == j['prompt']);
-    if (index < 0) return;
+    final kind = WritingKind.values
+        .where((k) => writingTasks(k).any((t) => t.et == j['prompt']))
+        .firstOrNull;
+    if (kind == null) return;
     setState(() {
-      _index = index;
+      _kind = kind;
+      _index = writingTasks(kind).indexWhere((t) => t.et == j['prompt']);
       _text.text = j['text'] as String;
       _letter
         ..sessionId = j['id'] as String?
@@ -202,6 +240,7 @@ class _WriteTabState extends State<WriteTab>
           mode: InsertMode.insertOrReplace,
         );
     letter.saved = text;
+    if (mounted) setState(() => _written = {..._written, task});
     final minutes = (letter.seconds / 60).round() - letter.logged;
     if (letter.logged == 0 || minutes > 0) {
       final add = max(1, minutes);
@@ -215,8 +254,13 @@ class _WriteTabState extends State<WriteTab>
 
   void _newLetter() => _letter = _Letter();
 
-  void _nextTask() => setState(() {
-        _index = (_index + 1) % letterTasks.length;
+  void _nextTask([WritingKind? kind]) => setState(() {
+        if (kind == null) {
+          _index = (_index + 1) % writingTasks(_kind).length;
+        } else {
+          _kind = kind;
+          _pick();
+        }
         final saved = _letter.saved;
         _newLetter();
         _letter.saved = saved; // the text stays, and is in the last entry
@@ -224,8 +268,8 @@ class _WriteTabState extends State<WriteTab>
 
   Widget _examClock(RadaTokens t, L10n l) {
     final exam = _exam;
-    final left =
-        letterLimit.inSeconds - (exam?.elapsed.inSeconds ?? 0);
+    final limit = _kind == WritingKind.letter ? letterLimit : messageLimit;
+    final left = limit.inSeconds - (exam?.elapsed.inSeconds ?? 0);
     return TextButton.icon(
       onPressed: _toggleExam,
       style: exam != null && left < 60
@@ -234,10 +278,65 @@ class _WriteTabState extends State<WriteTab>
       icon: Icon(exam == null ? Icons.timer_outlined : Icons.timer_off_outlined,
           size: 18),
       label: Text(exam == null
-          ? '${letterLimit.inMinutes} min'
+          ? '${limit.inMinutes} min'
           : left >= 0
               ? minutesSeconds(left)
               : '+${minutesSeconds(-left)}'),
+    );
+  }
+
+  Widget _phrases(RadaTokens t, L10n l, WritingTask task) => ExpansionTile(
+        key: PageStorageKey('phrases ${task.et}'),
+        shape: const Border(),
+        leading: Icon(Icons.lightbulb_outline, color: t.accent),
+        title: Text(l.t('Useful phrases', 'Kasulikud väljendid')),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (et, en) in task.phrases) ...[
+            Text(et),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(en,
+                  style: TextStyle(color: t.textSecondary, fontSize: 13)),
+            ),
+          ],
+        ],
+      );
+
+  /// Opens only after an attempt: reading it first would spoil the exercise.
+  Widget _sample(RadaTokens t, L10n l, WritingTask task) {
+    final need = _kind.words ~/ 2;
+    final open = _wordCount >= need || _written.contains(task.et);
+    final small = TextStyle(color: t.textSecondary, fontSize: 13);
+    final title = Text(l.t('Sample answer', 'Näidisvastus'));
+    if (!open) {
+      return ListTile(
+        leading: Icon(Icons.lock_outline, color: t.textSecondary),
+        title: title,
+        subtitle: Text(l.t('Opens once you have written $need words',
+            'Avaneb, kui oled kirjutanud $need sõna')),
+      );
+    }
+    return ExpansionTile(
+      key: PageStorageKey('sample ${task.et}'),
+      shape: const Border(),
+      leading: Icon(Icons.article_outlined, color: t.accent),
+      title: title,
+      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      expandedCrossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final part in task.sample.split('\n'))
+          if (part.isEmpty)
+            const SizedBox(height: 10)
+          else
+            TapText(part, repo: widget.repo, tokens: t, l: l),
+        const SizedBox(height: 8),
+        Text(
+            l.t('One way to do it. AI wrote it and a grammar check read it, a native speaker did not.',
+                'Üks võimalus. Selle kirjutas tehisintellekt ja seda kontrollis grammatikaprogramm, mitte emakeelne kõneleja.'),
+            style: small),
+      ],
     );
   }
 
@@ -246,11 +345,38 @@ class _WriteTabState extends State<WriteTab>
     super.build(context);
     final t = widget.tokens;
     final l = widget.l;
-    final (et, en) = letterTasks[_index];
+    final task = _task;
+    final et = task.et, en = task.en;
+    final done =
+        writingTasks(_kind).where((x) => _written.contains(x.et)).length;
     final letter = _letter, text = _text.text;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        Wrap(
+          spacing: 12,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Wrap(spacing: 8, children: [
+              for (final k in WritingKind.values)
+                ChoiceChip(
+                  label: Text(k == WritingKind.message
+                      ? l.short('Message', 'Sõnum')
+                      : l.short('Letter', 'Kiri')),
+                  selected: _kind == k,
+                  onSelected: (_) {
+                    if (k != _kind) _nextTask(k);
+                  },
+                ),
+            ]),
+            Text(
+                l.t('$done of ${writingTasks(_kind).length} written',
+                    'Kirjutatud $done/${writingTasks(_kind).length}'),
+                style: TextStyle(color: t.textSecondary, fontSize: 13)),
+          ],
+        ),
+        const SizedBox(height: 8),
         Card(
           child: ListTile(
             title: TapText(et,
@@ -263,6 +389,7 @@ class _WriteTabState extends State<WriteTab>
             ),
           ),
         ),
+        _phrases(t, l, task),
         const SizedBox(height: 8),
         TextField(
           controller: _text,
@@ -274,8 +401,11 @@ class _WriteTabState extends State<WriteTab>
           },
           decoration: InputDecoration(
             border: const OutlineInputBorder(),
-            hintText: l.t('Write your letter in Estonian (80–120 words)…',
-                'Kirjuta oma kiri siia (80–120 sõna)…'),
+            hintText: _kind == WritingKind.letter
+                ? l.t('Write your letter in Estonian (80–120 words)…',
+                    'Kirjuta oma kiri siia (80–120 sõna)…')
+                : l.t('Write your message in Estonian (about 50 words)…',
+                    'Kirjuta oma sõnum siia (umbes 50 sõna)…'),
           ),
         ),
         Padding(
@@ -287,7 +417,7 @@ class _WriteTabState extends State<WriteTab>
             children: [
               Text('$_wordCount ${l.t('words', 'sõna')}',
                   style: TextStyle(
-                      color: _wordCount >= 80 && _wordCount <= 130
+                      color: _kind.fits(_wordCount)
                           ? t.success
                           : t.textSecondary)),
               _examClock(t, l),
@@ -295,7 +425,7 @@ class _WriteTabState extends State<WriteTab>
           ),
         ),
         LetterCheck(
-          key: ValueKey(_index),
+          key: ValueKey(et),
           repo: widget.repo,
           tokens: t,
           l: l,
@@ -307,6 +437,8 @@ class _WriteTabState extends State<WriteTab>
           onDone: (backend, feedback) =>
               _save(letter, et, text, backend, feedback),
         ),
+        const SizedBox(height: 8),
+        _sample(t, l, task),
       ],
     );
   }
